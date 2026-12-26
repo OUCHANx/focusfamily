@@ -3,7 +3,8 @@
 import {$, esc} from "./base.js";
 import {P, now, t} from "./prefs.js";
 import {msg} from "./toast.js";
-import {CATALOG, MC, REDUCED, TWICE, itemName, openShop, renderAkari, saveMC, thumb} from "./shop.js";
+import {CATALOG, MC, REDUCED, TWICE, itemName, onHouse, openShop, renderAkari, saveMC, thumb} from "./shop.js";
+import {Visit} from "./visit.js";
 import {updateMenu} from "./bar.js";
 import {Map3D} from "./map3d.js";
 import {icon as ic} from "../icons.js";
@@ -48,7 +49,10 @@ function myCity(site) {
 	controls.maxPolarAngle = 1.25;
 	const G = 20,
 		glowM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k),
-		o = new THREE.Object3D();
+		o = new THREE.Object3D(),
+		/* a visit shows the things of the friend. Nothing in it can be moved, and the own things (MC) are never touched */
+		host = Visit.of,
+		things = () => (host ? host.items : MC.items);
 	/* the plot is the flat top of a soft hill in the country outside the town: the same grass, light and trees as in the town, a path that comes up from the front */
 	const LOW = -2.4,
 		outside = (x, z) => {
@@ -763,7 +767,7 @@ function myCity(site) {
 					for (let b = -1; b < 2; b++) if (set.has(x + a + "," + (z + b)) !== all) return !all;
 				return all;
 			};
-		for (const it of MC.items) {
+		for (const it of things()) {
 			const [w, d] = fp(it.t, it.r);
 			for (let a = 0; a < w; a++)
 				for (let b = 0; b < d; b++) {
@@ -778,7 +782,7 @@ function myCity(site) {
 			for (let z = -2; z < G + 2; z++) if (near(own, x, z, false)) wide.add(x + "," + z);
 		for (const c of wide) {
 			const [x, z] = c.split(",").map(Number);
-			if (!others.has(c) && !HOME_CELLS(x, z) && near(wide, x, z, true)) own.add(c);
+			if (!others.has(c) && !onHouse(x, z) && near(wide, x, z, true)) own.add(c);
 		}
 		return own;
 	};
@@ -905,8 +909,6 @@ function myCity(site) {
 		deckG.add(me);
 		return cells;
 	};
-	/* the north-west corner holds your house and study desk, so nothing can be placed there */
-	const HOME_CELLS = (x, z) => x < 5 && z < 6;
 	const byKey = new Map();
 	const fp = (t, r) => {
 		const [, w, d] = CATALOG[t];
@@ -1000,16 +1002,28 @@ function myCity(site) {
 			im.instanceMatrix.needsUpdate = true;
 		}
 	};
+	/* what belongs to the things and is drawn in one piece for all of them: the glow of the lamps [thing, light] and the dark rim at the foot. away: things that give way for a moment (guests.js) */
+	let shine = [];
+	const around = (away = new Set()) => {
+		if (halos3) {
+			scene.remove(halos3);
+			halos3.geometry.dispose();
+			halos3.material.dispose();
+		}
+		halos3 = land3 ? land3.glow(shine.filter(([g]) => !away.has(g)).map(([, l]) => l)) : null;
+		stood?.([...itemsG.children.filter(g => !away.has(g)), homeG]);
+	};
 	const draw = () => {
 		for (const g of byKey.values()) {
 			itemsG.remove(g);
 			g.traverse(me => !me.userData.shared && me.geometry?.dispose());
 		}
 		byKey.clear();
-		const shine = [],
-			deck = buildDeck(shine),
+		const lit = [],
+			deck = buildDeck(lit),
 			full = new Set(deck);
-		for (const it of MC.items) {
+		shine = lit.map(l => [null, l]);
+		for (const it of things()) {
 			const g = makeItem(it);
 			if (deck.has(it.x + "," + it.z)) g.position.y = DECK;
 			itemsG.add(g);
@@ -1018,16 +1032,10 @@ function myCity(site) {
 			const [w, d] = fp(it.t, it.r);
 			for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) full.add(it.x + a + "," + (it.z + b));
 			for (const [x, y, z, k, c] of land3?.parts[it.t]?.userData.lamps || [])
-				shine.push([...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]);
+				shine.push([g, [...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]]);
 		}
-		if (halos3) {
-			scene.remove(halos3);
-			halos3.geometry.dispose();
-			halos3.material.dispose();
-		}
-		halos3 = land3 ? land3.glow(shine) : null;
 		bloomAround(full);
-		stood?.([itemsG, homeG]);
+		around();
 	};
 	draw();
 	const occupied = skip => {
@@ -1042,7 +1050,7 @@ function myCity(site) {
 	const fits = (t, x, z, r, skip) => {
 		const [w, d] = fp(t, r);
 		if (x < 0 || z < 0 || x + w > G || z + d > G) return false;
-		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (HOME_CELLS(x + a, z + b)) return false;
+		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (onHouse(x + a, z + b)) return false;
 		const occ2 = occupied(skip);
 		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (occ2.has(x + a + "," + (z + b))) return false;
 		return true;
@@ -1282,6 +1290,7 @@ function myCity(site) {
 				o.layers.set(1);
 			}
 		},
+		around,
 		stands(f) {
 			stood = f;
 			f([itemsG, homeG]);
@@ -1407,6 +1416,30 @@ function myCity(site) {
 			(v ? bar.querySelector(".myt button") : $("b-inv"))?.focus({preventScroll: true});
 		}
 	};
+	if (host) {
+		const no = () => {};
+		Object.assign(my, {
+			place: no,
+			look: no,
+			rest: no,
+			unplace: no,
+			move: no,
+			click: no,
+			act: no,
+			tray: no,
+			itemsG
+		});
+		/* where nobody can walk: a stone of a path, a rug and the boards are no obstacle */
+		my.full = () => {
+			const set = new Set();
+			for (const it of host.items) {
+				if (it.t === "path" || it.t === "rug") continue;
+				const [w, d] = fp(it.t, it.r);
+				for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) set.add(it.x + a + "," + (it.z + b));
+			}
+			return set;
+		};
+	}
 	bar.onclick = e => {
 		const b = e.target.closest("[data-a],[data-put]");
 		if (b?.dataset.put) Map3D.place(b.dataset.put);
@@ -1537,11 +1570,13 @@ function myCity(site) {
 		}
 	}
 	my.desk = {x: -8, z: -5.05};
-	Map3D.place = t => {
-		my.place(t);
-		if (mode) mode.at = performance.now();
-	};
+	if (!host)
+		Map3D.place = t => {
+			my.place(t);
+			if (mode) mode.at = performance.now();
+		};
 	Map3D.things = v => {
+		if (host) return;
 		if (v !== false) return my.tray(true);
 		if (!tray) return;
 		tray = false;

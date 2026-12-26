@@ -2,12 +2,14 @@
    window.__t gives the test the inside of the page, __clock(ms) moves its clock, __lock(true) is a locked phone */
 import {launch,ready,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const TOOLS=path.dirname(fileURLToPath(import.meta.url)),OUT=path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
-const MODE=process.argv[2]||'12b',PICS=process.argv.includes('pics'),NEW=MODE!=='11',SAFE=parseInt(MODE)>12,MP=8800+Math.floor(Math.random()*90),API=`http://localhost:${MP}`;
-const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});let mlog='';mock.stdout.on('data',d=>{mlog+=d});
+const MODE=process.argv[2]||'12b',PICS=process.argv.includes('pics'),NEW=MODE!=='11',SAFE=parseInt(MODE)>12;
+/* port 0: the computer gives a free one, so that many tests can run at the same time */
+const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,'0'],{stdio:['ignore','pipe','inherit']});let mlog='';mock.stdout.on('data',d=>{mlog+=d});
 const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
 await until(()=>mlog.includes('mock on'),90e3);
+const API=`http://localhost:${mlog.match(/mock on (\d+)/)[1]}`;
 /* the test looks into the page: only in the copy served here. Without "pics" (or ?3d in the address) the 3D is not built */
-const srv=site({api:API,last:`document.getElementById('b-chat').hidden=false;window.__t={Circle,Groups,Hello,FR,Net,Quests,Toast,renderTimer,Presence,Ambient,Friends,Chat,Safe,People,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,Shared,Remind,Ntf,Bar,Map3D,who,get SEATS(){return SEATS},leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,
+const srv=site({api:API,last:`document.getElementById('b-chat').hidden=false;window.__t={SignIn,Circle,Visit,visiting,No3D,get switching(){return switching},placeNow,placeId,homeSit,Lock,AVM,Groups,Hello,FR,Net,Quests,Toast,renderTimer,Presence,Ambient,Friends,Chat,Safe,People,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,Shared,Remind,Ntf,Bar,Map3D,Move,Wipe,Ask,startAgain,startExam,get GL3(){return GL3},who,get SEATS(){return SEATS},leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,
   change:[['const track = (name, props = {}) => {',x=>x+'(window.__ev??=[]).push(name);'],['async function build3D() {',x=>x+(PICS?'':"if(!location.search.includes('3d'))return;")]]});
 const port=srv.port,b=await launch(),errs=[];let bad=0;
 const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''));if(!v)await state()};

@@ -395,6 +395,10 @@ button,input,select,textarea{
 	font:inherit;
 	color:inherit
 }
+/* A click belongs to the whole button. Else it is lost when a small picture or a word on it is exchanged while the mouse is pressed, or when the browser would rather drag the picture away */
+button *,:is(label,summary) img{
+	pointer-events:none
+}
 :is(a,button,input,select,textarea,canvas):focus-visible{
 	outline:2px solid var(--accent2);
 	outline-offset:2px
@@ -679,7 +683,7 @@ dialog.sheet{
 .btn[hidden]{
 	display:none
 }
-.btn:disabled{
+.btn:is(:disabled,[aria-disabled=true]){
 	opacity:.4;
 	cursor:default
 }
@@ -2451,7 +2455,7 @@ body:has(#coach:not([hidden])) #hint{
 	border-color:var(--mint-edge);
 	box-shadow:var(--sh-mint)
 }
-.btn:disabled,.chips button:disabled{
+.btn:is(:disabled,[aria-disabled=true]),.chips button:disabled{
 	opacity:.5;
 	box-shadow:none
 }
@@ -13781,6 +13785,146 @@ body.fv .stage .sessbar #b-sess{
 	.leaf i,.exhero .leaf i,.exhero .leaf small{
 		font-size:min(var(--fs-1),16px)
 	}
+}
+/* ---------- homes of friends (js/app/visit.js) ---------- */
+/* 友だち: whose home is open, a face with a small house, as many in a row as fit */
+.vs>.note{
+	margin:0 0 var(--space-2);
+	padding-inline:var(--space-1)
+}
+.vs-l{
+	display:grid;
+	/* wide enough for an ordinary name in one line; with larger letters fewer in a row */
+	grid-template-columns:repeat(auto-fill,minmax(max(72px,5.5rem),1fr));
+	gap:var(--space-1);
+	padding:var(--space-2)
+}
+.vs-f{
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:var(--space-1);
+	min-width:0;
+	min-height:var(--hit-l);
+	padding:var(--space-2) var(--space-1);
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--font);
+	cursor:pointer
+}
+.vs-f b{
+	display:-webkit-box;
+	max-width:100%;
+	overflow:hidden;
+	overflow-wrap:anywhere;
+	-webkit-box-orient:vertical;
+	-webkit-line-clamp:2
+}
+.vs-p{
+	position:relative;
+	display:block
+}
+.vs-p .u-face{
+	width:56px;
+	height:56px
+}
+.vs-p i{
+	position:absolute;
+	right:-8px;
+	bottom:-4px;
+	display:grid;
+	place-items:center;
+	width:28px;
+	height:28px;
+	border:2px solid var(--card);
+	border-radius:50%;
+	background:var(--mint)
+}
+.vs-p .ic{
+	width:20px;
+	height:20px
+}
+.vs>.btn{
+	width:100%;
+	margin-top:var(--space-2)
+}
+@media (hover:hover){
+	.vs-f:hover{
+		background:var(--chip)
+	}
+}
+.vs-f:active{
+	transform:translateY(2px)
+}
+/* the row of buttons of a visit */
+.stage .mybar .btn[hidden]{
+	display:none
+}
+/* a phone on its side: both on the right, clear of the two people. Beside the bar where there is room, else above it */
+@media (max-height:499.98px) and (min-width:560px){
+	.stage .mybar.visit{
+		right:var(--space-3);
+		left:auto;
+		flex-direction:column;
+		margin:0;
+		transform:none
+	}
+}
+@media (max-height:499.98px) and (min-width:720px){
+	.stage .mybar.visit{
+		bottom:var(--space-3)
+	}
+}
+/* over the garden: what is done for today stays easy to read */
+.stage #b-vch:disabled{
+	border-color:transparent;
+	background:var(--card);
+	box-shadow:none;
+	opacity:1
+}
+/* My Home: who came to see it */
+.vs-n{
+	display:inline-block;
+	max-width:100%;
+	overflow-wrap:anywhere
+}
+.vs-w{
+	display:flex;
+	justify-content:center;
+	padding-top:var(--space-2)
+}
+.vs-w .u-face{
+	width:56px;
+	height:56px;
+	margin-inline:-5px;
+	border:3px solid var(--card)
+}
+.stage .bcard.vs-c h3{
+	text-align:center;
+	/* as wide on both sides as the round button in the corner */
+	padding-inline:calc(var(--hit) - var(--space-1))
+}
+/* however little room there is: the answers stay in sight, the sentence goes on behind them */
+.stage .bcard.vs-c .acts{
+	position:sticky;
+	bottom:calc(-1*var(--pad));
+	margin-bottom:calc(-1*var(--pad));
+	padding-block:var(--space-2) var(--pad);
+	background:var(--card)
+}
+/* a phone on its side: the question has the whole room above the bar */
+@media (max-height:499.98px){
+	.stage .bcard.vs-c{
+		width:min(560px,calc(100% - 2*var(--space-3)))
+	}
+	.stage.sheet-open .mybar{
+		display:none
+	}
+}
+.stage .bcard.vs-c .acts .btn{
+	flex:1 1 0
 }
 /* ===== a browser without :has() (Chrome before 105, Firefox before 121) =====
    What would lie over something that is to be pressed steps back here, too. The words .card-open, .act-open and .sess-open come from Float (js/app/base.js), as .sheet-open does */

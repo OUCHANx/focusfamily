@@ -4,7 +4,7 @@ import "./panel.js";
 import {I18N} from "./words.js";
 import {$, PHONE, asset, esc} from "./base.js";
 import {merge3, store} from "./store.js";
-import {P, indoors, t} from "./prefs.js";
+import {P, indoors, t, visiting} from "./prefs.js";
 import {timed, track} from "./records.js";
 import {Toast, msg} from "./toast.js";
 import {sheetYield} from "./places.js";
@@ -14,10 +14,12 @@ import {Buy} from "./buy.js";
 import {Map3D} from "./map3d.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
-export {CATALOG, MC, saveMC, itemName, REDUCED_UI, renderAkari, TWICE, twice, PAY, thumb, openShop, openInv, bought,
-	drawShop, lastBoost, setLastBoost, REDUCED};
+export {onHouse, CATALOG, MC, saveMC, itemName, REDUCED_UI, renderAkari, TWICE, twice, PAY, thumb, openShop, openInv,
+	bought, drawShop, lastBoost, setLastBoost, REDUCED};
 /* ---- end of links ---- */
 /* ---------- My City: study earns light (あかり); spend it on things for your own district ---------- */
+/* the north-west corner of a garden holds the house and the study desk: nothing can be placed there */
+const onHouse = (x, z) => x < 5 && z < 6;
 const CATALOG = {
 	path: [5, 1, 1],
 	flower: [20, 1, 1],
@@ -88,10 +90,12 @@ function renderAkari() {
 	if (el) el.innerHTML = `${ic("spark", "cur")}<b>${esc(MC.akari.toLocaleString())}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
 	if (!w.dataset.ok) {
-		w.innerHTML = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])]
+		const all = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])];
+		w.title = t("wkTip", {n: all.map(([k]) => t(k)).join("・")});
+		w.innerHTML = all
 			.map(
 				([k, i, c, id]) =>
-					`<span title="${esc(t(k))}">${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
+					`<span>${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
 			)
 			.join("");
 		w.dataset.ok = 1;
@@ -99,7 +103,7 @@ function renderAkari() {
 	/* a counter appears when it means something: あかり with the first reward. The days of study are not a counter up here: they stand in 記録 and in the sheet of today's goal */
 	const show = {wAk: timed.length > 0, ...(PAY ? {wCo: timed.length > 0} : {})};
 	for (const k in show) $(k).parentElement.hidden = !show[k];
-	w.hidden = indoors() || !Object.values(show).some(Boolean);
+	w.hidden = indoors() || visiting() || !Object.values(show).some(Boolean);
 	rollTo($("wAk"), MC.akari);
 	if (PAY) rollTo($("wCo"), MC.coins || 0);
 }
@@ -142,17 +146,6 @@ $("wallet").onclick = () => openStore("shop");
 	};
 	for (const id of ["shop", "quests", "cal", "fb", "places", "friends", "drawer", "hudL", "day"])
 		$(id) && dragClose($(id));
-	addEventListener("keydown", e => {
-		if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
-		for (const id of ["friends", "places", "bcard", "drawer", "prof"]) {
-			const el = $(id);
-			if (el && !el.hidden) {
-				el.hidden = true;
-				e.preventDefault();
-				return;
-			}
-		}
-	});
 }
 /* two taps on the same price or thing within this time (ms) are one */
 const TWICE = 600,
@@ -291,7 +284,7 @@ function drawShop() {
 function buyItem(k, slow) {
 	const pr = CATALOG[k][0],
 		nk = MC.nk,
-		here = P.mine && Map3D.place;
+		here = P.mine && !visiting() && Map3D.place;
 	if (MC.akari < pr) {
 		msg("clPoor");
 		return;

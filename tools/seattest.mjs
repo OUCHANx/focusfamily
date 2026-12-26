@@ -140,6 +140,22 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
   const id=await who();await back('limit');const c=await until(()=>chipOf(J),45e3),n=await J.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/auth/v1/token')).length);
   await ok('come back while too many ask: said calmly, the sign-in stays',c==='こみあっています'&&!!id&&await kept()===id,c);await ok('… and the device has asked once, not again and again',n===1,n+' times');
   await fetch(API+'/mock/net?mode=ok');await J.evaluate(()=>{__clock(130e3);__t.Presence.waitMs=0});await ok('… a little later the same person is in again',!!await until(()=>J.evaluate(()=>__t.Presence.online),20e3)&&await who()===id);
+  /* the clock of the device is two hours behind, as somebody sets it for a game: the library takes its pass for good, the server does not any more. Then it is two hours ahead */
+  {const asked=async f=>{await (await fetch(API+'/mock/calls?reset=1')).text();await f();return(await (await fetch(API+'/mock/calls')).json()).filter(c=>c.call==='token').length},
+    round=()=>J.evaluate(async()=>{const X=__t.Presence;while(X.busy)await new Promise(r=>setTimeout(r,50));await X.step();return X.online&&!X.fails}),
+    clock=m=>J.evaluate(m=>__clock(m*60e3),m),old=()=>fetch(API+'/mock/aged?user='+id);let r=[];
+    await clock(-120);await old();let k=await asked(async()=>{for(let i=0;i<3;i++)r.push(await round())});
+    await ok('a clock that is behind: the pass has run out, and nobody notices',r.every(Boolean)&&k===1&&await who()===id&&!await chipOf(J),`${r} ${k} new passes, ${await chipOf(J)}`);
+    await old();r=[];k=await asked(async()=>r=await J.evaluate(()=>Promise.all([1,2,3,4].map(()=>__t.Presence.call('list_friends').then(Array.isArray,e=>e.message)))));
+    await ok('… four questions at the same time: all are answered, with one new pass',r.every(x=>x===true)&&k===1,`${r} ${k}`);
+    await clock(240);r=[];k=await asked(async()=>{for(let i=0;i<3;i++)r.push(await round())});
+    await ok('a clock that is ahead: one new pass, not one for every question',r.every(Boolean)&&k===1&&await who()===id,`${r} ${k} new passes`);
+    await clock(-120);
+    /* a pass of yesterday, a clock that is nine hours ahead, and no connection: the library writes down "no, and do not ask for a minute". Then the device sets its clock right */
+    await J.evaluate(`(k=>{const s=JSON.parse(localStorage.getItem(k));s.expires_at=Math.floor(Date.now()/1e3)-600;localStorage.setItem(k,JSON.stringify(s))})(${KEY})`);
+    await clock(540);await fetch(API+'/mock/net?mode=down');await round();const no=await until(()=>J.evaluate(()=>!!__t.Presence.sb.auth.lastRefreshFailure),45e3);
+    await fetch(API+'/mock/net?mode=ok');await clock(-540);const yes=await until(()=>round(),15e3);
+    await ok('the clock is set right after a "no": the next try gets through, not one nine hours later',!!no&&!!yes&&await who()===id,`${!!no} ${!!yes}`)}
   await back('over');await ok('a sign-in that is over: a new one, without a word from the student',!!await until(()=>J.evaluate(()=>__t.Presence.online),30e3)&&!!await who()&&await who()!==id,[id,await who(),await kept()].map(x=>x?.slice(0,4)).join(' '));await fetch(API+'/mock/net?mode=ok');await J.close()}
 
 /* a place whose free chairs are all kept free by solo cards: a chair in the next room (or, in an older database, a line that says so) */

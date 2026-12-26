@@ -9,6 +9,7 @@ import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {changed} from "./profile.js";
 export {pbkdf, hexOf, Lock};
 /* ---- end of links ---- */
@@ -39,11 +40,18 @@ const Lock = {
 	/* the sentence in the place of what is closed */
 	box: k =>
 		`<p class="calmline">${esc(t(k))}</p><div class="askacts"><button type="button" class="btn" data-lock>${esc(t("lkOff"))}</button></div>`,
+	/* friends come to the home from this device. An account that has gone to another phone has taken it along */
+	get home() {
+		return !!Visit.mem.on && !(Presence.left && !Presence.wiped);
+	},
 	draw() {
 		$("lockCard").hidden = !this.can && !this.on;
 		const f = this.on && P.lock.free;
 		$("lkSay").textContent =
-			t(this.on ? "lkSayOn" : "lkSayOff") + (f ? t("lkSayFree", {d: this.day(f)}) : "");
+			t(this.on ? "lkSayOn" : "lkSayOff") +
+			/* locked without a connection: friends see the home until the server has heard of it */
+			(this.home ? t(!this.on ? "lkHomeOff" : Visit.shutUp ? "lkHomeOn" : "lkHomeSoon") : "") +
+			(f ? t("lkSayFree", {d: this.day(f)}) : "");
 		$("lkGo").textContent = t(this.on ? "lkOff" : "lkOn");
 	},
 	/* everything that depends on it */
@@ -75,6 +83,7 @@ const Lock = {
 		$("frDot").hidden = true;
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
 		Circle.shut();
+		Visit.shut();
 	},
 	/* another tab has locked or unlocked */
 	came() {
@@ -169,7 +178,7 @@ const Lock = {
 		Friends.at = -1e9;
 		this.all();
 		if (Friends.ready) Friends.claim().catch(() => {});
-		msg("lkGone");
+		msg(this.home && !Safe.ban() ? "lkGoneH" : "lkGone");
 	}
 };
 document.addEventListener("click", e => {

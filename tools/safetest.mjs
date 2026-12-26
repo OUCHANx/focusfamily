@@ -3,10 +3,10 @@
    the key in the invitation link, groups, a stopped and a moved account, a browser without Japanese. With an older database: what it cannot do is not shown. */
 import {launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const TOOLS=path.dirname(fileURLToPath(import.meta.url)),MODE=process.argv[2]||'13',NEW=parseInt(MODE)>12,OUT=process.argv[3]||path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
-const MP=8900+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[],NEWS=100e3; /* the page asks for news every 60 seconds while a session runs, and a busy computer takes longer */let bad=0,mlog='';
+const W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[],NEWS=100e3; /* the page asks for news every 60 seconds while a session runs, and a busy computer takes longer */let bad=0,mlog='';
 const until=async(f,ms=20e3)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
 const ok=(n,got,want=true)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)bad++;console.log(g===w?'ok   '+n:`FAIL ${n} → got ${g}, want ${w}`)};
-const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});mock.stdout.on('data',d=>{mlog+=d});await until(()=>mlog.includes('mock on'),90e3);
+const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,'0'],{stdio:['ignore','pipe','inherit']});mock.stdout.on('data',d=>{mlog+=d});await until(()=>mlog.includes('mock on'),90e3);const API=`http://localhost:${mlog.match(/mock on (\d+)/)[1]}`;
 const sql=q=>fetch(API+'/mock/sql',{method:'POST',body:q}).then(r=>r.json()),calls=async()=>(await(await fetch(API+'/mock/calls')).json());
 /* the page with a door for the test, only in the copy served here */
 const srv=site({api:API,last:`window.__t={Presence,Friends,Groups,Chat,Safe,P,store,select,switchMap,get S(){return S},get occ(){return occ},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,change:[['async function build3D() {',x=>x+'return;']]});

@@ -11,6 +11,7 @@ import {CFG} from "./net.js";
 import {Net, Presence} from "./presence.js";
 import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
+import {Visit} from "./visit.js";
 import {Ask, Safe} from "./safe.js";
 import {Backup, Pack, giveFile, onIos} from "./backup.js";
 export {isKey, Move, Wipe};
@@ -324,7 +325,14 @@ const Move = {
 	async put({g, p_key}) {
 		if (Backup.busy()) return "mvBusy";
 		store.pull("sessions");
-		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null, movekey: {k: p_key, n: 0}});
+		/* what this device knew about the home of its own empty account does not hold for the one that comes */
+		const back = Backup.write({
+			...Backup.next(g),
+			linkkey: null,
+			undo: null,
+			...Object.fromEntries(Visit.KEYS.map(k => ["visit_" + k, null])),
+			movekey: {k: p_key, n: 0}
+		});
 		if (!back) return "bkNoRoom";
 		store.reloading = true; /* from here on this page writes nothing more */
 		for (let i = 0; i < 4; i++) {
@@ -363,7 +371,10 @@ const Move = {
 			if (!/^(PGRST\d+|[0-9A-Z]{5})$/.test(error.code || "") || (c.n = (c.n || 0) + 1) < 5) throw error;
 		}
 		this.forget();
-		if (data === "ok") return msg("m_mvDone");
+		if (data === "ok") {
+			Visit.forget();
+			return msg("m_mvDone");
+		}
 		Ask.show(
 			t("mvIn"),
 			`<p>${esc(t("mvLate"))}</p><div class="askacts"><button type="button" class="btn main" data-in>${esc(t("mvIn"))}</button></div>`
@@ -389,7 +400,7 @@ Object.assign(I18N.ja, {
 	xpLimit:
 		"サーバーのデータを受けとれるのは、1時間に6回までです。このファイルには、この{dev}のデータだけが入っています。",
 	wp1: "1. サーバーのデータ",
-	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとには戻せません。",
+	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、友だちに見せている家、チャット、感想、使い方の数字を、すべて消します。もとには戻せません。",
 	wp1N: "あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。",
 	wp1Go: "サーバーのデータをすべて消す",
 	wp1Sure: "もう一度押すと、消えます",
@@ -398,12 +409,23 @@ Object.assign(I18N.ja, {
 	wp1Moved:
 		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「設定」から消してください。",
 	wp1Off: "つながっているときに消せます。",
+	wp1No:
+		"サーバーから返事がありませんでした。電波のよい所で、もう一度「サーバーのデータをすべて消す」を押してください。",
+	wp1Not:
+		"サーバーのデータは、まだ消えていません。消すときは、「設定」の「データを消す」から、もう一度押してください。",
 	wp2: "2. この{dev}のデータ",
 	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとには戻せません。",
 	wp2First:
 		"先に1を押してください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
 	wp2Mark: "利用停止の印だけは残ります。",
+	wp2Home:
+		"家は、友だちに見えたままになります。つながりのよいときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
+	wp2Maybe:
+		"友だちに家を見せていたら、見えたままになります。つながりのよいときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Go: "この{dev}のデータも消す",
+	wpBack: "つながりました。いまは1も押せます。この{dev}のデータだけを消すときは、もう一度押してください。",
+	wpBusy: "集中が終わってから、もう一度押してください。",
+	wpStop: "消すのをやめました。この{dev}のデータは、そのままです。",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
 	m_wpAll: "この{dev}のデータを消しました"
@@ -446,62 +468,207 @@ const Wipe = {
 			if (await giveFile(x.f, onIos())) say.textContent = (x.why ? t(x.why) : "") + t("xpOk");
 		};
 	},
+	/* the button that is at work, and its word meanwhile: only one at a time. 1 is on its way to the server and goes on when the sheet is closed; a sheet that is opened again shows it */
+	run: null,
+	/* The button keeps the keyboard, and the word is said aloud */
+	work(k, say) {
+		this.run = [k, say];
+		if (!this.up) return;
+		for (const x of $("askB").querySelectorAll("[data-w]"))
+			if (x.dataset.w === k) {
+				x.setAttribute("aria-disabled", "true");
+				x.textContent = t(say);
+			} else x.disabled = true;
+		$("askB").querySelector("[data-say]").textContent = t(say);
+	},
+	/* this sheet is on the screen, and no other question of the app has taken its place */
+	get up() {
+		return !!$("askD")?.open && !!$("askB").querySelector("[data-w]");
+	},
+	/* what the sheet can offer has changed: drawn anew, unless one of its buttons is at work */
+	fresh() {
+		if (this.up && !this.run) this.draw();
+	},
+	/* it is not deleted this time: the sheet as it is now, and why, under the button k. Whoever has gone on to something else hears it in a line and keeps what is on the screen */
+	stays(why, k) {
+		this.run = null;
+		if (!this.up) return msg(why);
+		this.draw();
+		this.err(why, k);
+	},
+	/* the sheet was closed: 2 has not deleted anything yet as long as its button speaks, so that calls it off */
+	turn: null,
+	halt() {
+		if (this.run?.[0] !== "phone") return;
+		this.run = this.turn = null;
+		msg("wpStop");
+	},
+	shut: () => Wipe.halt(),
+	/* there is something on the server that this device can delete */
+	get there() {
+		return Safe.on && !Presence.left;
+	},
 	async open() {
 		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
+		/* what has been said on this sheet already */
+		if (!this.run) Object.assign(this, {told: "", back: false});
 		this.draw();
 	},
+	btn: (k, x) =>
+		`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`,
+	/* Can 1 be pressed? No answer the last time: then it can, whatever the page thinks of its connection. When everything is gone and only the answer got lost, the server knows this account no longer, and that looks like no connection */
+	lost: false,
+	get can() {
+		return Presence.online || this.lost;
+	},
+	/* the button of 1, and only its line without a connection */
+	one: () => (Wipe.can ? Wipe.btn("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`),
+	/* once a second (Presence): the connection comes and goes while the sheet is open */
+	line() {
+		const d = $("askB")?.querySelector("[data-one]"),
+			on = String(this.can);
+		if (!d || this.run || d.dataset.one === on) return;
+		const here = d.contains(document.activeElement);
+		d.dataset.one = on;
+		d.innerHTML = this.one();
+		if (here) (d.querySelector("button") || d).focus();
+	},
 	draw(done) {
-		const mark = store.get("mark", null)?.k,
-			/* there is something on the server that this device can delete */
-			there = Safe.on && !Presence.left,
-			b = (k, x) =>
-				`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`;
+		const mark = store.get("mark", null)?.k;
 		Ask.show(
 			t("dtWipe"),
-			(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
+			`<p class="vh" role="status" data-say></p>` +
+				(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
 				(Safe.on || Presence.left
 					? `<h3>${esc(t("wp1"))}</h3>` +
 						(Presence.wiped
 							? `<p role="status">${esc(t("wp1Ok"))}</p>`
 							: Presence.left
 								? `<p>${esc(t("wp1Moved"))}</p>`
-								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p>${Presence.online ? b("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`}`) +
+								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p><div data-one="${this.can}" tabindex="-1" aria-live="polite">${this.one()}</div><p class="msg err" role="alert" data-e="server"></p>`) +
 						`<h3>${esc(t("wp2"))}</h3>`
 					: "") +
-				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${b("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
-		);
+				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${this.there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${this.btn("phone", "wp2Go")}<p class="msg err" role="alert" data-e="phone"></p>`
+		).addEventListener("close", this.shut);
 		$("askB").onclick = e => {
 			const x = e.target.closest("[data-w]");
-			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w](x));
+			if (x && !this.run) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w]());
 		};
+		if (this.run) this.work(...this.run);
 	},
-	err(k) {
-		const e = $("askB").querySelector(".err");
-		if (e) e.textContent = t(k);
+	/* why, under the button that was pressed: a sentence that says 「もう一度」 must not stand at the other one */
+	err(why, k = "phone") {
+		const e = $("askB").querySelector(`[data-e=${k}]`);
+		if (!e) return;
+		e.textContent = t(why);
+		/* the sheet has just been drawn anew and stands at its top again */
+		e.scrollIntoView({block: "nearest"});
 	},
-	async server(b) {
-		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
-		b.textContent = t("wp1Doing");
-		const {data, error} = await Friends.rpc("delete_my_account").catch(e => ({error: e}));
-		if (error || data !== "ok") {
-			this.draw();
-			return this.err("mvNet");
+	async server() {
+		this.work("server", "wp1Doing");
+		/* until the answer is there (over) */
+		store.set("wiping", Presence.uid);
+		/* the account can have gone to a new phone without this one knowing it: here only an empty shell would be deleted */
+		const m = await Presence.sb.rpc("move_state").then(
+			r => r.data,
+			() => {}
+		);
+		if (m?.state === "moved") {
+			store.set("wiping", "");
+			this.run = null;
+			Presence.moveOn();
+			return this.up ? this.draw() : msg("wp1Moved");
+		}
+		/* An answer can get lost when everything is gone already. Whoever asks again hears "ok" then, too: not through Friends.rpc, which asks nothing while the page believes there is no connection */
+		for (let i = 0; ; i++) {
+			const {data, error} = await Presence.sb.rpc("delete_my_account").then(
+				r => Presence.heard(r),
+				e => ({error: e})
+			);
+			if (!error && data === "ok") break;
+			if (i > 1) {
+				this.lost = true;
+				return this.stays("wp1No", "server");
+			}
+			await new Promise(r => setTimeout(r, 1500));
 		}
 		store.set("wiped", Date.now());
+		await this.gone(true);
+	},
+	/* Everything on the server is deleted. here: by this page, or it has just found out that it was */
+	async gone(here = false) {
+		this.lost = false;
 		Presence.wiped = true;
 		Presence.moveOn();
-		await Presence.forget();
+		await Presence.forget(here);
 		/* what was still waiting to be sent */
 		for (const k of ["outbox", "evq", "fbq", "blockq"]) store.set(k, []);
+		store.set("wiping", "");
 		Chat.shut = [];
 		Net.render();
 		Safe.card();
-		this.draw(true);
+		this.run = null;
+		if (this.up) this.draw(true);
+		else if (here) msg("wp1Ok");
+	},
+	/* another window of this browser has done it (clock.js) */
+	heard() {
+		if (store.get("wiped", 0) && !Presence.wiped) this.gone();
+	},
+	/* Before this device signs in (Presence.connect): true when everything on the server is deleted, and then nobody signs up again without being asked. Another window has done it meanwhile, or this app was closed
+	   between the press and the answer: then the server is asked whether the account is still there */
+	async over(session) {
+		const u = store.get("wiping", ""),
+			here = !store.get("wiped", 0);
+		if (here && !u) return false;
+		if (here && session) {
+			const mine = session.user.id === u,
+				no = mine && (await Presence.sb.auth.getUser()).error;
+			if (no && no.code !== "user_not_found") throw no;
+			if (!no) {
+				store.set("wiping", "");
+				if (mine) msg("wp1Not");
+				return false;
+			}
+		}
+		if (here) store.set("wiped", Date.now());
+		await this.gone(here);
+		return true;
 	},
 	/* nothing of this app stays in the browser, except the mark of a stop */
 	async phone() {
-		if (Backup.busy()) return this.err("mvBusy");
-		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		if (Backup.busy()) return this.err("wpBusy");
+		const turn = (this.turn = {}),
+			off = () => {
+				if (this.turn === turn && !this.up) this.halt();
+				return this.turn !== turn;
+			};
+		/* the connection may have just come back, and the page does not know it yet. Then 1 can be pressed now, and that is said once: what stays on the server nobody could delete later */
+		if (this.there && !Presence.online && navigator.onLine) {
+			this.work("phone", "netDoing");
+			await Promise.race([Presence.retry(), new Promise(r => setTimeout(r, 10e3))]);
+			if (off()) return;
+			if (Presence.online && !this.back) {
+				this.back = true;
+				return this.stays("wpBack");
+			}
+		}
+		this.work("phone", "wp1Doing");
+		const open = await Visit.bye(),
+			line = Presence.online ? "on" : "off";
+		if (off()) {
+			/* called off: the home opens again at once, and not only when the mark is old. The phone may be put away before that */
+			if (!this.turn) Visit.keep({bye: 0});
+			return;
+		}
+		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on. Said without a connection it is said again when there is one now and it did not work all the same:
+		   the sentence itself advises to try it with a connection */
+		if (open && (!this.told || (this.told === "off" && line === "on"))) {
+			this.told = line;
+			return this.stays(open);
+		}
+		/* a shared start has begun a session meanwhile */
+		if (Backup.busy()) return this.stays("wpBusy");
 		const mark = store.get("mark", null)?.k;
 		/* the empty shell that a moved account leaves behind */
 		if (Presence.left && !Presence.wiped && Presence.sb)
@@ -512,13 +679,27 @@ const Wipe = {
 				),
 				new Promise(r => setTimeout(r, 4e3))
 			]);
+		if (off()) return;
 		store.reloading = true;
+		const all = () => {
+				for (const k of Object.keys(localStorage))
+					if (
+						(k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") ||
+						k.startsWith("tomoshibi.v1.") ||
+						isKey(k)
+					)
+						localStorage.removeItem(k);
+			},
+			tell = () => localStorage.setItem(STORE_PRE + "gen", uid());
 		try {
-			/* other open tabs hear of it first and write nothing back */
-			localStorage.setItem(STORE_PRE + "gen", uid());
-			for (const k of Object.keys(localStorage))
-				if ((k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") || k.startsWith("tomoshibi.v1.") || isKey(k))
-					localStorage.removeItem(k);
+			/* other open tabs hear of it first and write nothing back. In a storage that is full to the last letter there is no room for this one word before the rest has gone */
+			try {
+				tell();
+			} catch (e) {
+				all();
+				tell();
+			}
+			all();
 			if (mark) localStorage.setItem(STORE_PRE + "mark", JSON.stringify({k: mark}));
 			for (const k of Object.keys(sessionStorage))
 				if (k.startsWith("focusfamily.")) sessionStorage.removeItem(k);

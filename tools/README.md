@@ -22,9 +22,11 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `publish.mjs` | GitHub | S | every file is either needed by the site or named as not needed |
 | `workertest.mjs` | GitHub | S | the offline worker, with a stand-in browser |
 | `seatcheck.mjs` | GitHub | S | the app and the database have the same seats |
+| `doortest.mjs` | GitHub | S | the own home: 5,000 days by chance (several tabs, a bad line, the lock, words that arrive late), and what was closed stays closed; `SHOW=1 node doortest.mjs 1 <day>` shows one of them step by step |
 | `tabstest.mjs` | GitHub | S | one running session in several pages of one browser: known cases, then 1,500 days by chance (closed, killed, frozen, put away, brought back, no locks); it is recorded once and with all its minutes. `SHOW=1 node tabstest.mjs 1 <day>` shows one of them step by step |
 | `sql-test.mjs` | GitHub | M | every schema file, twice, and the rules of the database; `node sql-test.mjs 14` for one part |
 | `sql-test14.mjs` | started by `sql-test.mjs` | M | the part of it for schema14.sql and schema15.sql |
+| `sql-test16.mjs` | started by `sql-test.mjs` | S | the part of it for schema16.sql: visiting the home of a friend |
 | `budget.mjs` | GitHub (`files`), by hand after a change of 3D, pictures or loading | S / L | program, files, first visit and one frame against `docs/design/3d-budget.md` |
 | `firstvisit.mjs` | GitHub | L | from the first tap to the running timer, four sizes, both ways |
 | `check.mjs` | GitHub | L | all screens on a PC and a phone: English, buttons without a name, screens that do not open |
@@ -37,7 +39,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `firsttest.mjs` | by hand: first visit, hints, coach | XL | what surrounds the first visit: links, invited friends, returning students |
 | `navtest.mjs` | by hand: bar, その他, rooms | L | the one navigation, with real taps |
 | `calmtest.mjs` | by hand: the running session | L | the calm view and the dark picture |
-| `edgetest.mjs` | by hand: bar, sheets, cards | L | low and narrow screens, Tab, what covers what |
+| `edgetest.mjs` | by hand: bar, sheets, cards, lists | L | low and narrow screens, Tab, what covers what; a mouse that slips; the place of the keyboard in a list that is drawn anew; the space bar after a click |
 | `studytest.mjs` | by hand: to-do, own timetable, story | M | carrying over, 本番モード, every page of the story |
 | `logtest.mjs` | by hand: 記録 | L | records typed in, corrected, deleted, sums |
 | `plantest.mjs` | by hand: 受験・テスト | L | plan of the week, exams, the exam day, scores |
@@ -59,8 +61,10 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `safetest.mjs` | by hand: friends, reports, privacy | L | report, block, month of birth, stopped and moved accounts |
 | `friendtest.mjs` | by hand: friends page | M | cheers, invitations, promises, board, week of a group |
 | `friendguard.mjs` | by hand: friends page | L | what must never happen there: under 13, blocked, locked, too late |
+| `visittest.mjs` | by hand: the home of a friend, My Home, the place where one is | L | `way`: the question, going there, cheering, every way back, nothing of it on the device; `own`: はじめる, who came, the switch; `no`: turned off, locked, offline, wrong data, no 3D; `safe`: a home that was closed never opens by itself, what is taken over from others; `near`: large things never hide one of the two, the way back to the same chair; `pics`: four sizes, `NIGHT=1`, `EMPTY=1` |
 | `grouptest.mjs` | by hand: groups (start `mock-supabase.mjs` first) | M | making a group, joining with the code, a plan |
 | `movetest.mjs` | by hand: move, lock, deleting | L | the lock for families, a new phone, everything deleted |
+| `wipetest.mjs` | by hand: the sheet データを消す, the sign-in, a storage that is full | L | the hard cases of deleting: no room for a word, a key held down, two windows, the app closed before the answer, an older phone after a move, called off in the last moment |
 | `perf.mjs` | by hand: anything that draws | L | draws only when there is something to see, gives everything back |
 | `fallbacktest.mjs` | by hand: 3D files | L | the app starts when 3D files fail |
 | `hourtest.mjs` | by hand: light, sky | L | the four times of day |

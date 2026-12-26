@@ -30,6 +30,7 @@ const LATER = [
 	["js/app/seats.js", 2, "at the start: a room or a chair that this version does not have; the same repair at every start"],
 	["js/app/seating.js", 1, "freeSeat(): sit() follows at once and keeps it"],
 	["js/app/presence.js", 1, "stepBack(): the other screen can be a tab of this browser, which shares what is saved and sits on that chair"],
+	["js/app/visit.js", 1, "a visit belongs to this page alone: until it ends the device keeps the place from before (saveP)"],
 	["js/app/scene3d.js", 4, "only for the checks of the cameras: tries every chair and goes back to the own one"]
 ];
 /* [file, field, how many changes, why it is right although this check sees a way without a save] */

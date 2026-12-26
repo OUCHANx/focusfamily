@@ -1,8 +1,8 @@
 /* The card of a person, the people of the room, and changed(), which draws everything anew. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./reward.js";
-import {$, esc} from "./base.js";
-import {P, indoors, now, subjOf, t} from "./prefs.js";
+import {$, esc, keepFocus} from "./base.js";
+import {P, indoors, now, placeId, subjOf, t, visiting} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {Day, timed} from "./records.js";
 import {S} from "./clock.js";
@@ -182,7 +182,7 @@ function renderPeople() {
 		.filter(Boolean)
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
 	$("peopleT").textContent = t("inRoom");
-	$("people").innerHTML = list
+	const rows = list
 		.map(({p, i}) => {
 			const smp = p.kind === "sample";
 			return UI.person({
@@ -195,6 +195,7 @@ function renderPeople() {
 			});
 		})
 		.join("");
+	keepFocus($("people"), () => ($("people").innerHTML = rows));
 }
 $("people").addEventListener("click", e => {
 	const b = e.target.closest("button[data-s]");
@@ -235,7 +236,7 @@ let farSeen = "",
 const farLook = () =>
 	JSON.stringify([
 		P.city,
-		P.mine,
+		placeId(),
 		P.map,
 		P.seat,
 		sel,
@@ -284,7 +285,7 @@ const renderMaps = () => {
 	]
 		.map(
 			([id, a, b]) =>
-				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? !!P.mine : indoors() && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
+				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? P.mine && !visiting() : indoors() && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
 		)
 		.join("");
 };
@@ -297,12 +298,13 @@ $("maps").addEventListener("click", e => {
 const Travel = {
 	n: 0,
 	at: 0,
-	start(id) {
+	/* say: other words than the name of the place */
+	start(id, say = t("travelT", {name: t(MAPS[id]?.name)})) {
 		const n = whoTown().r;
 		this.n++;
 		this.at = now();
 		wayPic($("travel"), id);
-		$("travelT").textContent = t("travelT", {name: t(MAPS[id].name)});
+		$("travelT").textContent = say;
 		$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
 		$("travel").classList.remove("out");
 		$("travel").hidden = false;

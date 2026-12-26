@@ -11,9 +11,7 @@ const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	NEW = parseInt(MODE) > 12,
 	OUT = process.argv[3] || path.join(TOOLS, "shots");
 fs.mkdirSync(OUT, {recursive: true});
-const MP = 9000 + Math.floor(Math.random() * 90),
-	API = `http://localhost:${MP}`,
-	W = ms => new Promise(r => setTimeout(r, ms)),
+const W = ms => new Promise(r => setTimeout(r, ms)),
 	errs = [];
 let bad = 0,
 	mlog = "";
@@ -37,9 +35,10 @@ const ok = (n, got, want = true) => {
 	if (g !== w) bad++;
 	console.log(g === w ? "ok   " + n : `FAIL ${n} → got ${g}, want ${w}`);
 };
-const mock = spawn(process.execPath, [path.join(TOOLS, "mock-supabase.mjs"), MODE, String(MP)], {stdio: ["ignore", "pipe", "inherit"]});
+const mock = spawn(process.execPath, [path.join(TOOLS, "mock-supabase.mjs"), MODE, "0"], {stdio: ["ignore", "pipe", "inherit"]});
 mock.stdout.on("data", d => (mlog += d));
 await until(() => mlog.includes("mock on"), 90e3);
+const API = `http://localhost:${mlog.match(/mock on (\d+)/)[1]}`;
 const sql = q => fetch(API + "/mock/sql", {method: "POST", body: q}).then(r => r.json()),
 	calls = async () => (await fetch(API + "/mock/calls")).json(),
 	net = m => fetch(API + "/mock/net?mode=" + m);
@@ -453,8 +452,15 @@ try {
 		await press(M, "[data-w=server]");
 		await W(500);
 		ok("one press deletes nothing", [(await txt(M, "[data-w=server]")).includes("もう一度"), (await sql(`select count(*)::int as n from profiles where user_id='${M.id}'`))[0].n], [true, 1]);
+		/* the server has done it, and its answer gets lost, twice: it is asked again */
+		let asked = 0;
+		await M.route(/rpc\/delete_my_account/, async r => {
+			if (++asked > 2) return r.continue();
+			await r.fetch();
+			await r.abort();
+		});
 		await press(M, "[data-w=server]");
-		ok("the server's data is gone", !!(await until(async () => (await txt(M, "#askB")).includes("サーバーのデータを消しました"))));
+		ok("the server's data is gone, and that is said although the answer got lost on its way", [!!(await until(async () => (await txt(M, "#askB")).includes("サーバーのデータを消しました"))), asked], [true, 3]);
 		ok("…really", [(await sql(`select count(*)::int as n from profiles where user_id='${M.id}'`))[0].n, (await sql(`select count(*)::int as n from sessions where user_id='${M.id}'`))[0].n], [0, 0]);
 		await shot(M, "wiped-server");
 		await press(M, "#askD .close");
@@ -487,11 +493,46 @@ try {
 			D2 = await D.context().newPage();
 		await D2.goto(BASE + "#room");
 		await D2.waitForFunction(() => window.__t);
+		/* a page behind another one draws one picture a second, and a press waits for two */
+		await D.bringToFront();
 		await settings(D);
+		/* no answer at all, on the smallest phone */
+		const DEL = /rpc\/delete_my_account/,
+			vp = D.viewportSize();
+		await D.setViewportSize({width: 320, height: 568});
 		await press(D, "#b-wipe");
+		await D.route(DEL, r => r.abort());
 		await twice(D, "[data-w=server]");
-		await until(async () => (await txt(D, "#askB")).includes("サーバーのデータを消しました"));
+		ok("no answer: that is said", !!(await until(async () => (await txt(D, "[data-e=server]")).includes("返事がありませんでした"))));
+		await W(400);
+		await shot(D, "wipe-noanswer");
+		const place = await D.evaluate(() => {
+			const [d, b, e, two] = ["#askD", "[data-w=server]", "[data-e=server]", "[data-w=phone]"].map(q => document.querySelector(q).getBoundingClientRect());
+			return [b.top > d.top + 40, e.bottom <= d.bottom + 1, e.top >= b.bottom, e.bottom <= two.top];
+		});
+		ok("…right under the button of 1, and both are in sight", place, [true, true, true, true]);
+		await until(() => D.evaluate(() => !__t.Presence.busy && !__t.Presence.dueAt), 20e3);
+		await D.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: 1e9}));
+		await W(2500);
+		ok("…1 can be pressed once more, although the page believes that it is offline", [await D.evaluate(() => __t.Presence.online), await see(D, "[data-w=server]")], [false, true]);
+		await D.evaluate(() => (__t.Presence.triedAt = 0));
+		await until(() => D.evaluate(() => __t.Presence.online), 20e3);
+		await D.setViewportSize(vp);
+		/* by the keyboard; the server takes its time, and the sheet is closed meanwhile */
+		await D.unroute(DEL);
+		await D.route(DEL, async r => {
+			await W(2500);
+			await r.continue();
+		});
+		await D.focus("[data-w=server]");
+		await D.keyboard.press("Enter");
+		await W(500);
+		await D.keyboard.press("Enter");
+		await W(300);
+		ok("while it works the button keeps the keyboard, and the word is said aloud", await D.evaluate(() => [document.activeElement?.dataset.w, document.querySelector("[data-say]").textContent]), ["server", "消しています…"]);
 		await press(D, "#askD .close");
+		ok("closed meanwhile: 1 goes on, and a line says that it is done", [!!(await said(D, "サーバーのデータを消しました")), await see(D, "#askB")], [true, false]);
+		await D.unroute(DEL);
 		await D.evaluate(() => (location.hash = "#room"));
 		await press(D, "#b-friends");
 		await press(D, "#friends [data-anew]");

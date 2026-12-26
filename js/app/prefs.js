@@ -9,7 +9,8 @@ import * as AVM from "../avatar.js";
 import {iconSheet} from "../icons.js";
 import * as LOG from "../log.js";
 export {MIGRATIONS, AV_SKIN, AV_HC, SKC, HCC, SKIN_ORDER, AV, AVX, myLook, COLORS, COLOR_NAMES, CATS, uid, TPL, P,
-	saveP, setP, setPlace, placeNow, indoors, atDesk, placeId, DICT, DEV, t, applyI18n, NOW, setNOW, now, hash, subjOf};
+	saveP, setP, setPlace, placeNow, indoors, atDesk, visiting, placeId, DICT, DEV, t, applyI18n, NOW, setNOW, now, hash,
+	subjOf};
 /* ---- end of links ---- */
 /* ---------- data version: P.v counts the steps that already ran on this device ----------
    A change of what a saved field means is a new step at the END of this list; steps are never changed or taken out. Each gets {prefs, sessions, mycity, timer} as saved and changes them in place; it must also work on an empty profile. Tested with tools/fixtures/ by tools/savetest.mjs. */
@@ -296,7 +297,9 @@ if (!P.firstDay) P.firstDay = dayKey(Date.now());
 if (!Array.isArray(P.subjects) || !P.subjects.length)
 	P.subjects = [{id: uid(), name: "その他", cat: "other", goal: 0}];
 if (!Array.isArray(P.exams)) P.exams = [];
-const saveP = () => store.set("prefs", P);
+/* the six fields of the place (setPlace) as they were before a visit to a friend's home, null without one. A visit belongs to this page alone: as long as it lasts, whoever saves P saves these instead of the place on the screen */
+let before = null;
+const saveP = () => store.set("prefs", before ? {toJSON: () => ({...P, ...before})} : P);
 /* the way to change a field: setP({goal: 60}) writes it and keeps it in one go, undefined takes the field out. saveP() alone is for what was changed inside a field (P.exams.push(…)) */
 const setP = patch => {
 	for (const [k, v] of Object.entries(patch))
@@ -312,11 +315,15 @@ const setP = patch => {
      {solo: true}, {desk: true}                     the solo card; the desk at home
      {map: "grand"}                                 only the room that is remembered, wherever the student is
      {at: placeNow()}                               all six as they were
+     {home: true, visit: true}                      in the home of a friend (js/app/visit.js). Every other walk ends the visit
    {keep: false}: written, but not kept on the device. Every such call stands with its reason in tools/statecheck.mjs */
 function setPlace(
-	{town, home, room, map = room, seat, solo = seat < 0 ? false : undefined, desk, at},
+	{town, home, room, map = room, seat, solo = seat < 0 ? false : undefined, desk, at, visit},
 	{keep = true} = {}
 ) {
+	if (visit)
+		before ??= {map: P.map, seat: P.seat, city: P.city, mine: P.mine, homeSit: P.homeSit, solo: P.solo};
+	else if (at || town || home || room) before = null;
 	if (at) [P.map, P.seat, P.city, P.mine, P.homeSit, P.solo] = at;
 	if (town || home || room) {
 		P.city = !!town;
@@ -333,8 +340,10 @@ const placeNow = () => [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo
 const indoors = () => !P.city && !P.mine;
 /* at the own desk at home */
 const atDesk = () => !!P.mine && !!P.homeSit;
-/* the name of the place: "city", "my" or the room */
-const placeId = () => (P.city ? "city" : P.mine ? "my" : P.map);
+/* in My Home and in a friend's home P.mine is true, only here it is somebody else's */
+const visiting = () => !!before;
+/* the name of the place: "city", "my", "visit" or the room */
+const placeId = () => (P.city ? "city" : P.mine ? (before ? "visit" : "my") : P.map);
 /* another tab changed something: taken over here, except where this tab is in the town */
 store.here.prefs = () => P;
 store.live.prefs = (x, base) => {

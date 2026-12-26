@@ -94,8 +94,9 @@ const part = async (id, fn) => {
 };
 const end = (v, id) => ok(`${id}: no page errors`, !v.errs.length, v.errs.join(" | "));
 /* which things that can be pressed (or read in the bottom bars) lie under the message */
+const GONE = "(no message)";
 const under = v =>
-	v.p.evaluate(() => {
+	v.p.evaluate(gone => {
 		const t = document.querySelector("#toast"),
 			a = t.getBoundingClientRect(),
 			top = [...document.querySelectorAll("dialog[open]")].pop(),
@@ -105,7 +106,7 @@ const under = v =>
 				const p = e.closest(".drawer,.places,dialog,.hudL");
 				return p && p !== e ? p.getBoundingClientRect().bottom : innerHeight;
 			};
-		if (t.hidden) return ["(no message)"];
+		if (t.hidden) return [gone];
 		if (a.left < 11 || a.right > innerWidth - 11 || a.top < 0 || a.bottom > innerHeight) out.push(`off the edge ${a.left | 0}..${a.right | 0} ${a.top | 0}..${a.bottom | 0}`);
 		for (const e of (top || document).querySelectorAll("button:not(.tag),input,select,a[href],#menu,#sessBar,#mini")) {
 			const r = e.getBoundingClientRect();
@@ -121,7 +122,7 @@ const under = v =>
 			if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom, panel(e)) - Math.max(a.top, r.top) > 1) out.push(e.id || e.className || e.innerText);
 		}
 		return out;
-	});
+	}, GONE);
 
 /* a: the connection goes and comes back */
 await part("a", async () => {
@@ -165,13 +166,17 @@ await part("b", async () => {
 			hits = {};
 		const look = async (n, keys = ["m_start", "m_homeBusy"]) => {
 			for (const k of keys) {
-				/* while the timer runs the buttons go 4 s after the last touch: a key brings them back */
-				await v.p.keyboard.press("Shift");
-				await say(v, k, {s: "窓辺の席 6"});
-				await wait(1000);
-				/* a busy machine may still be sliding it in */
-				await v.p.evaluate(() => Promise.all(document.querySelector("#toast").getAnimations().map(a => a.finished.catch(() => {}))));
-				const u = await under(v);
+				let u = [GONE];
+				/* on a very busy machine the message can have gone again before it is looked at: then it is said once more */
+				for (let i = 0; i < 4 && u[0] === GONE; i++) {
+					/* while the timer runs the buttons go 4 s after the last touch: a key brings them back */
+					await v.p.keyboard.press("Shift");
+					await say(v, k, {s: "窓辺の席 6"});
+					await wait(1000);
+					/* a busy machine may still be sliding it in */
+					await v.p.evaluate(() => Promise.all(document.querySelector("#toast").getAnimations().map(a => a.finished.catch(() => {}))));
+					u = await under(v);
+				}
 				if (u.length) hits[n + " " + k] = u;
 				await shot(v, `msg-${w}x${h}-${n}`);
 			}
@@ -372,7 +377,9 @@ await part("g", async () => {
 	await wait(1500);
 	const p = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
 	ok("g: a name that was missing is there", !!p.nick && p.nickAuto === true, [p.nick, p.nickAuto]);
-	ok("g: one goal only", (await v.p.evaluate(() => document.querySelectorAll("#reward .rn").length)) === 1, await v.text("#reward"));
+	/* late in the evening the card says that it is time to rest, and nothing points to the next goal */
+	const goals = await v.p.evaluate(() => [document.querySelectorAll("#reward .rn").length, !!document.querySelector("#reward .rcare")]);
+	ok("g: one goal only, and none at night", goals[0] === (goals[1] ? 0 : 1), [goals, await v.text("#reward")]);
 	await shot(v, "reward-360");
 	await v.p.evaluate(() => (location.hash = "#story"));
 	await wait(900);

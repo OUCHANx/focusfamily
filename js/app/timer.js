@@ -4,7 +4,7 @@ import {Toast, msg} from "./toast.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {NOW, P, atDesk, now, setP, subjOf, t} from "./prefs.js";
+import {NOW, P, atDesk, now, setP, subjOf, t, visiting} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, record, timed, track} from "./records.js";
 import {MAX_WATCH, PAUSE_MAX, RUN, S, Tabs, askHold, focusMs, goalMs, hasEnd, pausesLeft, saveS, setS, setSetupOpen,
@@ -21,6 +21,7 @@ import {setProfFor} from "./panel.js";
 import {MC, renderAkari, saveMC, setLastBoost} from "./shop.js";
 import {Chat} from "./chat.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Bar, homeSit} from "./bar.js";
 import {showReward} from "./reward.js";
 import {changed, renderProf} from "./profile.js";
@@ -416,6 +417,11 @@ function startAgain() {
 		Bar.go();
 		return false;
 	}
+	if (visiting()) {
+		$("reward").hidden = true;
+		Visit.end().then(() => visiting() || startAgain());
+		return false;
+	}
 	if (P.mine && !P.homeSit) homeSit(true);
 	const was = S.was;
 	if (S.phase === "break") {
@@ -529,6 +535,9 @@ const subjNameFor = k =>
 /* the exam page opens from anywhere: first take a seat that is really there (the desk at home, or a chair in the study room, walking in from the town), then begin */
 async function seatFirst() {
 	if (switching) return false;
+	if (visiting()) await Visit.end(true);
+	/* turned round on the way from one friend to the next */
+	if (visiting()) await Visit.end(true);
 	if (P.mine) {
 		if (!P.homeSit) homeSit(true);
 		return true;
@@ -536,6 +545,7 @@ async function seatFirst() {
 	if (P.city) {
 		location.hash = "#room";
 		await switchMap(P.map);
+		await Visit.mend();
 	}
 	if (P.seat < 0 && !autoSeat()) return false;
 	for (let n = 0; n < 40 && P.seat < 0; n++) await new Promise(r => setTimeout(r, 100));

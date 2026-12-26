@@ -8,6 +8,8 @@ import {now, placeNow, setPlace, uid} from "./prefs.js";
 import {renderTodo} from "./todo.js";
 import {loop} from "./timerview.js";
 import {drawShop, renderAkari} from "./shop.js";
+import {Safe} from "./safe.js";
+import {Wipe} from "./move.js";
 import {changed} from "./profile.js";
 import {renderLog} from "./log.js";
 import {curView, pickUp} from "./boot.js";
@@ -26,7 +28,7 @@ const setSetupOpen = v => (setupOpen = v);
 let askHold = false; /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 const setAskHold = v => (askHold = v);
 let endArm = 0,
-	endAt = 0,
+	endAt = [0, 0],
 	endReset = () => {}; /* 終わる two-step state (see b-end) */
 const setEndArm = v => (endArm = v);
 const setEndAt = v => (endAt = v);
@@ -305,11 +307,16 @@ addEventListener("storage", e => {
 	const k = e.key?.startsWith(STORE_PRE) ? e.key.slice(STORE_PRE.length) : "";
 	if (k === "gen") store.moved();
 	else if (k === "timer" || k === "tab") Tabs.look();
+	else if (k === "wiped") Wipe.heard();
+	else if (k.startsWith("visit_")) Safe.card();
 	else if (STORE_BIG.has(k)) heard(k);
 });
 /* a page that the browser had put away as a whole (a link, and back again) has heard nothing meanwhile, also not of the lock for families */
 addEventListener("pageshow", e => {
-	if (e.persisted && !store.moved()) for (const k of STORE_BIG) heard(k);
+	if (!e.persisted || store.moved()) return;
+	for (const k of STORE_BIG) heard(k);
+	Wipe.heard();
+	Safe.card();
 });
 const saveS = () => {
 	Tabs.late = !Tabs.other && !store.awake();

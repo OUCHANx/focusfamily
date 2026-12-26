@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./speaker.js";
 import {I18N} from "./words.js";
-import {$, esc, isUp, oneMain} from "./base.js";
+import {$, esc, isUp, keepFocus, oneMain} from "./base.js";
 import {store} from "./store.js";
 import {AVX, HCC, P, SKC, hash, now, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
@@ -18,11 +18,11 @@ import {MC, renderAkari, saveMC} from "./shop.js";
 import {Chat} from "./chat.js";
 import {Groups, PLAN_WORDS} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Age, Safe} from "./safe.js";
 import {Lock} from "./lock.js";
 import {People} from "./people.js";
 import {Bar} from "./bar.js";
-import {keepFocus} from "./closet.js";
 import {changed} from "./profile.js";
 import {peopleParts, three} from "./files3d.js";
 import {No3D, switchMap, switching} from "./go.js";
@@ -129,11 +129,13 @@ const lookJob = (a, view = "bust", smp = false) => {
 		})
 	];
 };
-/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms */
+/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms.
+   A friend whose home one may visit shows the real figure there, and so here too */
 const faceOf = (who, color, smp) =>
 	Faces.pic(
 		...lookJob(
-			AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
+			(!smp && Visit.lookAs(who)) ||
+				AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
 			"bust",
 			smp
 		)
@@ -271,6 +273,7 @@ const Friends = {
 		if (Circle.on) {
 			const l = new Set(this.list.filter(f => f.state === "friend").map(f => f.handle));
 			Circle.drop(h => l.has(h));
+			Visit.drop(h => l.has(h));
 			Circle.pals();
 		}
 		if ([...this.ids].sort().join() !== had) {
@@ -611,11 +614,12 @@ const Friends = {
 				this.sentHtml(sent) +
 				Circle.alone()
 			);
+		/* a promise that stands comes first; before the empty form for a new one stands whose home is open: it is a short row, and nobody finds it below the form */
+		const l = fr.map(x => x[0]),
+			top = [Circle.pmHtml(l, stop), Visit.html(l)];
+		if (!Circle.promised()) top.reverse();
 		return (
-			Circle.pmHtml(
-				fr.map(x => x[0]),
-				stop
-			) +
+			top.join("") +
 			this.friendsHtml(fr) +
 			Circle.bdHtml() +
 			Circle.invHtml(true) +
@@ -664,6 +668,7 @@ const Friends = {
 	async extras() {
 		try {
 			if (Circle.on) {
+				Visit.readOpen();
 				if (this.ids.size && performance.now() - (Circle.boardAt ?? -1e9) > 60e3) {
 					Circle.boardAt = performance.now();
 					await Circle.readBoard();
@@ -737,6 +742,12 @@ const Friends = {
 			return;
 		}
 		if (a[0] === "c" && a !== "copy") return Circle.act(b);
+		if (a === "visit") return Visit.go(h);
+		if (a === "vall") {
+			Visit.all = true;
+			this.render();
+			return $("friends").querySelectorAll(".vs-f")[8]?.focus();
+		}
 		if (a === "age" || a === "agelater") {
 			if (a === "agelater") Age.later();
 			else if (!(await Age.take($("friends")))) return;

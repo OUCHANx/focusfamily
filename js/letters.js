@@ -45,13 +45,13 @@ const CSS = `
 #letters .lt-txt b{font-size:var(--fs-4);font-weight:var(--fw-title);line-height:var(--lh-tight)}
 #letters .lt-txt p{margin:0;font-size:var(--fs-2);line-height:var(--lh-small)}
 #letters .lt-txt .btn{display:inline-flex;align-items:center;min-height:36px;margin-top:var(--space-1);padding:0 var(--space-3);font-size:var(--fs-2);white-space:nowrap;pointer-events:none}
-#letters .lt-clk{display:grid;place-content:center;justify-items:center;gap:var(--space-1);align-self:stretch;min-height:92px;border-radius:var(--r-m);background:linear-gradient(180deg,#26356f,#16204f);color:var(--fv-soft);font-size:var(--fs-1);font-weight:var(--fw-strong)}
+#letters .lt-clk{display:grid;place-content:center;justify-items:center;gap:var(--space-1);align-self:stretch;min-height:92px;border-radius:var(--r-m);background:var(--clock-wall);color:var(--fv-soft);font-size:var(--fs-1);font-weight:var(--fw-strong)}
 #letters .lt-clk b{font:var(--fw-clock) clamp(1.75rem,9vw,2.625rem)/1 var(--fig);color:var(--fv-ck,var(--fv-ink));white-space:nowrap}
 #letters .lt-say{min-height:1.5em;margin:0;font-size:var(--fs-2);text-align:center}
 #letters .lt-say:empty{display:none}
 #letters h3{margin:var(--space-4) 0 var(--space-2);font-size:var(--fs-3);font-weight:var(--fw-strong)}
 #letters .lt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:var(--space-3);padding-bottom:var(--space-1)}
-#letters .lt-g button{position:relative;display:grid;gap:2px;min-width:0;padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--ledge);font:inherit;text-align:start;cursor:pointer;transition:transform var(--t-fast)}
+#letters .lt-g button{position:relative;display:grid;gap:2px;min-width:0;padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);box-shadow:var(--sh-key);font:inherit;text-align:start;cursor:pointer;transition:transform var(--t-fast)}
 #letters .lt-g button:active{transform:translateY(3px);box-shadow:none}
 #letters .lt-g button[aria-pressed=true]{border-color:var(--pick-edge);background:var(--pick);color:var(--pick-ink)}
 #letters .lt-t b{padding-right:32px;font-size:var(--fs-5);font-weight:800;line-height:var(--lh-tight)}
@@ -65,7 +65,7 @@ const CSS = `
 #letters .lt-on svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #letters .lt-n .lt-on{top:-6px;right:-4px}
 #letters .lt-pick>div{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-#letters .lt-ink{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:#fff}
+#letters .lt-ink{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--fv-ink)}
 ${["sakura", "mint", "lavender", "lemon", "sora"].map(k => `#letters .lt-ink[data-ink=${k}]{background:var(--fv-${k})}`).join("\n")}
 #letters .lt-end{display:grid;justify-items:center;gap:var(--space-2);margin-top:var(--space-4)}
 #letters .lt-end .note{margin:0}

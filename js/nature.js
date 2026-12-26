@@ -106,7 +106,7 @@ const dice = (d, k) => {
 export function dayOf(d = new Date()) {
 	const m = d.getMonth() + 1,
 		t = d.getDate(),
-		key = YEAR.findLast(([a, b]) => m > a || (m === a && t >= b))[2],
+		key = YEAR.filter(([a, b]) => m > a || (m === a && t >= b)).at(-1)[2],
 		S = SEASONS[key],
 		/* snow is something rare: it falls on about one day of twelve in January and February and lies a day longer */
 		falls = x => x.getMonth() < 2 && dice(x, 1) < 0.075,

@@ -1,5 +1,5 @@
 /* The rules of the plan, the exams and the scores.
-   Only rules: no page, no storage, no clock. index.html (`Plan`, `Exams`, `Score`) gives in what is saved and asks; tools/plantest.mjs checks them.
+   Only rules: no page, no storage, no clock. js/app/records.js (`Plan`, `scores`) and js/app/plans.js give in what is saved and asks; tools/plantest.mjs checks them.
    What is kept:
      prefs.subjects[].goal   minutes a week of a subject: this is the plan. There is no second goal: today's goal stands in prefs.goalMin as before; prefs.goalPlan = 1 says that it came from the plan, prefs.goalWas is the goal chosen by hand before that
      prefs.planKind          the template it began with (KINDS)

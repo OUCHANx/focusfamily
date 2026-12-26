@@ -16,7 +16,7 @@
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
-import {ROOT, serve, launch, visitor, meet, wait} from "./tap.mjs";
+import {ROOT, serve, launch, visitor, wait} from "./tap.mjs";
 const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "edge"),
 	args = process.argv.slice(2),
 	only = args.filter(x => !/^\d+x\d+$/.test(x)).join().split(",").filter(Boolean),

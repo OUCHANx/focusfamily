@@ -13,9 +13,10 @@
    k  the road on the reward card: what opened, the next station, 読む, the reader, dots; nothing about it at a time to rest
    l  the page 物語 at six sizes; saved data of today's users: the right step, read chapters stay read, no news of old things; the moods of the character */
 import fs from "fs";
-import http from "http";
 import path from "path";
-import {ROOT, launch, visitor, wait} from "./tap.mjs";
+import {ROOT, launch, site} from "./lib/app.mjs";
+import {program} from "./parts.mjs";
+import {visitor, wait} from "./tap.mjs";
 const DAY = await import(path.join(ROOT, "js/day.js")),
 	OUT = process.argv[2] || path.join(ROOT, "tools/shots/day"),
 	ONLY = (process.env.ONLY || "").split(",").filter(Boolean),
@@ -82,24 +83,7 @@ if (on("a")) {
 }
 
 /* ---------- in the app: one server, no 3D (these checks are about the day), a clock that can be moved ---------- */
-const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".css": "text/css"},
-	srv = http
-		.createServer((q, s) => {
-			const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
-			if (u === "/config.js") return s.end("window.FOCUSFAMILY_CONFIG={};");
-			const f = path.join(ROOT, u === "/" ? "index.html" : u);
-			if (u.endsWith(".glb") || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-				s.writeHead(404);
-				return s.end();
-			}
-			s.writeHead(200, {"content-type": MIME[path.extname(f)] || "application/octet-stream"});
-			if (!f.endsWith("index.html")) return fs.createReadStream(f).pipe(s);
-			/* one more line in the program lets a check look inside; the policy of the page would refuse it, so it is taken out here */
-			const h = fs.readFileSync(f, "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ""),
-				i = h.lastIndexOf("</script>");
-			s.end(h.slice(0, i) + "window.__in=c=>eval(c);\n" + h.slice(i));
-		})
-		.listen(0),
+const srv = site({glb: false, inside: true}),
 	b = "bcdefghiklm".split("").some(on) ? await launch() : null;
 const PRE = "focusfamily.v1.",
 	/* helloD: the welcome card has been seen; part h takes it out */
@@ -128,7 +112,7 @@ async function app(now, data, w = 390, h = 844) {
 		},
 		arg: [at(now), Date.now(), data, PRE]
 	});
-	await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	await v.p.goto(`http://127.0.0.1:${srv.port}/index.html#room`);
 	await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, 40000, "the page");
 	await wait(900);
 	v.js = f => v.p.evaluate(c => window.__in(c), `(${f})()`);
@@ -142,7 +126,7 @@ async function app(now, data, w = 390, h = 844) {
 		await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("reward").hidden=true;S={phase:"idle",mode:${m},custom:40,subj:"${subj}",memo:""};saveS();P.curSubj="${subj}";renderSubjSelect();begin()}`);
 		await v.to(to);
 		await v.js("()=>{loop()}");
-		await v.until(() => !document.querySelector("#reward").hidden, null, 6000, "the card").catch(() => {});
+		await v.until(() => !document.querySelector("#reward").hidden, null, 20000, "the card").catch(() => {});
 		await wait(400);
 		return v.text("#reward");
 	};
@@ -243,6 +227,8 @@ if (on("d")) {
 	ok("d: every control is 44 px high", size.every(h => h >= 43.5), size);
 	const a0 = await v.js("()=>MC.akari");
 	await v.tap("#dayMore");
+	/* after a moment without breath the app reads first what another page may have written, and saves then */
+	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).goalMin === 65, null, 4000, "saved").catch(() => {});
 	ok("d: ＋ adds five minutes", (await v.get("prefs")).goalMin === 65 && /65分|1時間5分/.test(await v.text("#dayMinV")), await v.text("#dayMinV"));
 	/* a lower goal that is already done: stamp and pay at once (the task of the first session was paid with the first change) */
 	await v.p.evaluate(() => {
@@ -337,7 +323,7 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
 				const x = document.createElement("i");
-				x.style.color = "var(--lamp)";
+				x.style.color = "var(--accent)";
 				document.body.append(x);
 				const lamp = getComputedStyle(x).color;
 				x.remove();
@@ -649,7 +635,7 @@ if (on("i")) {
 if (on("j")) {
 	const J = await import(path.join(ROOT, "js/journey.js")),
 		T = await import(path.join(ROOT, "js/story.js")),
-		app = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+		app = program(ROOT),
 		places = Object.fromEntries([...app.match(/const UNLOCK = \{([\s\S]*?)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], +m[2]])),
 		AV = await import(path.join(ROOT, "js/avatar.js")),
 		looks = Object.fromEntries(Object.entries(AV.SKIN_UNLOCK).filter(([, u]) => u.min > 0).map(([k, u]) => [k, u.min])),

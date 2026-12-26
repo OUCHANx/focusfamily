@@ -29,7 +29,7 @@ Every change must keep this flow at most one tap per step.
 - `role=status`, `aria-live=polite`.
 
 ## Navigation map
-- Bottom bar, the same five places on every screen: 町 · 記録 · はじめる · 友だち · その他 (`Bar` in index.html, `tools/navtest.mjs`).
+- Bottom bar, the same five places on every screen: 町 · 記録 · はじめる · 友だち · その他 (`Bar` in js/app/bar.js, `tools/navtest.mjs`).
   - 町: closes an open sheet; from a page back to the 3D view; on a seat どこへ行く？; in a room or マイホーム out to the town; in the town the list of places.
   - はじめる: without a seat a free seat in the last used room with the timer sheet open (the first time 中央図書館); on a seat it starts with the subject and minutes shown above the bar (「英語・25分 変える」 opens the sheet). While a session runs the button shows the time and opens the panel (list of today, seat, music), a second tap folds it; from a page it leads back to the room. In a pause it says 再開する, in a break 続ける.
 - その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー: the month in 記録) / アプリ (音楽, 設定, 使い方, 感想を送る). No numbers, no forms, no news in it.

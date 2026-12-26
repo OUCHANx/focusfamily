@@ -7,19 +7,14 @@
    net      the 3D files do not arrive: honest text, retry brings the town; in a room a seat can be picked and the timer starts
    gl       the device cannot draw 3D: the text about the device, no retry button; seat and timer work
    offline  second visit without any connection: town and a session */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
-const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=process.env.ROOT||path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,ready,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const DB=fs.readFileSync(path.join(ROOT,'config.js'),'utf8').match(/supabaseUrl:"([^"]+)"/)[1];
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 let withDb=false,blocked=/^$/,port=0,srv;
-const serve=()=>new Promise(r=>{srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(blocked.test(u))return q.socket.destroy();
-  if(u==='/config.js'&&!withDb){s.writeHead(200,{'content-type':TYPE['.js']});return s.end('window.FOCUSFAMILY_CONFIG={};')}
-  const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(s)}).listen(port,()=>{port=srv.address().port;r()})});
+const serve=()=>{srv=site({port,config:false,headers:{'cache-control':'no-cache'},on:(q,s,u,say)=>blocked.test(u)?(q.socket.destroy(),true):u==='/config.js'&&!withDb&&say('window.FOCUSFAMILY_CONFIG={};','text/javascript')});port=srv.port;return new Promise(r=>srv.listening?r():srv.on('listening',r))};
 const down=()=>new Promise(r=>{srv.close(r);srv.closeAllConnections()});
 await serve();const AT=`http://localhost:${port}`;
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
+const b=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const USER={nick:'ゆき',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9},ROOM={...USER,city:false};
 async function visit({prefs,hash='#room',vp={width:390,height:844},page='/index.html',init,answer,...o}={}){
@@ -53,7 +48,7 @@ async function study(p,name){
   ok(name+': start',await tap(p,'#b-start'));await W(1200);await dialogs(p);
   ok(name+': the timer runs',(await phase(p))==='focus',await phase(p));await shot(p,name+'-timer')}
 const part={
-async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await W(2500);await shot(v.p,'own-first');
+async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await ready(v.p);await shot(v.p,'own-first');
   ok('own: no request to another address',!v.out.length,v.out);ok('own: nothing refused by the policy',!v.bad.length,v.bad);ok('own: no page error',!v.errs.length,v.errs);
   ok('own: no server set, so its client is not loaded',!v.own.some(u=>u.includes('supabase')));
   const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=7&&font.every(x=>/^\d00-(a|b|[cd]\d+)$|\/sign\/grand$/.test(x)),[f,font]);
@@ -91,7 +86,7 @@ async server(){withDb=true;const id='11111111-1111-4111-8111-111111111111',b64=o
     const send=(x,s=200)=>r.fulfill({status:s,headers:h,contentType:'application/json',body:JSON.stringify(x)});if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:h});
     if(u.pathname.startsWith('/auth/v1/signup'))return send({access_token:b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated'})+'.sig',token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r',user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}});
     if(u.pathname.endsWith('/join_room'))return send('grand-1');if(u.pathname.includes('/rpc/'))return send(null);return send([])}});
-  ok('server: the room stands',await drawn(v.p));await W(4000);
+  ok('server: the room stands',await drawn(v.p));for(let i=0;i<50&&!v.out.some(u=>u.includes('/rest/v1/'));i++)await W(500);await W(2500);
   ok('server: signs in and joins a room',v.out.some(u=>u.includes('/auth/v1/signup'))&&v.out.some(u=>u.includes('/rest/v1/')),v.out);ok('server: only the one server',v.out.every(u=>u.startsWith(DB)),v.out);ok('server: no standing line is opened, the app asks in turns',!v.ws);
   const t=await v.p.evaluate(()=>[window.__first,performance.getEntriesByType('resource').find(e=>e.name.includes('supabase.js'))?.startTime]);ok('server: its client is loaded after the first picture',t[0]&&t[1]>=t[0],t);
   ok('server: nothing refused by the policy',!v.bad.length,v.bad);await v.ctx.close();withDb=false},
@@ -110,8 +105,8 @@ async gl(){const v=await visit({prefs:ROOM,init:()=>{const g=HTMLCanvasElement.p
   const x=await see(v.p,'#no3d');ok('gl: speaks of the device, no retry button',x?.includes('この端末では立体表示ができませんでした')&&!x.includes('もう一度'),x);await enter(v.p);await shot(v.p,'gl');await study(v.p,'gl');await v.ctx.close();
   const w=await visit({prefs:ROOM,init:()=>{HTMLCanvasElement.prototype.getContext=(g=>function(k,...a){return/webgl/.test(k)?null:g.call(this,k,...a)})(HTMLCanvasElement.prototype.getContext)}});await card(w.p);await W(600);await dialogs(w.p);
   ok('gl: はじめる in the bar takes a seat here too',await tap(w.p,'#m-go')&&(await W(2500),await dialogs(w.p),await tap(w.p,'#b-start'))&&(await W(1200),(await phase(w.p))==='focus'),await phase(w.p));await w.ctx.close()},
-async offline(){const v=await visit({prefs:{...ROOM,seat:5},serviceWorkers:'allow'});ok('offline: first visit stands',await drawn(v.p));/* until everything this visit loaded is kept */
-  let left=['?'];for(let i=0;i<40&&left.length;i++){await W(1500);left=await v.p.evaluate(async()=>{const c=await caches.open((await caches.keys())[0]||'x'),l=performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin)&&!u.endsWith('/config.js')&&!/\/(sw\.js|worker\.js|version\.json)$/.test(u)).concat(new URL('places/s/roof.webp',location).href);const r=await Promise.all(l.map(async u=>await c.match(u,{ignoreSearch:/(camera|places\/s\/roof)\.webp$/.test(u)})?0:u.split('/').pop()));return r.filter(Boolean)})}ok('offline: every file of the first visit is kept',!left.length,left);
+async offline(){const v=await visit({prefs:{...ROOM,seat:5},serviceWorkers:'allow'});ok('offline: first visit stands',await drawn(v.p));/* until everything this visit loaded is kept, and the page itself (it comes last, when all of its parts are there) */
+  let left=['?'];for(let i=0;i<40&&left.length;i++){await W(1500);left=await v.p.evaluate(async()=>{const c=await caches.open((await caches.keys())[0]||'x'),l=performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin)&&!u.endsWith('/config.js')&&!/\/(sw\.js|worker\.js|version\.json)$/.test(u)).concat(...['places/s/roof.webp','index.html'].map(f=>new URL(f,location).href));const r=await Promise.all(l.map(async u=>await c.match(u,{ignoreSearch:/(camera|places\/s\/roof)\.webp$/.test(u)})?0:u.split('/').pop()));return r.filter(Boolean)})}ok('offline: every file of the first visit is kept',!left.length,left);
   console.log('     kept files:',await v.p.evaluate(async()=>(await(await caches.open((await caches.keys())[0])).keys()).length));await down();
   await v.p.goto(AT+'/index.html?utm_source=x#room').catch(e=>console.log(e.message));ok('offline: the room stands without a connection',await drawn(v.p));await W(1000);await dialogs(v.p);
   await W(4000);if(!await see(v.p,'#b-start'))ok('offline: the session bar',await tap(v.p,'#b-sess'));await W(700);await tap(v.p,'#b-start');await W(1200);await dialogs(v.p);ok('offline: a session starts',(await phase(v.p))==='focus',await phase(v.p));

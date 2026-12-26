@@ -3,16 +3,15 @@
 import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
-import {serve, launch, cacheNet} from "./scenes.mjs";
+import {serve, launch} from "./scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "shots/look");
 fs.mkdirSync(OUT, {recursive: true});
-const srv = await serve(path.resolve(process.env.ROOT || path.join(HERE, "..")), {plain: true}), b = await launch(), url = `http://127.0.0.1:${srv.address().port}`;
+const srv = serve(path.resolve(process.env.ROOT || path.join(HERE, "..")), {plain: true}), b = await launch(), url = `http://127.0.0.1:${srv.port}`;
 let bad = 0;
 const say = (ok, what, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", what, more); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function open(prefs, [width, height, dpr], hash = "room") {
 	const ctx = await b.newContext({viewport: {width, height}, deviceScaleFactor: dpr, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */, reducedMotion: "reduce", hasTouch: width < 900});
-	await cacheNet(ctx);
 	await ctx.addInitScript(prefs => {
 		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: false, seat: -1, q: "high", ...prefs}));
 		/* how the graphics chip is asked to smooth, and how many canvases there were */

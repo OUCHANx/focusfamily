@@ -6,23 +6,21 @@
 import fs from "fs";
 import path from "path";
 import {ROOT, kids, parse, scriptsOf} from "./source.mjs";
+import {sheet} from "./parts.mjs";
 const WRITE = process.argv.includes("--write"),
 	PAGE = process.argv.slice(2).find(a => a.endsWith(".html")) || "index.html",
-	file = path.join(ROOT, PAGE),
-	html = fs.readFileSync(file, "utf8"),
+	html = fs.readFileSync(path.join(ROOT, PAGE), "utf8"),
+	{css, file: SHEET, at} = sheet(ROOT, PAGE),
+	file = path.join(ROOT, SHEET),
+	rules = fs.readFileSync(file, "utf8"),
 	files = dir => fs.readdirSync(dir, {withFileTypes: true}).flatMap(f => (f.isDirectory() ? files(path.join(dir, f.name)) : f.name.endsWith(".js") ? [path.join(dir, f.name)] : [])),
 	scripts = files(path.join(ROOT, "js")).map(f => fs.readFileSync(f, "utf8")),
-	sheets = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)],
-	/* a <style> inside the program (a small window of its own) is part of the code, not of the sheet */
-	main = sheets.reduce((a, m) => (m[1].length > a[1].length ? m : a)),
-	css = main[1],
-	at = main.index + main[0].indexOf(css),
 	words = new Set(),
 	begins = new Set(),
 	ends = new Set(),
 	take = t => (t.match(/[A-Za-z_][\w-]*/g) || []).forEach(w => words.add(w));
 /* the page without its programs: values of attributes */
-const page = (html.slice(0, at) + html.slice(at + css.length)).replace(/<script\b[\s\S]*?<\/script>/g, "");
+const page = (SHEET === PAGE ? html.slice(0, at) + html.slice(at + css.length) : html).replace(/<script\b[\s\S]*?<\/script>/g, "");
 for (const m of page.matchAll(/=\s*"([^"]*)"/g)) take(m[1]);
 /* the programs: words in texts and the keys of lists; before and after a value put into a text stands the beginning or the end of a name */
 const read = n => {
@@ -78,7 +76,7 @@ const missing = sel => {
 };
 const dead = [],
 	drop = [];
-const line = i => html.slice(0, at + i).split("\n").length;
+const line = i => rules.slice(0, at + i).split("\n").length;
 /* walks the sheet: from the end of one rule to the next "{" stands its head */
 const walk = (i, end) => {
 	while (i < end) {
@@ -126,8 +124,8 @@ const walk = (i, end) => {
 	}
 };
 walk(0, css.length);
-for (const [n, sel, why, all] of dead) console.log(`${PAGE}:${n}  ${sel.replace(/\s+/g, " ")}   (${why} stands nowhere)${all ? "" : "  part of a list"}`);
-const all = html + scripts.join("\n"),
+for (const [n, sel, why, all] of dead) console.log(`${SHEET}:${n}  ${sel.replace(/\s+/g, " ")}   (${why} stands nowhere)${all ? "" : "  part of a list"}`);
+const all = html + (SHEET === PAGE ? "" : css) + scripts.join("\n"),
 	/* the values are also handed to other pages */
 	others = fs.readFileSync(path.join(ROOT, "tools", "pages.mjs"), "utf8"),
 	frames = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]).filter(n => (all.match(new RegExp(`(?<![\\w-])${n}(?![\\w-])`, "g")) || []).length < 2),
@@ -140,6 +138,6 @@ if (WRITE && drop.length) {
 	for (const [a, b, put] of drop.sort((x, y) => y[0] - x[0])) out = out.slice(0, a) + put + out.slice(b);
 	/* brackets that lost everything */
 	for (let was = ""; was !== out; ) (was = out), (out = out.replace(/@(?:media|supports)[^{}]*\{\s*\}/g, ""));
-	fs.writeFileSync(file, html.slice(0, at) + out + html.slice(at + css.length));
+	fs.writeFileSync(file, rules.slice(0, at) + out + rules.slice(at + css.length));
 	console.log(`taken out: ${((css.length - out.length) / 1024).toFixed(1)} kB`);
 }

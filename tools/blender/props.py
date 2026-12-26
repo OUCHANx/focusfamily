@@ -25,10 +25,7 @@ def join(name, objs):
     return o
 
 P = {}
-# chair seat .5 x .48 x .09 centred; chair back .5 x .62 x .08 centred; legs: four tapered legs (further down), origin at floor
-P["chairSeat"] = join("chairSeat", [cube(.5, .48, .09, bev=.035)])
-P["chairBack"] = join("chairBack", [cube(.5, .08, .5, z=.06, bev=.035), cube(.46, .07, .1, z=-.27, bev=.03)])
-# ---- books: cream pages and a cover. Every piece has its own colour; "tint" pieces take the colour the app gives to the desk (its alpha is 0, see bookMat in index.html)
+# ---- books: cream pages and a cover. Every piece has its own colour; "tint" pieces take the colour the app gives to the desk (its alpha is 0, see bookMat in js/app/scene3d.js)
 def lin(h): return [((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in (int(h[i:i+2], 16)/255 for i in (1, 3, 5))]
 PAGE, LINE, BAND = lin("#f4e8cc"), lin("#b9a88c"), lin("#e8c27a")
 def paint(o, c=None):   # c: own colour; None: the colour of the desk; "mid", "top": index.html chooses one of four by the place of the desk (bookMat)
@@ -77,7 +74,7 @@ def open_book():
 P["books"] = join("books", open_book())
 P["stack"] = join("stack", book(.23, .17, .052, 0, 0) + book(.205, .155, .044, .052, .22, cover="mid") + book(.185, .14, .036, .096, -.16, cover="top"))
 
-# ---- furniture kit: every shape is made once and pulled to its size in the page (`kitFit` in index.html): each corner moves by half of what the piece is longer than
+# ---- furniture kit: every shape is made once and pulled to its size in the page (`kitFit` in js/app/roomkit.js): each corner moves by half of what the piece is longer than
 # here, so edges, legs and rounded corners keep their thickness at every size. No corner may lie in the middle of a piece that is pulled. x: along the desk, y: depth
 def outline(w, d, r, n=3):   # rounded rectangle, counter-clockwise
     return [(sx*(w/2 - r) + math.cos(a)*r, sy*(d/2 - r) + math.sin(a)*r) for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for a in (math.pi/2*(k + i/n) for i in range(n + 1))]
@@ -95,7 +92,6 @@ P["legs"] = kit("legs", [leg(sx*.41, sy*.21) for sx in (-1, 1) for sy in (-1, 1)
 P["trestle"] = kit("trestle", [stand("f", .2, .6, .035, [(.012, 0), (0, .014), (0, .055), (.02, .075)], 2), stand("b", .11, .4, .03, [(0, .06), (0, .67)], 2), stand("c", .16, .54, .03, [(.03, .63), (0, .67), (0, .72)], 2)])
 # foot of a round or a stone table; .74 high
 def lathe(name, prof, n, at=(0, 0)): return solid(name, [[(at[0] + math.cos(math.pi*2*k/n)*r, at[1] + math.sin(math.pi*2*k/n)*r, z) for k in range(n)] for r, z in prof])
-P["chairLegs"] = kit("chairLegs", [lathe("l", [(.023, 0), (.03, .008), (.036, .44)], 8, (x, y)) for x in (-.2, .2) for y in (-.19, .19)])
 P["foot"] = kit("foot", [lathe("p", [(.25, 0), (.27, .012), (.265, .035), (.12, .07), (.055, .12), (.045, .4), (.055, .62), (.14, .7), (.16, .725), (.16, .74)], 16)])
 # counter 1 x .6 x 1, standing back at the floor; frame 1 x .8 for its sides (lies in the xz plane, front toward -y)
 P["counter"] = kit("counter", [stand("c", 1, .6, .05, [(.05, 0), (.05, .09), (.004, .1), (0, .115), (0, .985), (.012, 1)])])
@@ -106,12 +102,8 @@ P["frame"] = kit("frame", [frame(1, .8, .075, .022)])
 # cushion 1 x .6 x .2: seats and backs of benches
 P["cushion"] = kit("cushion", [cube(1, .6, .2, bev=.075, seg=3)])
 
-# ---- soft shade: the chair as it stands in the room, the books on the desk
+# ---- soft shade: the books on the desk
 def at(o, y, z): o.location = (0, y, z)
-chair = [P["chairSeat"], P["chairBack"], P["chairLegs"]]
-at(chair[0], -.12, .46); at(chair[1], -.38, .8); at(chair[2], -.12, 0); bpy.context.view_layer.update()
-shade(chair, reach=.5, ground=0, only=chair)
-for o in chair: o.location = (0, 0, 0)
 shade([P["books"]], reach=.06, ground=-.015, only=[P["books"]], darkest=.7); shade([P["stack"]], reach=.09, ground=0, only=[P["stack"]])
 # the kit stands as it will stand: legs under a top, on the floor
 for k in ("legs", "trestle", "foot"):

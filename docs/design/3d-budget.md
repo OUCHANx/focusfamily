@@ -4,7 +4,7 @@ A student on a phone, on a train, on a data-capped plan pays for every kilobyte 
 
 ```
 cd tools
-node budget.mjs files     # sizes only, one second
+node budget.mjs files     # sizes only (program, 3D files, pictures), one second; also the check "weight" of tools/ci.mjs
 node budget.mjs visit     # what a first visit loads (browser)
 node budget.mjs scenes    # triangles and draw calls per scene (browser, about 4 minutes)
 node perf.mjs cost        # average frame of a scene left alone
@@ -25,6 +25,21 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 The first visit opens in the library since 24 December 2026, so this line counts the page with that room. The files of the town come when the student first goes there: 0.85 MB more (houses 520 kB, plaza 260, library 63, plan 5), together 3.1 MB with the offline copy.
 
 Hard ceiling for the first town view: 5 MB. Of the 1.7 MB: the page 0.43 MB, 3D files 0.81 MB, letters 0.17 MB, three.js 0.22 MB, small pictures, icons and scripts 0.12 MB.
+
+## The program (kB, gzipped)
+
+What a phone has to read before it can show anything, and what each place costs on top. About a tenth of room over what stands there today: a new subject fits in, a block of code in the wrong place does not. `node tools/budget.mjs files` fails above it.
+
+| Part | Limit (kB) | Measured 2026-12-25 | Why this limit |
+|---|---|---|---|
+| `index.html` | 29 | 26 kB | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
+| `program at the start` | 450 | 410 kB, 69 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
+| `js/app/app.css` | 67 | 60 kB | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
+| `js/app/words.js` | 13 | 12 kB | the words every screen needs; a newer part brings its own along |
+| `js/app/scene3d.js` | 82 | 75 kB | comes with the first picture, in every place |
+| `js/app/roomkit.js` | 18 | 16 kB | comes with every room: only what several rooms share |
+| `largest place` | 21 | 19 kB, myhome.js | one place is loaded at a time, so the heaviest one counts. The older village counts too |
+| `all of js/` | 800 | 725 kB, 106 files | what the offline copy may grow to; no student loads all of it at once |
 
 ## Files (kB)
 
@@ -138,7 +153,7 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 
 ## Bright things and the pictures in the windows
 
-- A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %, rooms with much white less exposure (`EXPOSURE`). Check: no part of a picture may be plain white except paper.
+- A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %. Check: no part of a picture may be plain white except paper.
 - The colours of the sky, the light, the ground and the windows come from the table `GRADE`, one row per time of day. `byHour(f)` runs `f` with the row of now and again when the next one begins; `tone(material, kind)` marks what is ground (`land`, `water`), stands on it (`things`) or shines (`lamp`, `win`). A new outdoor place calls `openAir` (light, haze, `skyDome`); a new window uses `skyPane(skyTex(…))`; a new light on the ground is one more line in the list for `pools` (all pools of a scene are one draw call, 2 triangles each).
 - `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon and for a sun brighter than its sky on five screens. A sun or moon that would be cut by the upper edge comes down by at most 3 degrees.
 - Light on a floor (`floorLight`, used by `pools`) multiplies the colour of the floor in きれい, so that grass stays green; in かるい it is added.
@@ -185,9 +200,9 @@ The graphics context can go away at any moment, also in the middle of building (
 
 - **Baked** (`shade()` in `tools/blender/common.py`): Cycles measures on the processor how open every corner of a shape is, and writes it into its vertex colours; the material multiplies its colour with it. It costs no picture, no draw call and about 70 kB in all. The town, the furniture, chairs and books have it; people keep their own weaker one, faces have none. `kaykit` and `library` have no script here, so `tools/blender/shade.py` adds it to the masters in `tools/models/`. The colours of KayKit's own picture are pulled towards `PAL` on the way (`tint()` in `tools/blender/kaykit.py`), so its furniture belongs to the same world; after a change of `PAL` run `sh tools/build-assets.sh kaykit` and then `node tools/itemshots.mjs` (the pictures in the shop).
 - The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
-- In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
-- **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
-- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/people/body.js) and a bar under the feet: every chair of a room has one at .327 (`footBar`). Check: `node tools/chairtest.mjs`.
+- In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in js/app/files3d.js makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
+- **On the ground** (`standOn` in js/app/scene3d.js): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
+- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/people/body.js) and a bar under the feet: every chair of a room has one at .327 (`foot` in js/chairs.js). Check: `node tools/chairtest.mjs`.
 
 ## The town shows who studies
 
@@ -205,7 +220,7 @@ Everything new in the town is without a picture. A corner carries four numbers (
 - **Only what is seen** (`sparse` in `plazaCity`): the far trees (108 round, 112 pines) and the little plants (284) are one shape each, drawn many times. Before every picture the list is thinned out: a tree only when it stands in the picture, a plant only where a metre is longer than 12 points of the screen (full size from 16). Seen from the opening view of a phone the flowers would be two points high and cost 30,000 triangles. What stands just outside keeps its shadow. A new small thing with more than 20 copies belongs into this list.
 - **The boards at the doors** have a light of their own (`MeshBasicMaterial`, shade written into the corners): eight of eleven doors look away from the sun, and grey words on grey cannot be read.
 - **Files**: `sh tools/build-assets.sh houses` runs the ten scripts of the houses and packs `houses.glb`; `sh tools/build-assets.sh plaza` makes the square, the trees, the rails, the train and the country outside (`plaza.glb`, `plaza.json`). `tools/pack-clay.mjs` stops when a colour number, a pattern number or a place in a pattern is not exact afterwards. The packed files are squeezed once more with gzip inside the .glb (chunk `GZIP`, opened by `openGLB`), because GitHub Pages does not compress them.
-- **The country outside** (My Home, greenhouse, roof terrace): `sh tools/build-assets.sh home` packs `home.glb` (`tools/blender/town/houses/home.py`); its nodes have the names of `CATALOG` in index.html and stay inside their cells. `country()` in index.html puts everything together, `js/meadow.js` paints the meadow with its paths and builds the round hills; the roof terrace also uses `houses.glb` and the library. When the file does not come, the older shapes stand there.
+- **The country outside** (My Home, greenhouse, roof terrace): `sh tools/build-assets.sh home` packs `home.glb` (`tools/blender/town/houses/home.py`); its nodes have the names of `CATALOG` in js/app/shop.js and stay inside their cells. `country()` in js/app/scene3d.js puts everything together, `js/meadow.js` paints the meadow with its paths and builds the round hills; the roof terrace also uses `houses.glb` and the library. When the file does not come, the older shapes stand there.
 - **The islands** under the other rooms, seen from above, are one flat sheet (`landUnder`): meadow, sand or garden, the side of the island and the sky below it are worked out in the pixel; its clouds and stars are one picture made on a canvas.
 - **The ground** (`js/ground.js`) is one sheet: lawn, square, ring road and twelve paths are computed from `plaza.json`; one draw call. The pond, the rails with their bed and the beds of flowers are shapes in `plaza.glb`; the small plants stand in the list `trees` of `plaza.json` (`tuft_*`) and are drawn many times from one shape.
 - **The sky** (`js/sky.js`) is one ball drawn last: gradient, small heaped clouds with a flat foot and one step of shade, stars, sun or moon. The clouds are painted once on a canvas, two numbers a point (how light, how much cloud), and get the colours of the hour in the shader: 4096x512 points in the town, 2048x256 in かるい and everywhere else.

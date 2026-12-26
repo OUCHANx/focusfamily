@@ -2,6 +2,7 @@
    node voicetest.mjs   (ONLY=a,b for single parts, OUT=folder for screenshots). Nothing here reaches the live database: the client library is answered here. */
 import fs from "fs";
 import path from "path";
+import {program} from "./parts.mjs";
 import {ROOT, serve, launch, visitor, meet, wait} from "./tap.mjs";
 const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "voice");
 fs.mkdirSync(OUT, {recursive: true});
@@ -16,7 +17,7 @@ const ok = (what, good, extra = "") => {
 
 /* w: the words. No browser needed */
 if (want("w")) {
-	const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+	const src = program(ROOT),
 		ja = {},
 		from = src.indexOf("\tja: {"),
 		to = src.indexOf("\n\ten: {"),
@@ -32,7 +33,7 @@ if (want("w")) {
 			const f = find(re, skip);
 			ok("w: " + what, !f.length, f.slice(0, 6));
 		},
-		story = k => /^(grEmpty$|frNone$|b\d|ch\d|tm[A-Z]|qSay|motto|sprite|qc\d|it_statue)/.test(k);
+		story = k => /^(grEmpty$|frNone$|b\d|ch\d|tm[A-Z]|qSay|sprite|qc\d|it_statue)/.test(k);
 	ok("w: the dictionary was read", words.length > 700, words.length);
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these

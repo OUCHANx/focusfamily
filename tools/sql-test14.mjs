@@ -1,6 +1,6 @@
 /* The checks of supabase/schema14.sql (operator tools, numbers without names, news, cheers, week board, promises) and of schema15.sql (week card of a group, exam week, pair outfit, cheers from 13 on), each in a database of its own.
    Runs as `node sql-test.mjs 14` (and with the others when sql-test.mjs runs without a word). Every number is counted by hand in the comment beside it. */
-import fs from 'fs';import {PGlite} from '@electric-sql/pglite';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {LIVE,allSql,updateSql} from './allsql.mjs';
+import {PGlite} from '@electric-sql/pglite';import {program} from './parts.mjs';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {LIVE,allSql,updateSql} from './allsql.mjs';
 let fail=0;const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)} want ${JSON.stringify(want)}`}`)};
 const S14=sqlOf('schema14.sql'),PASS='みどりの机と朝の電車そして雲',IP=x=>JSON.stringify({'cf-connecting-ip':x});
 process.on('uncaughtException',e=>{console.log('FAIL stopped:',e.message,'|',e.where||'',(e.stack||'').match(/sql-test14\.mjs:\d+/g)?.join(' '));process.exit(1)});
@@ -271,7 +271,7 @@ for(const files of['13','13-12b']){const W=await world(files),{d,val,no}=W,T=fil
   ok('…only the leader takes it off the list, other promises stay; without one there is nothing to join',[await call(b,'end_group_test',{id:g}),await call(a,'end_group_test',{id:g}),await val('select count(*)::int from group_plans'),await call(a,'end_group_test',{id:g}),await call(b,'join_group_test',{id:g,join:true})],['no','ok',1,'no','no']);
   /* a public group: strangers read what a promise is called, so it is one of the words that the app offers. In a group with a code only it stays free */
   const plan=(p,title)=>call(p,'create_group_plan',{group:g,title,map:'grand',starts:new Date(Date.now()+9e6).toISOString(),minutes:25}),called=async()=>(await d.query('select title from group_plans order by id')).rows.map(x=>x.title),words=await val('select _plan_words()');
-  ok('the words for a promise are the same in the app and in the database',words,[...fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').match(/const PLAN_WORDS = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]));
+  ok('the words for a promise are the same in the app and in the database',words,[...program().match(/const PLAN_WORDS = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]));
   await d.exec('update groups set is_public=true');await d.query(`insert into group_plans(group_id,created_by,title,map_id,starts_at,minutes) values($1,$2,'テスト週間','grand',now()+interval '2 days',50)`,[g,a.u]);await d.exec(S15);
   ok('a promise in a public group: old words of its own become fixed ones, an exam week stays; only the fixed ones can be written',[await called(),await plan(b,'放課後ヒマな人'),await plan(b,'テスト週間'),await plan(b,words[5]),await called()],[[words[0],'テスト週間'],'ng','ng','ok',[words[0],'テスト週間',words[5]]]);
   await d.exec('update groups set is_public=false');ok('…in a private group anything that the filter lets through',[await plan(b,'放課後ヒマな人'),await plan(b,'インスタ見て'),await plan(x,words[0])],['ok','ng','no']);

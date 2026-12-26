@@ -9,9 +9,9 @@
       sitting down puts it back into もちもの; in a very low window nothing moves
    v  the quest book and the store at six sizes: nothing cut off, buttons of 44 px, the text of ten chapters */
 import fs from "fs";
-import http from "http";
 import path from "path";
-import {ROOT, launch, visitor, wait} from "./tap.mjs";
+import {ROOT, launch, site} from "./lib/app.mjs";
+import {visitor, wait} from "./tap.mjs";
 const Q = await import(path.join(ROOT, "js/quests.js")),
 	J = await import(path.join(ROOT, "js/journey.js")),
 	DAY = await import(path.join(ROOT, "js/day.js")),
@@ -82,24 +82,7 @@ if (on("r")) {
 	ok("r: an old task that is gone still counts as one of the four", Q.taken(2, {"2-hour": true, "2-gift": true, "3-five": true, "2-friend": false}) === 2);
 }
 
-const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".png": "image/png"},
-	srv = http
-		.createServer((q, s) => {
-			const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
-			if (u === "/config.js") return s.end("window.FOCUSFAMILY_CONFIG={};");
-			const f = path.join(ROOT, u.endsWith("/") ? u + "index.html" : u);
-			if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-				s.writeHead(404);
-				return s.end();
-			}
-			s.writeHead(200, {"content-type": MIME[path.extname(f)] || "application/octet-stream"});
-			if (!f.endsWith("index.html")) return fs.createReadStream(f).pipe(s);
-			/* the test may look inside the app: this policy would not allow eval */
-			const h = fs.readFileSync(f, "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ""),
-				i = h.lastIndexOf("</script>");
-			s.end(h.slice(0, i) + "window.__in=c=>eval(c);\n" + h.slice(i));
-		})
-		.listen(0),
+const srv = site({glb: true, inside: true}),
 	b = "smqtgv".split("").some(on) ? await launch() : null;
 const PRE = "focusfamily.v1.",
 	BASE = {helloD: "2999-12-31", nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: true, map: "grand", seat: -1, hints: {town: 3, room: 3, my: 3}, hintN: 9, instOk: 1, akTold: true, closetOpen: true, lp: true, subjects: [{id: "a", name: "英語", cat: "lang", goal: 0}]};
@@ -137,7 +120,7 @@ async function app(data, w = 390, h = 844) {
 	v.open = async () => {
 		/* the same address again would only move within the page: a true new start */
 		if (v.p.url().includes("/index.html")) await v.p.reload();
-		else await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html${data.hooks ? "?ff-test" : ""}#room`);
+		else await v.p.goto(`http://127.0.0.1:${srv.port}/index.html${data.hooks ? "?ff-test" : ""}#room`);
 		await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, 60000, "the page");
 		await wait(900);
 	};
@@ -377,7 +360,7 @@ if (on("t")) {
 	ok("t: and takes both back", (await st(v)) === "7000:0:1:0", await st(v));
 	/* a second tab buys: the open store here shows it */
 	const w = await v.ctx.newPage();
-	await w.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	await w.goto(`http://127.0.0.1:${srv.port}/index.html#room`);
 	await w.waitForFunction(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, {timeout: 60000});
 	await w.evaluate(() => window.__in("MC.akari=2900;saveMC()"));
 	await wait(700);
@@ -387,7 +370,7 @@ if (on("t")) {
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());MC.akari=400;saveMC();Toast.hide();goPlace('my')}");
 	await v.until(() => window.__in("!!Map3D.place"), null, 60000, "My Home");
 	await wait(1500);
-	/* the middle of the garden that stays free over the bar; it comes into sight there first (showHand in index.html) */
+	/* the middle of the garden that stays free over the bar; it comes into sight there first (showHand in js/app/myhome.js) */
 	const tile = await v.js("()=>{const t=$('stage').getBoundingClientRect();return [t.left+t.width*.5,t.top+t.height*.4]}"),
 		put = async () => {
 			await wait(1700);

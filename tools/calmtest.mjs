@@ -195,24 +195,34 @@ for (const size of sizes) {
 		T("f: the pause is said", /一時停止中 .*5分をこえると/.test(await v.text("#fview")) && /一時停止/.test(await p.evaluate(() => document.querySelector("#live").textContent)));
 		await wait(5000);
 		const s2 = await seen(),
-			orange = await p.evaluate(lamp => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === lamp).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--lamp)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
+			orange = await p.evaluate(accent => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === accent).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--accent)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
 		T("f: in a pause the buttons stay", /#menu/.test(s2) && /#b-end/.test(s2) && !(await calm()), s2);
 		T("f: one strong button: 再開する in the bar", orange.join() === "m-go" && (await v.text("#m-go")) === "再開する", [orange, await v.text("#m-go")]);
 		await shot("paused");
 		await v.tap("#m-go");
 		await wait(500);
 		T("f: it goes on", (await phase()) === "focus");
+		await v.until(() => +document.querySelector("#fvClock").textContent.split(":")[0] < 24, null, 75000, "a minute of study");
 		await goCalm();
 		/* the end */
 		await press(w / 2, h * 0.6);
-		await v.tap("#b-end");
-		await wait(300);
-		if ((await phase()) === "focus") {
-			await wait(400);
+		/* within the first minute one press ends the session: only after that the button asks back, for four seconds. On a busy computer a second tap from outside may come later than that: so it is made inside the page, as soon as the button asks.
+		   A click that comes with the first picture of the buttons only wakes (c): then nothing asks, and it is tapped again */
+		let asks = false;
+		for (let n = 0; n < 5 && !asks && (await phase()) === "focus"; n++) {
 			await v.tap("#b-end");
+			asks = await p.evaluate(async () => {
+				const b = document.querySelector("#b-end"),
+					armed = () => b.classList.contains("armed");
+				for (let i = 0; i < 30 && !armed(); i++) await new Promise(r => setTimeout(r, 50));
+				if (!armed()) return false;
+				await new Promise(r => setTimeout(r, 450));
+				b.click();
+				return true;
+			});
 		}
-		await wait(900);
-		T("b: a second tap ends", (await phase()) !== "focus" && !/#fview/.test(await seen()), [await phase(), await seen()]);
+		await wait(1200);
+		T("b: a second tap ends", asks && (await phase()) !== "focus" && !/#fview/.test(await seen()), [asks, await phase(), await seen()]);
 		T("no page errors", !v.errs.length, v.errs);
 		if (size === "320x568") {
 			/* g, h: the fourth session */

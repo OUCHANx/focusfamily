@@ -1,10 +1,10 @@
 /* The live room with two browsers against the stand-in server (started here): node seattest.mjs [12b|12|11] [pics]
    A studies and locks the phone for 25 minutes, B still sees A focusing, A comes back and ends normally; then: a seat somebody took a moment earlier, another
-   screen of the same account, the server away and back, a full sign-up limit, a hanging connection, the server library that does not load, the clock of the device moved
+   screen of the same account, the server away and back, a full sign-up limit (new, and come back with a pass that has run out), a hanging connection, the server library that does not load, the clock of the device moved
    (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
-import {MODE,PICS,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
+import {ready} from './lib/app.mjs';import {MODE,PICS,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
 
 console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
@@ -114,7 +114,7 @@ await ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=
 
 /* the limit for sign-ups from one address */
 await fetch(API+'/mock/net?mode=limit');const C=await user('localhost','でぃー',{seat:8},{quick:1});
-const busy=await until(()=>chipOf(C),15e3);await ok('sign-up limit: said calmly',busy==='こみあっています',busy);if(PICS){await W(SKIN);await pic(C,'C-busy');await C.evaluate(()=>document.getElementById('netChip').click());await W(600);await pic(C,'C-busy-card');await C.evaluate(()=>document.querySelector('#bcard .x').click())}
+const busy=await until(()=>chipOf(C),15e3);await ok('sign-up limit: said calmly',busy==='こみあっています',busy);if(PICS){await ready(C);await pic(C,'C-busy');await C.evaluate(()=>document.getElementById('netChip').click());await W(600);await pic(C,'C-busy-card');await C.evaluate(()=>document.querySelector('#bcard .x').click())}
 await C.evaluate(()=>{__t.start()});await ok('… the student can study',await C.evaluate(()=>__t.S.phase==='focus'));await fetch(API+'/mock/net?mode=ok');
 await C.evaluate(()=>{__t.Presence.waitMs=0});await ok('… and gets in later by itself',!!await until(()=>C.evaluate(()=>__t.Presence.online&&__t.Presence.seat0===8&&!__t.Presence.lost),15e3));
 
@@ -131,6 +131,16 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
   await ok('server library hangs: counted as no answer',!!f,`${n} tries`);await ok('… connected later without a reload',!!await until(()=>D.evaluate(()=>__t.Presence.online&&__t.Presence.seat0>=0),40e3),`${n} tries`);
   /* a page that found the older database notices the new functions by itself */
   if(MODE==='12b'){await D.evaluate(()=>{__t.Presence.old=true;__t.Presence.oldAt=performance.now()-61e3;__t.Presence.push(0)});await ok('a page from before the new functions finds them by itself',!!await until(()=>D.evaluate(()=>!__t.Presence.old&&__t.Presence.seat0>=0&&__t.Presence.peers.size>0),20e3))}await D.close()}
+
+/* a student whose pass has run out (after an hour) comes back while too many ask at the same moment, a whole school behind one address: the same person as before, with the same friends.
+   Only a sign-in that the server calls over makes a new person */
+{const J=await user('localhost','じー',{seat:17},{quick:1}),KEY="Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k))",who=()=>J.evaluate(()=>__t.Presence.uid);await online(J);
+  const kept=()=>J.evaluate(`(k=>k?JSON.parse(localStorage.getItem(k)).user.id:'')(${KEY})`),
+    back=async mode=>{await fetch(API+'/mock/net?mode='+mode);await J.evaluate(`(k=>{const s=JSON.parse(localStorage.getItem(k));s.expires_at=Math.floor(Date.now()/1e3)-600;localStorage.setItem(k,JSON.stringify(s));window.__t=null;location.reload()})(${KEY})`);await J.waitForFunction(()=>window.__t,null,{timeout:60e3})};
+  const id=await who();await back('limit');const c=await until(()=>chipOf(J),45e3),n=await J.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/auth/v1/token')).length);
+  await ok('come back while too many ask: said calmly, the sign-in stays',c==='こみあっています'&&!!id&&await kept()===id,c);await ok('… and the device has asked once, not again and again',n===1,n+' times');
+  await fetch(API+'/mock/net?mode=ok');await J.evaluate(()=>{__clock(130e3);__t.Presence.waitMs=0});await ok('… a little later the same person is in again',!!await until(()=>J.evaluate(()=>__t.Presence.online),20e3)&&await who()===id);
+  await back('over');await ok('a sign-in that is over: a new one, without a word from the student',!!await until(()=>J.evaluate(()=>__t.Presence.online),30e3)&&!!await who()&&await who()!==id,[id,await who(),await kept()].map(x=>x?.slice(0,4)).join(' '));await fetch(API+'/mock/net?mode=ok');await J.close()}
 
 /* a place whose free chairs are all kept free by solo cards: a chair in the next room (or, in an older database, a line that says so) */
 {for(const i of [0,3,6,9,12,15,18]){const x=await ghost();if(NEW)await x.call('enter_room',{p_map:'obs',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'});else{await x.call('join_room',{p_map:'obs'});await x.call('claim_seat',{p_room:'obs-1',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'})}}

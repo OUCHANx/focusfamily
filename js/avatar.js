@@ -34,7 +34,7 @@ export function eyeFor(hair) {
 	return s < 0.2 || (h > 0.5 && h < 0.72) ? "#4a72c4" : h > 0.8 || h < 0.01 ? "#b2527e" : "#a8622f";
 }
 /* first number = saved value: 0 to 3 are older than the names */
-/* the order in which they are shown; the numbers are saved with the avatar. Names: eyesN in index.html */
+/* the order in which they are shown; the numbers are saved with the avatar. Names: eyesN in js/app/words.js */
 export const EYES = [0, 1, 4, 2, 3, 5];
 
 const FREE = {type: "free"},

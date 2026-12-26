@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>画面の部品</title>
 <base href="../">
-<!-- Every shared part in all its states, with the real style sheet of index.html (nothing is copied). Open it through a local server: /tools/parts.html shows
+<!-- Every shared part in all its states, with the real style sheet of the app, js/app/app.css (nothing is copied). Open it through a local server: /tools/parts.html shows
      320 and 390 points wide by day and in the evening; /tools/parts.html?one=1&night=1&theme=sakura shows one of them on its own. Not published (tools/publish.mjs). -->
 </head>
 <body>
@@ -21,7 +21,12 @@ if (!q.has("one")) {
 	const page = new DOMParser().parseFromString(await (await fetch("index.html")).text(), "text/html"),
 		st = document.createElement("style");
 	st.textContent = [...page.head.querySelectorAll(":scope>style")].map(s => s.textContent).join("\n");
-	document.head.append(st);
+	/* the style sheet of the app stands in a file of its own since 25 December 2026 */
+	const look = document.createElement("link");
+	look.rel = "stylesheet";
+	look.href = page.getElementById("css").getAttribute("href");
+	document.head.append(st, look);
+	await new Promise(ok => (look.onload = look.onerror = ok));
 	const root = document.documentElement;
 	if (q.has("night")) root.dataset.night = "";
 	if (q.has("theme")) root.dataset.theme = q.get("theme");

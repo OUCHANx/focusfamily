@@ -1,5 +1,5 @@
 /* The one road of the student: how the character grows, and every station on the way in minutes of study (places, clothes, chapters and short episodes of the story, steps of the character).
-   Only rules and the drawing of the character: no page, no storage, no clock. index.html (`Road`) gives in the minutes; tools/daytest.mjs (parts j to l) checks them. The reasons stand in docs/design/rewards.md, the texts and pictures of the story in js/story.js. */
+   Only rules and the drawing of the character: no page, no storage, no clock. js/app/road.js (`Road`) gives in the minutes; tools/daytest.mjs (parts j to l) checks them. The reasons stand in docs/design/rewards.md, the texts and pictures of the story in js/story.js. */
 
 /* ---------- stations ---------- */
 /* the character is born with the first recorded minute and grows in nine steps: [from this minute, key of its name] */

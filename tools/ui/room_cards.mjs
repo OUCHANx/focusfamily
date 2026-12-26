@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
 import sharp from "sharp";
-import {serve, launch, cacheNet, freezeInit, LOOKS, ROOMS} from "../scenes.mjs";
+import {serve, launch, freezeInit, LOOKS, ROOMS} from "../scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(process.env.ROOT || path.join(HERE, "../..")),
 	OUT = path.resolve(process.env.OUT || path.join(ROOT, "places"));
@@ -24,11 +24,7 @@ const CARD = {
 	night: [19, 0.4, 0.95, 1.42, -0.3, 0.6]
 };
 const HOOK = "Map3D.look = () => {",
-	more = h => {
-		if (!h.includes(HOOK)) throw Error("room_cards.mjs: the app changed, not found: " + HOOK);
-		return h.replace(
-			HOOK,
-			`Map3D.card = ([, az, pol, near, dx, dy]) => {
+	card = `Map3D.card = ([, az, pol, near, dx, dy]) => {
 		const v = frameOn(roomPoints(false), az, pol, [10, 10, 10, 10]);
 		camera.fov = lens();
 		controls.minAzimuthAngle = -9;
@@ -66,10 +62,8 @@ const HOOK = "Map3D.look = () => {",
 		}
 		request();
 	};
-	` + HOOK
-		);
-	};
-const srv = await serve(ROOT, {more}),
+	` + HOOK;
+const srv = serve(ROOT, {change: [[HOOK, card]]}),
 	b = await launch(),
 	wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(path.join(OUT, "s"), {recursive: true});
@@ -77,12 +71,11 @@ let bad = 0;
 for (const room of process.argv.slice(2).length ? process.argv.slice(2) : ROOMS) {
 	const c = CARD[room],
 		ctx = await b.newContext({viewport: {width: 960, height: 600}, deviceScaleFactor: 2, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true});
-	await cacheNet(ctx);
 	await ctx.addInitScript(freezeInit, {scene: room, look: LOOKS[0], sessions: true, at: c[0]});
 	const p = await ctx.newPage(),
 		errs = [];
 	p.on("pageerror", e => errs.push(e.message));
-	await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	await p.goto(`http://127.0.0.1:${srv.port}/index.html#room`);
 	await p.waitForFunction(() => window.__app?.ready() && (window.__still(), true), null, {timeout: 90000, polling: 50}).catch(() => errs.push("scene not ready"));
 	await wait(700);
 	await p.evaluate(c => {

@@ -3,7 +3,7 @@
    Opens the town with the quality 「きれい」 and walks into the library and the café. Each must be built without a fault and show a real picture.
      node hqtest.mjs                 (CHROME=/path for another Chrome, SHOTS=folder keeps the pictures, ONLY=town,grand,bloom) */
 import path from "path";
-import {serve, launch, visitor, wait} from "./tap.mjs";
+import {serve, launch, visitor} from "./tap.mjs";
 delete process.env.LIGHT;
 const NAMES = {town: "町", grand: "中央図書館", bloom: "カフェ・ブルーム"},
 	only = (process.env.ONLY || "town,grand,bloom").split(","),
@@ -40,7 +40,7 @@ for (const place of only) {
 			150000,
 			"the place is there"
 		);
-		await wait(4000);
+		if (!(await v.p.$("#errline"))) await v.ready(place === "town" ? place : "room:" + place, 150e3);
 		if (process.env.SHOTS) await v.p.screenshot({path: path.join(process.env.SHOTS, `hq-${place}.png`)});
 		const r = await v.p.evaluate(() => ({low: window.__ff?.Quality.low(), line: document.querySelector("#errline")?.innerText || ""}));
 		if (r.line) faults.push("the app says: " + r.line.replace(/\s+/g, " "));

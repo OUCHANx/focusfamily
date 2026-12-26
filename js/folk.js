@@ -1,4 +1,4 @@
-/* Focusfamily — the people who walk through the town. Used by index.html (plazaCity) and tools/folktest.mjs.
+/* Focusfamily — the people who walk through the town. Used by js/app/town.js (plazaCity) and tools/folktest.mjs.
    As many figures as people really study now (24 at the most), and a few 見本 people while the town is empty: those are pale and carry their sign.
    Nobody can be recognised: a figure stands for a number, not for a person. They come out of a door, walk round the square to another house, or read on a bench.
    Where everybody is follows from the time alone, so the scheduler of the app decides how often it is drawn; nothing here asks for a picture.

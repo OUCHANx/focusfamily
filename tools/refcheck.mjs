@@ -10,7 +10,8 @@ import fs from "fs";
 import path from "path";
 import vm from "vm";
 import {pathToFileURL} from "url";
-import {ROOT, readPage, strings, unknown, listOf, text, line} from "./source.mjs";
+import {ROOT, readPage, strings, unknown, listOf, text, line, at as placeOf} from "./source.mjs";
+import {sheet, SHEET} from "./parts.mjs";
 
 /* files whose name is put together at run time: what the unknown part can be */
 const FILES = {
@@ -85,7 +86,7 @@ const lineOf = (s, i) => s.slice(0, i).split("\n").length,
 (function look(dir) {
 	for (const n of names(dir)) {
 		const f = dir ? dir + "/" + n : n;
-		if (/^(\.|tools$|docs$|research_notes$|supabase$|vendor$|assets$|places$|js$)/.test(f)) continue;
+		if (/^(\.|tools$|docs$|supabase$|vendor$|assets$|places$|js$)/.test(f)) continue;
 		if (f.endsWith("/index.html")) PAGES.push(f);
 		else if (!path.extname(n) && fs.statSync(path.join(ROOT, f)).isDirectory()) look(f);
 	}
@@ -123,11 +124,12 @@ const LOOKUP = /^(\$|document\.getElementById)$/,
 	SELECT = /(^|\.)(querySelector|querySelectorAll|closest|matches)$/,
 	OWN = /^(?:\.\/)?(?:assets|places|js|vendor)\/[\w./-]*\.\w+$|^(?:version\.json|manifest\.webmanifest|config\.js|worker\.js|sw\.js)$/;
 const pieces = n => (n.type === "StringLiteral" ? [n.value] : n.type === "TemplateLiteral" ? n.quasis.map(q => q.value.cooked) : null);
-for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.endsWith(".js")).map(f => "js/" + f)]) {
+/* the program of js/app/ is read as one with index.html */
+for (const name of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "js"), {recursive: true}).filter(f => f.endsWith(".js") && !f.startsWith("app")).map(f => "js/" + f)]) {
 	const page = await readPage(name),
 		inPage = name.endsWith(".js") ? "" : page.body,
 		have = idsOf(inPage),
-		at = n => `${name}:${line(n)}`,
+		at = n => placeOf(page, n),
 		wanted = new Map(),
 		want = (id, where) => wanted.has(id) || wanted.set(id, where),
 		parts = new Map(),
@@ -188,6 +190,21 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 		for (const p of open) if (FILES[p] || !mine.some(m => p.startsWith(m.split("*")[0]) && p.endsWith(m.split("*")[1]))) pattern(page, p, at(c));
 		if (!open.length) for (const x of found) file(f(x.text), at(c));
 	}
+	/* import(NAME) is seen from the folder of the part that says it, not from the page: "./vendor/…" would be js/app/vendor/… there. An address that stands in the import itself
+	   has been turned into one seen from the page (parts.mjs) and is looked at below */
+	for (const n of page.nodes) {
+		let arg = n.type === "ImportExpression" ? n.source : n.type === "CallExpression" && n.callee.type === "Import" ? n.arguments[0] : null;
+		if (!arg) continue;
+		/* what is hung on behind (?again=2) does not matter */
+		while (arg.type === "BinaryExpression") arg = arg.left;
+		if (arg.type === "StringLiteral") continue;
+		for (const x of strings(page, arg)) {
+			const p = x.text ?? x.any;
+			if (!p.startsWith(".")) continue;
+			const to = path.posix.join(path.posix.dirname(at(n).split(":")[0]), p.split(/[?*]/)[0]);
+			if (!fs.existsSync(path.join(ROOT, to))) wrong(`${at(n)}: import("${p}") is ${to}, which does not exist`);
+		}
+	}
 	for (const n of page.nodes) {
 		if (n.type === "StringLiteral" && OWN.test(n.value)) file(n.value, at(n), name.startsWith("js/") && n.value.startsWith("./") ? "js" : "");
 		if (n.type === "ObjectProperty" && OWN.test(n.key.value || "")) file(n.key.value, at(n));
@@ -205,7 +222,11 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 
 for (const f of ["worker.js", "sw.js"]) for (const n of unknown(await readPage(f))) wrong(`${f}:${line(n)}: the program uses "${n.name}", which nobody has made`);
 
-/* ---------- the offline worker, the manifest, the style of the letters, the list for search engines ---------- */
+/* ---------- the style sheet, the offline worker, the manifest, the style of the letters, the list for search engines ---------- */
+{
+	const s = sheet(ROOT);
+	if (s.file === SHEET) for (const m of s.css.matchAll(/url\((["']?)([^"')]+)\1\)/g)) file(m[2], `${SHEET}:${lineOf(s.css, m.index)}`, path.posix.dirname(SHEET));
+}
 const quiet = () => {};
 for (const f of vm.runInNewContext(read("worker.js") + "\n;[...CORE]", {self: {addEventListener: quiet, clients: {}, registration: {}}, location: "https://a.example/worker.js", URL, caches: {}, Request: quiet, Response: quiet, fetch: quiet, setTimeout: quiet})) file(f, "worker.js");
 for (const m of read("sw.js").matchAll(/"(\.\/[^"]*)"/g)) file(m[1], "sw.js");

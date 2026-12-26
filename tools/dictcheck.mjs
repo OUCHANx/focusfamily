@@ -10,7 +10,7 @@
    How a key is found: every t(…), msg(…), Toast.show(…) and data-i is followed to the texts it can be (source.mjs). */
 import fs from "fs";
 import path from "path";
-import {ROOT, readPage, strings, listOf, pushed, ruledOut, core, text, line} from "./source.mjs";
+import {ROOT, readPage, strings, listOf, pushed, ruledOut, core, text, line, at as placeOf} from "./source.mjs";
 import {shown} from "./onscreen.mjs";
 import {schemaFiles, sqlOf} from "./sql-env.mjs";
 import {RULE, english, writtenEnglish} from "./japanese.mjs";
@@ -88,7 +88,7 @@ const HIDDEN = new Set(["English"]);
 const bad = [],
 	wrong = s => bad.includes(s) || bad.push(s),
 	page = await readPage("index.html"),
-	at = n => `index.html:${line(n)}`;
+	at = n => placeOf(page, n);
 
 /* ---------- the dictionary ---------- */
 const dict = {ja: new Map(), en: new Map()};
@@ -110,6 +110,8 @@ const put = (lang, k, value, n) => {
 const langOf = n => (n && /^I18N\.(ja|en)$/.test(text(n)) ? text(n).slice(5) : null);
 for (const n of page.nodes) {
 	if (n.type === "VariableDeclarator" && n.id.name === "I18N") for (const p of n.init.properties) take(p.key.name, p.value);
+	/* js/app/words-en.js, which nobody loads */
+	if (n.type === "VariableDeclarator" && n.id.name === "EN") take("en", n.init);
 	if (n.type === "CallExpression" && text(n.callee) === "Object.assign" && langOf(n.arguments[0])) for (const o of n.arguments.slice(1)) o.type === "ObjectExpression" ? take(langOf(n.arguments[0]), o) : wrong(`${at(o)}: something is put into the dictionary that is not written out there`);
 	if (n.type === "AssignmentExpression" && langOf(n.left.object) && !n.left.computed) put(langOf(n.left.object), n.left.property.name, n.right, n);
 }
@@ -184,7 +186,7 @@ for (const [k, {value, n}] of dict.ja) {
 	if (s !== null && english(plain(s).replace(/_?\.json$/, m => (EXAMPLE.test(s) ? "" : m)), RULE) && !EXAMPLE.test(s)) wrong(`${at(n)}: English in the Japanese text "${k}": ${s.slice(0, 80)}`);
 }
 /* Japanese texts beside the dictionary (names of chairs, the story); a search pattern "(?…" is not a text */
-const enPart = [...page.nodes].find(n => n.type === "ObjectProperty" && n.key.name === "en" && page.up.get(page.up.get(n))?.id?.name === "I18N");
+const enPart = [...page.nodes].find(n => (n.type === "VariableDeclarator" && n.id.name === "EN") || (n.type === "ObjectProperty" && n.key.name === "en" && page.up.get(page.up.get(n))?.id?.name === "I18N"));
 const done = new Set([...dict.ja.values()].map(x => x.value));
 for (const n of page.nodes) {
 	const s = literal(n);
@@ -193,14 +195,14 @@ for (const n of page.nodes) {
 }
 /* the operator page tells the owner which database file goes where: these are the names that stand there */
 const OPERATOR = /\bschema[\w*]*\.sql\b|\bSupabase\b|\bSQL Editor\b|3D/g;
-for (const f of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f)]) {
+for (const f of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "js"), {recursive: true}).filter(f => f.endsWith(".js") && !f.startsWith("app")).map(f => "js/" + f)]) {
 	const p = f === "index.html" ? page : await readPage(f),
 		clean = s => (f === "admin.html" ? s.replace(OPERATOR, "") : s),
 		found = new Map();
 	/* written into a program */
 	for (const {n, text: s, what} of shown(p)) {
 		if (!english(clean(s), RULE)) continue;
-		const k = `${f}:${line(n)}: English on the screen (${what}): `;
+		const k = `${placeOf(p, n)}: English on the screen (${what}): `;
 		if (!found.has(k)) found.set(k, new Set());
 		found.get(k).add(s.replace(/\s+/g, " ").trim().slice(0, 80));
 	}

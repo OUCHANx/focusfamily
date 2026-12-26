@@ -1,6 +1,6 @@
 /* The rules of a day: today's goal, the three small tasks, the rhythm of the week, the sums of あかり, rest at night and on long days, and the calendar file for tomorrow.
-   Only rules: no page, no storage, no clock. index.html (`Day`) gives in what is saved and asks; tools/daytest.mjs checks them. The sums and the reasons stand in docs/design/rewards.md.
-   A day is a text like "2026-12-23": the study day, which begins at 04:00 (dayKey in index.html).
+   Only rules: no page, no storage, no clock. js/app/records.js (`Day`) gives in what is saved and asks; tools/daytest.mjs checks them. The sums and the reasons stand in docs/design/rewards.md.
+   A day is a text like "2026-12-23": the study day, which begins at 04:00 (dayKey in js/app/base.js).
    What is kept: prefs.goalMin (only when the student chose a goal), prefs.rh (what must never be lost: {d: most days in a week, w: most weeks in a row, s: short sessions that counted before December 2026}) and the log of days:
    {"2026-12-23": {g: goal in minutes when it was reached, m: the changing task, s: its subject, t: 1 = a to-do was finished, p: {one, goal, more: paid}, f: {id: text of a finished to-do}}} */
 

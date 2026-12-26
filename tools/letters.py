@@ -98,7 +98,7 @@ CLOCKS = {
     "eki": ("駅のホーム", "bebas-neue", 400), "uchu": ("宇宙船", "righteous", 400), "seimitsu": ("せいみつ", "share-tech-mono", 400),
     "digi": ("デジタル", "dseg7-classic", 700), "dot": ("ドット", "jersey-10", 400), "keiji": ("電光けいじ板", "bitcount-single", 500), "geki": ("ゲーム機", "press-start-2p", 400),
 }
-# the sign letters of a place (key of MAPS in index.html): package, file, ink; and every word that stands in them on a card or on a sign in the picture
+# the sign letters of a place (key of MAPS in js/app/seats.js): package, file, ink; and every word that stands in them on a card or on a sign in the picture
 PLACES = {
     "grand": ("中央図書館", "kaisei-decol", "700B", 0), "class": ("放課後の教室", "klee-one", "600S", 12), "cafe": ("カフェ・よあけ", "zen-antique-soft", "400R", 0),
     "bloom": ("カフェ・ブルーム", "mochiy-pop-one", "400R", 0), "train": ("夜行列車ほしぞら号", "kaisei-tokumin", "800E", 0), "wa": ("和の自習室一歩", "kaisei-harunoumi", "700B", 0),

@@ -6,12 +6,12 @@
                                                         CAM=wide another camera of the seat (eye, shoulder, front, wide; auto = what a student gets), SEAT=3 another seat
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
-import {chromium} from "playwright-core";
-import http from "http";
+import {launch, site} from "./lib/app.mjs";
 import fs from "fs";
 import path from "path";
 import {fileURLToPath, pathToFileURL} from "url";
 import * as AVM from "../js/avatar.js";
+export {launch};
 export const ROOMS = ["grand", "class", "train", "cafe", "light", "obs", "green", "wa", "roof", "bloom", "night"];
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const LOOKS = [
@@ -23,43 +23,21 @@ export const LOOKS = [
 ];
 export const ALL = ["town", "town-far", ...ROOMS.flatMap(r => [r, r + "-seat"]), "home", ...LOOKS.map((_, i) => "cc-" + i), "cl-4", "cl-5", "cl-12"];
 /* a static server that hands the page a few inner names of the app, starts it in the wanted scene and re-seeds the random numbers before the scene is built */
-export function serve(ROOT, {plain = false, block = null, sent = null, more = h => h} = {}) {
-	const type = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".css": "text/css"};
-	return new Promise(res => {
-		const srv = http.createServer((q, s) => {
-			const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
-			if (u === "/config.js") return s.end("window.FOCUSFAMILY_CONFIG={};");
-			const f = path.join(ROOT, u === "/" ? "index.html" : u);
-			if (block?.(u) || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
-			/* ten minutes in the browser's own cache, like GitHub Pages */
-			s.writeHead(200, {"content-type": type[path.extname(f)] || "application/octet-stream", "cache-control": "max-age=600"});
-			sent?.(u, f);
-			if (f.endsWith("index.html") && !plain) {
-				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {";
-				for (const x of [a, b]) if (!h.includes(x)) throw Error("scenes.mjs: the app changed, not found: " + x);
-				return s.end(more(h).replace(a, "window.__seed();" + a).replace(b, "window.__app={P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}};window.__scene();\nif(false){"));
-			}
-			fs.createReadStream(f).pipe(s);
-		}).listen(0, () => res(srv));
+export function serve(root, {plain = false, change = [], ...o} = {}) {
+	return site({
+		root,
+		inside: !plain,
+		change: plain
+			? []
+			: [
+					['const stage = $("stage");\n\tlet renderer;', x => "window.__seed();" + x],
+					["if (P.seat < 0 && !P.city && !(atDesk() && RUN(S.phase))) {", `window.__app=window.__in("({P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}})");window.__scene();\nif(false){`],
+					...change
+				],
+		headers: {"cache-control": "max-age=600"} /* ten minutes in the browser's own cache, like GitHub Pages */,
+		...o
 	});
 }
-/* three.js and the fonts come from the net once and are then kept in tools/shots/.net */
-const NET = path.join(HERE, "shots", ".net");
-export async function cacheNet(ctx, sent = null) {
-	fs.mkdirSync(NET, {recursive: true});
-	await ctx.route(/^https:\/\/(cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//, async r => {
-		const u = r.request().url(), f = path.join(NET, Buffer.from(u).toString("base64url").slice(-180));
-		if (!fs.existsSync(f)) {
-			const a = await r.fetch().catch(() => null);
-			if (!a?.ok()) return r.abort();
-			fs.writeFileSync(f + ".t", a.headers()["content-type"] || "");
-			fs.writeFileSync(f, await a.body());
-		}
-		sent?.(u, f);
-		r.fulfill({body: fs.readFileSync(f), headers: {"content-type": fs.readFileSync(f + ".t", "utf8"), "access-control-allow-origin": "*"}});
-	});
-}
-export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
 export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, cam = "auto", sit = 9}) {
 	/* clock: stands still at 19:00 on a winter day in Japan (or another hour); performance.now() stays at 0 until __jump() */
@@ -116,7 +94,6 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, c
 export async function shoot(b, url, scene, out) {
 	const [kind, n] = scene.split("-"), phone = kind === "cc" || kind === "cl";
 	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: +process.env.W || 1280, height: +process.env.H || 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : +process.env.DPR || 1});
-	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
 	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19), cam: process.env.CAM || "auto", sit: +(process.env.SEAT || 9)});
 	const p = await ctx.newPage(), errs = [];
@@ -171,7 +148,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const [cmd, a, b, ...rest] = process.argv.slice(2);
 	if (cmd === "compare") process.exit(await compare(a, b));
 	else if (cmd === "shoot") {
-		const srv = await serve(path.resolve(process.env.ROOT || path.join(HERE, ".."))), br = await launch(), url = `http://127.0.0.1:${srv.address().port}`;
+		const srv = serve(path.resolve(process.env.ROOT || path.join(HERE, ".."))), br = await launch(), url = `http://127.0.0.1:${srv.port}`;
 		const list = [b, ...rest].filter(Boolean), stats = {};
 		for (const s of list.length ? list : ALL) { const r = await shoot(br, url, s, path.join(a, s + ".png")); stats[s] = r; console.log(JSON.stringify(r).slice(0, 400)); }
 		const sf = path.join(a, "stats.json");

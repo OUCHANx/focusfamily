@@ -1,4 +1,4 @@
-/* The story: texts and pictures of the ten chapters and of the short episodes between them. Only loaded when somebody opens the road or a chapter (index.html, `Road` and `Book`).
+/* The story: texts and pictures of the ten chapters and of the short episodes between them. Only loaded when somebody opens the road or a chapter (js/app/road.js).
    When something opens stands in js/journey.js. A page is [picture, text]; a picture is [place, options, things in front]: place = one of PLACES, options = {t: time of day, v: [x, y, zoom] what the picture looks at, …}, things = [name in THINGS, x, y, size, option].
    No two pages have the same picture (tools/daytest.mjs, part j, checks it). Rules for the words: warm, two or three sentences, no motto, no desk lamps, nothing that promises that study time lights the town.
    The thread of the ten chapters: why did the great lighthouse go dark? Its own diary tells it page by page: it never took a day off. In the end it is only asleep, and wakes up by itself. */
@@ -219,7 +219,7 @@ const THINGS = {
 	knock: () => L("M-14 -16q-10 -14 -2 -28M2 -20q-8 -16 2 -32", "#ffe2a0", 4.4),
 	pages: () => [0, 1, 2, 3].map(i => G(i * 17 - 24, -i * 5, 1, R(-20, -26, 40, 52, i % 2 ? "#fffaf0" : "#f3e6c8", 3) + L("M-12 -14H12M-12 -4H12M-12 6H4", "#b8a888", 2.4), i * 9 - 14)).join("")
 };
-/* a picture as text. me: () => the own character of the student, 200 × 200 around its middle (index.html hands it in) */
+/* a picture as text. me: () => the own character of the student, 200 × 200 around its middle (js/app/road.js hands it in) */
 export function draw([place, o = {}, things = []], me) {
 	const [x, y, z] = o.v || [200, 150, 1],
 		w = 400 / z,

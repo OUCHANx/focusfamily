@@ -1,6 +1,6 @@
 # Design system: tokens
 
-All tokens live in `:root` of `index.html`; the evening set in `:root[data-night]`, the colour sets in `:root[data-theme=…]`. Use the token, never a raw value. If no token fits, add one here and in `:root` in the same PR. The pages beside the app and `admin.html` get the same values from `tools/pages.mjs`.
+All tokens live in `:root` of `js/app/app.css`; the evening set in `:root[data-night]`, the colour sets in `:root[data-theme=…]`. Use the token, never a raw value: `node tools/csscheck.mjs` (one of the quick checks) finds raw colours, shadows, layers, sizes in px, widths that are not in the list and `!important` without a reason. If no token fits, add one here and in `:root` in the same PR: one for a meaning, not one for a value. The pages beside the app and `admin.html` get the same values from `tools/pages.mjs`.
 
 ## Colour
 | Token | Day | Evening | Use |
@@ -11,9 +11,9 @@ All tokens live in `:root` of `index.html`; the evening set in `:root[data-night
 | `--line` | #d8e3f7 | #3a4689 | dividers |
 | `--edge` / `--ledge` | #cfdcf5 / #b9caee | #4c59a6 / #111843 | rim of cards and buttons / the solid ledge under them |
 | `--ink` / `--soft` | #26305f / #545f8d | #fff / #c5cdf3 | text / second text |
-| `--lamp`, `--shine`, `--on-lamp` | #1c6fe0, #fff | the same | the one main button and a switch that is on (the name is old, the colour is blue) |
-| `--lamp-deep` / `--lamp-ledge` | #1559bd / #114fae | #1559bd / #0f3f8c | pressed / its ledge |
-| `--lamp2`, `--wax` | #1a66cf | #93cbff | bars of progress and focus ring / links and numbers that matter |
+| `--accent`, `--shine`, `--on-accent` | #1c6fe0, #fff | the same | the one main button and a switch that is on |
+| `--accent-deep` / `--accent-ledge` | #1559bd / #114fae | #1559bd / #0f3f8c | pressed / its ledge |
+| `--accent2`, `--wax` | #1a66cf | #93cbff | bars of progress and focus ring / links and numbers that matter |
 | `--pick`, `--pick-edge`, `--pick-ink` | #dbe8ff, #1c6fe0, #134fa8 | #35509f, #8fc6ff, #fff | what is chosen: tab, chip, row |
 | `--sun`, `--sun-ledge`, `--on-sun`, `--deco` | #ffc93c, #dd9a12, #4a3200 | the same, `--deco` #ffd257 | joy: star, あかり, dots; words on it only in `--on-sun` |
 | `--mint`, `--mint-ink`, `--mint-edge`, `--mint-ledge` | #cdf3e4, #0b5540 … | #1f6a62, #d6fff0 … | break, done, friendly second button |
@@ -26,6 +26,13 @@ All tokens live in `:root` of `index.html`; the evening set in `:root[data-night
 | `--sc-…` | 50 colours | 50 colours | only the drawn world (`js/scene.js`): sky, land, roofs, windows |
 | `--fv-…`, `--ck-…` | – | – | the plate of a running session and the colours of the clock figures |
 | `--shade` | 38,48,95 | 4,6,22 | the colour of every soft shadow, as numbers for `rgba()` |
+| `--veil` / `--veil-2` | `--shade` 50 % / 60 % | the same | the page behind an open sheet / behind the book |
+| `--knob` | #fff | the same | the round knob of a switch and of a slider |
+| `--clock-wall` | #26356f → #16204f | the same | behind the clock figures in 文字のきせかえ |
+| `--stick`, `--stick-rim`, `--stick-knob` | dark 45 %, white 25 %, cream 85 % | the same | the stick for walking; it lies on the 3D picture |
+| `--swatch-rim`, `--any-colour` | black 15 %, a ring of six colours | the same | the dot that shows a colour set, the button for a colour of one's own |
+| `--tick`, `--tick-s`, `--tick-ink` | a white tick | the same; `--tick-ink` #263069 | pictures of a tick: on `--st-on`, on `--accent`, on `--green` and `--accent2` (light in the evening) |
+| `--dark-full` | #000 | the same | もっと暗く: a black screen saves the battery |
 
 Contrast: `--ink` and `--soft` hold 4.5:1 on `--bg`, `--card` and `--card2` in every set. 3D colours come from `PAL` (`K` in `js/paint.js`) and the palette of `js/world.js`; UI colours appear in the 3D world only as state colours.
 
@@ -70,12 +77,30 @@ The sizes stand in rem (16px = 1rem) and follow the setting of the browser up to
 | `--sh-3` | 0 5px 0 `--ledge`, 0 16px 38px 26 % | sheets, card of a house |
 | `--sh-4` | 0 6px 0 `--ledge`, 0 26px 60px 36 % | dialogs, reward card |
 
+What can be pressed stands on a ledge without a soft shade, what is chosen or round has a ring. All of them are one family in `:root`; several are written with commas (`box-shadow:var(--sh-key),var(--ring)`), and nobody writes a shadow by hand.
+
+| Token | Value | Use |
+|---|---|---|
+| `--sh-key-s` / `--sh-key` / `--sh-key-l` / `--sh-key-xl` | 2 / 3 / 4 / 5px of `--ledge` | ✕ and the chosen tab / every button / large ones / what lies over the 3D picture |
+| `--sh-key-in` / `--sh-key-off` | 1px / 0 | pressed |
+| `--sh-go`, `--sh-go-in`, `--sh-go-off` | 4 / 1 / 0px of `--accent-ledge` | the one blue button |
+| `--sh-sun`, `--sh-sun-l`, `--sh-mint`, `--sh-red` | 3 / 4 / 3 / 4px | under yellow, mint and red |
+| `--ring` / `--ring-dot` / `--ring-soft` | 2 / 1.5px of `--edge`, 1.5px of `--shade` 14 % inside | rim of a round thing / of a dot of colour / the same inside a chip |
+| `--ring-on-s` / `--ring-on` / `--ring-on-l` | 2 / 3px `--accent`, 4px `--pick-edge` | the chosen picture, colour, dot |
+| `--ring-pick-s` / `--ring-pick` / `--ring-pick-l` | 1 / 2 / 2.5px of `--pick-edge` inside | the chosen row or card |
+| `--ring-friend`, `--ring-friend-s`, `--ring-gap` | 2 / 1.5px `--st-on`, 4px `--card2` | the name of a friend / the pin over a friend / the gap around a station of 物語 |
+| `--sh-card`, `--sh-tag`, `--sh-pic`, `--sh-knob`, `--sh-tile`, `--sh-stick` | soft | cards of a page, names over heads, an icon on a picture, knobs, tiles, the stick |
+| `--sh-over`, `--sh-map` | ring, 5px ledge, soft | chips over the 3D picture, the round map |
+| `--sh-plate`, `--sh-veil` | line and 35 %, 34 % over everything | the plate of a running session, the dark around the reward card |
+| `--sh-fade`, `--sh-fade-bg`, `--sh-title` | `--card`, `--bg`, `--sc-sky1` | the head that stays fades into its paper; the glow of the sky around a title |
+
 The soft part is `rgba(var(--shade), …)`. A coloured glow only on lights in the 3D world and at a reward (`--rw-glow`).
 
 ## Layers (z-index)
 | Token | Value | What |
 |---|---|---|
 | `--z-stage` | 1 | the 3D stage |
+| `--z-head` / `--z-grab` | 3 / 4 | inside a sheet: title and ✕ over its picture (2) / the grab handle over the title |
 | `--z-hud` | 5 | place chip, timer card, minimap |
 | `--z-tools` | 6 | row above the bar |
 | `--z-bar` | 7 | bottom bar, More drawer |
@@ -104,10 +129,13 @@ Native `<dialog>` uses the top layer and needs no z-index.
 | Name | Width | Changes |
 |---|---|---|
 | phone-s | ≤ 360 | bar labels may shorten; chips shrink |
-| phone | ≤ 600 | panels become bottom sheets with a handle; in the town the wallet moves under the place chip |
-| tablet | ≤ 900 | room page stacks (stage above panel) |
-| desktop | > 900 | side panels; hover states |
-| wide | ≥ 1000 | settings two columns |
+| phone | ≤ 600 (`max-width:600px`, above it `min-width:600.02px`) | panels become bottom sheets with a handle; in the town the wallet moves under the place chip |
+| tablet | < 900 | room page stacks (stage above panel) |
+| desktop | ≥ 900 | side panels; settings in two columns, higher heads |
+| wide | ≥ 1024 | large bar, friends as a column |
+
+The whole list, with the heights, stands at the top of `js/app/app.css` (`BORDERS`): every condition uses one of its numbers, and one border is written in one way. A new number needs a line there.
+
 Test widths: 320, 375, 390, 768, 1024, 1280, 1440, 1920.
 
 ## Motion

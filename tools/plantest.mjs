@@ -10,7 +10,7 @@
    g  every screen at six widths: nothing wider than the screen, 44 px, no English */
 import path from "path";
 import {ROOT, wait} from "./tap.mjs";
-import {BASE, PRE, at, key, openLab, ready, rec} from "./applab.mjs";
+import {BASE, at, key, openLab, ready, rec} from "./applab.mjs";
 const DAY = await import(path.join(ROOT, "js/day.js")),
 	PLAN = await import(path.join(ROOT, "js/plan.js")),
 	OUT = process.argv[2] || path.join(ROOT, "tools/shots/plan"),

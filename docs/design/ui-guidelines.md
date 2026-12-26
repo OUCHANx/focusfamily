@@ -17,7 +17,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 ## Buttons
 | Kind | Look | Where |
 |---|---|---|
-| Primary `.btn.main` | `--shine` over `--lamp`, white words, ledge `--lamp-ledge` | exactly one per view |
+| Primary `.btn.main` | `--shine` over `--accent`, white words, ledge `--accent-ledge` | exactly one per view |
 | Second `.btn` | white, rim `--edge`, ledge `--ledge` | other actions |
 | Friendly `.btn.green` | `--mint` with `--mint-ink` | break, done |
 | Quiet `.btn.quiet` | words in `--wax`, no line under them | close, cancel, links |
@@ -41,7 +41,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 - Headings: `text-wrap: balance`. Avoid a single character on a line.
 
 ## Colour use
-- Blue `--lamp` = act (one button per view); `--pick` = chosen; `--lamp2` = progress; `--sun` = joy, never a button; `--mint` = break, done; `--purple` = solo; `--pink` = cosmetics; `--danger`, `--red` = destructive.
+- Blue `--accent` = act (one button per view); `--pick` = chosen; `--accent2` = progress; `--sun` = joy, never a button; `--mint` = break, done; `--purple` = solo; `--pink` = cosmetics; `--danger`, `--red` = destructive.
 - Every colour state also has text or an icon.
 - Look at each new screen by day, in the evening (`data-night`) and in one other colour set: only tokens may differ.
 - 3D materials use `PAL` and the palette of `js/world.js`.

@@ -13,6 +13,7 @@
 import fs from "fs";
 import path from "path";
 import {execFileSync} from "child_process";
+import {program} from "./parts.mjs";
 import {ROOT, serve, launch, visitor, wait} from "./tap.mjs";
 const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "pages");
 fs.mkdirSync(OUT, {recursive: true});
@@ -275,14 +276,14 @@ await part("e", async () => {
 	await v.until(() => document.querySelector("#b-week")?.getClientRects().length, null, 60000, "records");
 	await v.p.evaluate(() => document.querySelector("#b-week").scrollIntoView({block: "center"}));
 	await v.tap("#b-week", 60000);
-	await v.until(() => /まだありません/.test(document.querySelector("#wkPic").textContent), null, 20000, "nothing yet");
+	await v.until(() => /まだありません/.test(document.querySelector("#wkPic")?.textContent), null, 20000, "nothing yet");
 	ok("e: nothing recorded: said so, nothing to save", await v.p.evaluate(() => document.querySelector("#wkSave").disabled));
 	await shot(v, "week-none");
 	await v.ctx.close();
 });
 
 await part("f", async () => {
-	const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+	const page = program(ROOT),
 		from = page.indexOf("const CARE = "),
 		cut = page.slice(from, page.indexOf("const plain = ", from)),
 		care = new Function(cut + ";return careTalk")(),
@@ -517,11 +518,11 @@ await part("i", async () => {
 		/* the page stops its own loading, so there is no load event to wait for */
 		await v.p.goto(srv.url + d, {waitUntil: "commit"});
 		await wait(1500);
-		const r = await v.p.evaluate(() => ({h: document.querySelector("h1")?.textContent, app: !!document.querySelector("#cc,#loading"), back: document.querySelector(".btn.main")?.href, tel: document.querySelectorAll('a[href^="tel"]').length, wide: document.documentElement.scrollWidth - innerWidth}));
+		const r = await v.p.evaluate(() => ({h: document.querySelector("h1")?.textContent, app: !!document.querySelector("#cc,#loading"), back: [...document.querySelectorAll(".offpage a")].pop()?.href, tel: document.querySelectorAll('a[href^="tel"]').length, wide: document.documentElement.scrollWidth - innerWidth}));
 		ok(`i: ${d} opened without a connection: a short answer and the way back`, r.h === "いまはつながっていません" && !r.app && r.back === srv.url && !r.tel && r.wide <= 0, r);
 		if (d === "privacy/") await shot(v, "offline-page");
 	}
-	await v.tap(".btn.main");
+	await v.tap(".offpage p:last-of-type a");
 	await v.until(() => document.querySelector("#m-go"), null, 60000, "the app");
 	ok("i: and back into the app", true);
 	await v.ctx.close();

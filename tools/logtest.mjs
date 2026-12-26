@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import {ROOT, wait} from "./tap.mjs";
-import {BASE, CITY, PRE, at, key, openLab, ready, rec} from "./applab.mjs";
+import {BASE, PRE, at, key, openLab, ready, rec} from "./applab.mjs";
 const DAY = await import(path.join(ROOT, "js/day.js")),
 	LOG = await import(path.join(ROOT, "js/log.js")),
 	OUT = process.argv[2] || path.join(ROOT, "tools/shots/log"),
@@ -108,10 +108,14 @@ if (on("b")) {
 	ok("b: 記録 shows the minutes of the finished one", /英単語 50個 .*25分/.test(await v.text("#fin")), await v.text("#fin"));
 	await side(v, "week");
 	await v.p.fill("#v-log .td-in input", "数学ワーク 30分");
+	/* not added yet, and the list is drawn anew (a subject, a tick, another tab) */
+	await v.js("()=>{document.activeElement.blur();renderTodo();return 1}");
+	s = await v.p.inputValue("#v-log .td-in input");
+	ok("b: words that wait in the field stay when the list is drawn anew", s === "数学ワーク 30分", s);
 	await v.p.press("#v-log .td-in input", "Enter");
 	await wait(300);
 	s = await v.js("()=>todoList().at(-1)");
-	ok("b: a new one takes its subject and length from its words", s.subj === "b" && s.min === 30, s);
+	ok("b: a new one takes its subject and length from its words, and the field is empty again", s.subj === "b" && s.min === 30 && (await v.p.inputValue("#v-log .td-in input")) === "", s);
 	/* the next day the finished ones leave the list, not 記録 */
 	await v.to("2026-12-24T18:00");
 	await v.js("()=>{renderTodo();renderLog();logTab('all');return 1}");

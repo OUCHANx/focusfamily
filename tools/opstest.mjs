@@ -88,6 +88,8 @@ try {
 		await until(async () => (await sql(P0, "select _stat_week(_week_of(_study_day(now()))) w"))[0].w.funnel?.[4] === 1, 90000);
 		ok("…the funnel and the entrance count them", (await sql(P0, "select _stat_week(_week_of(_study_day(now()))) w"))[0].w.funnel?.slice(0, 5), [1, 1, 1, 1, 1]);
 		ok("…no Japanese, no name, no address in what was sent", (await sql(P0, "select count(*)::int n from events where props::text ~ '[^ -~]' or props::text ~ 'http'"))[0].n, 0);
+		/* a parcel stays in the page until its answer is there: only then is it on one side alone, and can be counted */
+		await until(async () => !(await evq(v)).some(e => e.name === "source"), 90000);
 		await v.p.goto(S[0].url + "?s=x");
 		await wait(4000);
 		ok("…a second link does not change the entrance", (await sql(P0, "select count(*)::int n from events where name='source'"))[0].n + (await evq(v)).filter(e => e.name === "source").length, 1);

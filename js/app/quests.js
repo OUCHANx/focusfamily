@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./buy.js";
 import {I18N} from "./words.js";
-import {$, dayKey, esc} from "./base.js";
+import {$, dayKey, esc, keepFocus} from "./base.js";
 import {P, now, saveP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, timed} from "./records.js";
@@ -196,7 +196,7 @@ const Quests = {
 						? t("qSayHi")
 						: t("qSayLeft", {n: left}),
 			slot = i => (i < d ? UI.stamp(t("qDone")) : `<span class="q-hole"></span>`);
-		$("qBody").innerHTML =
+		const html =
 			UI.say(say, {mood: got || full || !left ? "wow" : "happy"}) +
 			`<section class="q-card"><div class="q-nav">${step(c.id - 1, "qPrev", "back")}<h3><small>${esc(t("qChNo", {n: c.id}))}</small><span data-voice="note">${esc(WAY.TITLE[c.id])}</span></h3>${step(c.id + 1, "qNext", "")}</div>
 			<div class="q-line"><span class="vh">${esc(t("qCount", {n: d, a: QUEST.NEED}))}</span><div aria-hidden="true">${[0, 1, 2, 3].map(slot).join("")}</div>${
@@ -226,6 +226,7 @@ const Quests = {
 				.join(
 					""
 				)}</div><p class="note">${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}</p>${this.lock() ? `<p class="note qlock">${esc(this.lock())}</p>` : ""}`;
+		keepFocus($("qBody"), () => ($("qBody").innerHTML = html));
 	},
 	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
 	settle() {

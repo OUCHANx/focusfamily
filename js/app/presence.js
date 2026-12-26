@@ -1,6 +1,6 @@
 /* Presence: the own seat on the server and the people of the room, and what is said when the line is gone (Net). */
 /* ---- links: written by tools/fmt.mjs ---- */
-import {CFG, New, Old, SUPABASE_JS, netEnd, netFetch} from "./net.js";
+import {CFG, New, Old, SUPABASE_JS, SignIn, netEnd, netFetch} from "./net.js";
 import {I18N} from "./words.js";
 import {$, Float, dayKey, esc, firstPaint} from "./base.js";
 import {store} from "./store.js";
@@ -20,9 +20,10 @@ import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Safe} from "./safe.js";
 import {Lock} from "./lock.js";
-import {Move, isKey} from "./move.js";
+import {Move, Wipe, isKey} from "./move.js";
 import {changed, changedFar, myStats, renderProf} from "./profile.js";
 import {Map3D} from "./map3d.js";
 import {sendFb} from "./coach.js";
@@ -55,15 +56,23 @@ const Presence = {
 		this.cnt = {};
 		this.rc = {};
 		this.drop();
+		/* 見せない was said here and the server has not heard it: the home has gone along, and only the new phone can close it */
+		if (Visit.late && !this.wiped) msg("vsLeft");
+		Visit.shut();
 		Net.render();
+		Safe.card();
+		Wipe.fresh();
 		changed();
 	},
-	/* what belongs to the account goes from this device; records, name and looks stay */
-	async forget() {
-		await this.sb?.auth.signOut({scope: "local"}).catch(() => {});
-		try {
-			for (const k of Object.keys(localStorage)) if (isKey(k)) localStorage.removeItem(k);
-		} catch (e) {}
+	/* what belongs to the account goes from this device; records, name and looks stay. mine: the sign-in, too (when another window has deleted everything it sees to that, and may be somebody new already) */
+	async forget(mine = true) {
+		if (mine) {
+			await this.sb?.auth.signOut({scope: "local"}).catch(() => {});
+			SignIn.now = {};
+			try {
+				for (const k of Object.keys(localStorage)) if (isKey(k)) localStorage.removeItem(k);
+			} catch (e) {}
+		}
 		for (const [k, v] of [
 			["handle", ""],
 			["inviter", null],
@@ -83,6 +92,7 @@ const Presence = {
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null});
 		Object.assign(Safe, {uid: "", st: null, at: -1e9});
 		Circle.forget();
+		Visit.forget();
 		Chat.under = false;
 		Chat.reset();
 		this.cards.clear();
@@ -90,13 +100,14 @@ const Presence = {
 		this.signed = false;
 		this.uid = null;
 	},
-	/* go on here as a new person: a new account, what this device has stays */
+	/* go on here as a new person: a new account, what this device has stays. When another window has begun anew already, its new account is the one of this window, too, and stays as it is */
 	async anew() {
 		if (this.hand) return;
 		this.hand = true;
 		Net.render();
-		await this.forget();
+		if (!this.wiped || store.get("wiped", 0)) await this.forget();
 		store.set("wiped", 0);
+		store.set("wiping", "");
 		this.left = this.wiped = false;
 		this.fails = 0;
 		this.profSent = "";
@@ -244,11 +255,12 @@ const Presence = {
 			await firstPaint;
 			const {createClient} = await netEnd(import(SUPABASE_JS + (this.fails ? "?again=" + this.fails : "")));
 			this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-				auth: {persistSession: true, autoRefreshToken: true},
+				auth: {persistSession: true, autoRefreshToken: true, storage: SignIn},
 				global: {fetch: netFetch}
 			});
 		}
 		let {session} = this.ok(await this.sb.auth.getSession());
+		if (await Wipe.over(session)) return;
 		if (!session) session = this.ok(await this.sb.auth.signInAnonymously()).session;
 		this.uid = session.user.id;
 		this.signed = true;
@@ -290,10 +302,12 @@ const Presence = {
 			/* a shared session starts and ends for everybody in the same second: the news of it are spread over some seconds */
 			this.push(Shared.crowd() ? 300 + Math.random() * 6e3 : 300);
 		}
+		Wipe.line();
 		const p = performance.now();
 		if (this.busy) return;
 		Friends.due();
 		Circle.due();
+		Visit.due();
 		if (
 			this.fails
 				? p >= this.triedAt + this.waitMs
@@ -372,9 +386,13 @@ const Presence = {
 		this.triedAt = performance.now();
 		let again = false;
 		try {
-			const first = !this.signed;
+			const first = !this.signed,
+				no = this.sb?.auth.lastRefreshFailure;
+			/* a "no" to the wish for a new pass is remembered by the library for a minute, by the clock of this device: when that has been set back since, the minute would last for hours */
+			if (no?.expiresAt > Date.now() + 60e3) this.sb.auth.lastRefreshFailure = null;
 			if (this.lost) Net.render();
 			if (first) await this.connect();
+			if (this.left) return;
 			await Move.resume();
 			await Chat.sendAge();
 			await Chat.sendOff();

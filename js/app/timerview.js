@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Awake, Away, myPhase, pipOpen, renderTodo, todoK, todoKey} from "./todo.js";
 import {I18N} from "./words.js";
-import {$, esc} from "./base.js";
+import {$, esc, pressTime, samePress} from "./base.js";
 import {store} from "./store.js";
 import {P, now, setP, subjOf, t, uid} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
@@ -426,11 +426,11 @@ Object.assign(I18N.ja, {endSure: "もう一度押すと終わります"});
 		if (!endArm && focusMs() >= 60e3) {
 			b.textContent = say.textContent = t("endSure");
 			b.classList.add("armed");
-			setEndAt(Date.now());
+			setEndAt(pressTime());
 			setEndArm(setTimeout(reset, 4000));
 			return;
 		}
-		if (endArm && Date.now() - endAt < 350) return; /* a double tap is one press */
+		if (endArm && samePress(endAt)) return;
 		reset();
 		finish(false);
 	};

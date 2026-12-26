@@ -2,9 +2,9 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./files3d.js";
 import {I18N} from "./words.js";
-import {$, TIGHT} from "./base.js";
+import {$, TIGHT, keyOn} from "./base.js";
 import {store} from "./store.js";
-import {P, indoors, setPlace, t} from "./prefs.js";
+import {P, indoors, setPlace, t, visiting} from "./prefs.js";
 import {MAPS, setSeats} from "./seats.js";
 import {track1} from "./records.js";
 import {S, pressLater, setSetupOpen} from "./clock.js";
@@ -22,18 +22,25 @@ import {keepFiles} from "./install.js";
 import {curView} from "./boot.js";
 import {sceneSVG} from "../scene.js";
 import {tomoruSVG} from "../tomoru.js";
-export {buildReady, setBuildReady, pictureStands, rebuild3D, goPlace, switching, switchMap, importMaps, No3D};
+export {buildReady, setBuildReady, pictureStands, rebuild3D, giveSeat, walk, goPlace, switching, switchMap,
+	importMaps, No3D};
 /* ---- end of links ---- */
 let buildReady = false;
 const setBuildReady = v => {
 	buildReady = v;
 	if (!v) delete document.documentElement.dataset.ready;
 };
-/* <html data-ready="town"> ("home", "room:grand"): the picture stands, its cover is taken away, and what is said on arrival is on the screen. The checks wait for it (ready() in tools/lib/app.mjs).
+/* <html data-ready="town"> ("home", "visit", "room:grand"): the picture stands, its cover is taken away, and what is said on arrival is on the screen. The checks wait for it (ready() in tools/lib/app.mjs).
    It is gone as soon as another picture is built, and never comes where there is no 3D */
 const pictureStands = () =>
-	(document.documentElement.dataset.ready = P.city ? "town" : P.mine ? "home" : "room:" + P.map);
-/* keyboard (browser): Space starts / pauses / resumes the focus timer while seated, Esc closes the open panel */
+	(document.documentElement.dataset.ready = P.city
+		? "town"
+		: visiting()
+			? "visit"
+			: P.mine
+				? "home"
+				: "room:" + P.map);
+/* keyboard (browser): Space starts / pauses / resumes the focus timer while seated */
 addEventListener("keydown", e => {
 	if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 	const tg = e.target;
@@ -42,12 +49,7 @@ addEventListener("keydown", e => {
 		const b = $(id);
 		return b && !b.hidden && !b.disabled && P.seat >= 0;
 	}; /* the timer panel may be folded while focusing */
-	if (
-		e.code === "Space" &&
-		!document.querySelector("dialog[open]") &&
-		curView === "room" &&
-		!tg.closest?.("button,a")
-	) {
+	if (e.code === "Space" && !document.querySelector("dialog[open]") && curView === "room" && !keyOn(e)) {
 		const id = ["b-start", "b-pause", "b-resume"].find(vis);
 		if (id) {
 			e.preventDefault();
@@ -55,13 +57,6 @@ addEventListener("keydown", e => {
 			if (e.repeat) return;
 			if (store.awake()) $(id).click();
 			else pressLater(() => vis(id) && $(id).click());
-		}
-	}
-	if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
-		const open = ["reward", "bcard", "places", "friends", "drawer"].find(id => $(id) && !$(id).hidden);
-		if (open) {
-			$(open).hidden = true;
-			e.preventDefault();
 		}
 	}
 });
@@ -74,29 +69,36 @@ async function rebuild3D() {
 	await draw3D();
 }
 Object.assign(I18N.ja, {m_homeBusy: "集中しているあいだは、マイホームに行けません。"});
-async function goPlace(k) {
-	if ((k !== "city" && k !== "my") || (k === "city" ? P.city : P.mine) || switching) return;
-	/* a session belongs to its seat: it never goes along to My Home, and nobody holds a seat from there */
-	if (k === "my" && ["focus", "paused", "exam"].includes(S.phase)) {
-		msg("m_homeBusy");
-		return;
-	}
-	if (k === "my" && P.seat >= 0) {
-		setPlace({seat: -1});
-		Presence.leave();
-	}
-	if (P.homeSit && k !== "my") homeSit(false);
+/* a session belongs to its seat, and nobody holds a chair of a room from a garden */
+function giveSeat() {
+	if (P.seat < 0) return;
+	setPlace({seat: -1});
+	Presence.leave();
+}
+/* the way out of one picture into another. put: writes down where the student is then (setPlace) */
+async function walk(put) {
 	switching = true;
 	setSetupOpen(false);
 	foldOnWay();
 	try {
-		setPlace(k === "city" ? {town: true} : {home: true});
+		put();
 		setSel(-1);
 		if (P.city) Presence.counts();
 		await rebuild3D();
 	} finally {
 		switching = false;
 	}
+}
+async function goPlace(k) {
+	if ((k !== "city" && k !== "my") || (k === "city" ? P.city : P.mine && !visiting()) || switching) return;
+	/* a session belongs to its seat: it never goes along to My Home, and nobody holds a seat from there */
+	if (k === "my" && ["focus", "paused", "exam"].includes(S.phase)) {
+		msg("m_homeBusy");
+		return;
+	}
+	if (k === "my") giveSeat();
+	if (P.homeSit && k !== "my") homeSit(false);
+	await walk(() => setPlace(k === "city" ? {town: true} : {home: true}));
 }
 /* on a phone the sheet of a break would lie over the place one goes to: the time stands in the bar, too */
 const foldOnWay = () => S.phase !== "idle" && TIGHT.matches && window.setFold?.(true);

@@ -1,7 +1,7 @@
 /* The panel beside the picture: chosen seat, days until the exam, lists of people. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./music.js";
-import {$, PHONE, dayKey, esc} from "./base.js";
+import {$, PHONE, dayKey, esc, keepFocus} from "./base.js";
 import {P, indoors, now, placeId, t} from "./prefs.js";
 import {MAP, ROOMS, SEATS, seatName} from "./seats.js";
 import {Day, sessions} from "./records.js";
@@ -14,6 +14,7 @@ import {Calm} from "./calm.js";
 import {blocked, occ} from "./seating.js";
 import {sel, setSel} from "./room.js";
 import {phrases, sheetSolo, sheetYield, smpMark, who, whoDay, whoShort, whoTown} from "./places.js";
+import {Visit} from "./visit.js";
 import {Bar, updateMenu} from "./bar.js";
 import {dayRing, dayText, drawDayRow} from "./today.js";
 import {renderPeople, renderProf, waits} from "./profile.js";
@@ -22,7 +23,7 @@ import {Map3D} from "./map3d.js";
 import {catCol} from "./log.js";
 import {icon as ic} from "../icons.js";
 import * as PLAN from "../plan.js";
-export {profFor, setProfFor, select, daysTo, nextExam, exLeft, renderCountdown, timerVis, renderPanel};
+export {profFor, setProfFor, select, daysTo, nextExam, exLeft, renderCountdown, hereName, timerVis, renderPanel};
 /* ---- end of links ---- */
 let profFor = -1;
 const setProfFor = v => (profFor = v);
@@ -37,16 +38,23 @@ const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(dayKey(now(
 /* the next exam, or the one that goes on today; exLeft: days until its first day, 0 while it goes on */
 const nextExam = () => PLAN.coming(P.exams, dayKey(now()))[0];
 const exLeft = e => Math.max(0, daysTo(e.date));
+let cdWas = "";
 /* the days until the next exam: a line in the sheet of places and a mark on the chip of the town. Without a date there is nothing to say */
 function renderCountdown() {
 	drawDayRow();
 	const up = nextExam(),
 		el = $("cdcard");
 	el.hidden = !up;
-	el.innerHTML = up
+	const html = up
 		? `<a class="cd" href="#exam">${ic("calendar")}<span class="u-txt"><small>${esc(up.name)}</small> <b>${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</b></span></a>`
 		: "";
+	/* only when it says something else: whoever has gone there with the keyboard keeps the place */
+	if (html !== cdWas) el.innerHTML = cdWas = html;
 }
+/* the name of the place on the screen, as it stands on the chip */
+const hereName = () =>
+	Visit.of ? t("vsHome", {n: Visit.name(Visit.of)}) : t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name);
+let chipWas = "";
 /* the timer only appears once you sit at a study seat (or while a session is running) */
 function timerVis() {
 	updateMenu();
@@ -78,6 +86,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
+	Visit.bar();
 	$("myBar").classList.toggle("lift", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
@@ -93,15 +102,17 @@ function timerVis() {
 	/* today's ring stands here before a session only; while one runs nothing counts but the time that is left */
 	const about = w ? whoShort(w) : "",
 		day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
-	$("placeChip").innerHTML =
+	const chip =
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
+		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
+	/* every second of a session comes by here, and a mouse click is lost when what it was pressed on is written anew before it is let go */
+	if (chip !== chipWas) $("placeChip").innerHTML = chipWas = chip;
 	/* the number of people and the days until the exam do not both fit on a phone */
 	$("placeChip").classList.toggle("one", !about);
-	$("placeChip").classList.toggle("my", !P.city && !!P.mine);
+	$("placeChip").classList.toggle("my", placeId() === "my");
 	const idle = S.phase === "idle",
 		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
 		say = t(idle ? "nvPlan" : Calm.on ? "fvMoreA" : "nvOf", {x: what});
@@ -196,7 +207,7 @@ function renderLists() {
 		here = who(P.map),
 		day = whoDay(here, true);
 	if (P.mine) {
-		$("occTitle").textContent = t("mapMy");
+		$("occTitle").textContent = hereName();
 		$("occsub").textContent = "";
 		renderCountdown();
 		return;
@@ -214,7 +225,7 @@ function renderLists() {
 			return `<div class="zone"><span>${esc(t(k))}</span><span class="tr"><span class="fl" style="width:${((u / all) * 100).toFixed(0)}%"></span></span><span class="n">${u} / ${all}</span></div>`;
 		})
 		.join("");
-	$("grids").innerHTML = MAP.zones
+	const grids = MAP.zones
 		.map(
 			([z, k]) =>
 				`<p class="f">${esc(t(k))}</p><div class="grid">` +
@@ -226,6 +237,7 @@ function renderLists() {
 				`</div>`
 		)
 		.join("");
+	keepFocus($("grids"), () => ($("grids").innerHTML = grids));
 	renderCountdown();
 	renderPeople();
 }

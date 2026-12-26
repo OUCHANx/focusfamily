@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {closeCard, noteTick, stopNote} from "./room.js";
 import {I18N} from "./words.js";
-import {$, Float, PHONE, TIGHT, asset, esc} from "./base.js";
+import {$, Float, PHONE, TIGHT, asset, esc, keepFocus} from "./base.js";
 import {store} from "./store.js";
 import {P, indoors, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
@@ -166,7 +166,7 @@ function openCard(k) {
 		};
 		return;
 	}
-	const draw = () => {
+	const paint = () => {
 		const st = Music.station(id),
 			full = x && !x.off && x.r && !x.me ? whoDay(x, true) : "",
 			at = c.querySelector(".u-chips")?.scrollLeft;
@@ -193,6 +193,7 @@ function openCard(k) {
 		};
 		c.querySelector(".go").onclick = () => go(false);
 	};
+	const draw = () => keepFocus(c, paint);
 	draw();
 	noteTick(c);
 	Music.play(Music.station(id));

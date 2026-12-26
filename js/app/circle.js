@@ -36,7 +36,7 @@ Object.assign(I18N.ja, {
 	crCheerS: "応援",
 	crCheerOn: "応援ずみ",
 	crCheerAria: "{n}を応援する",
-	cr_ok: "応援を送りました。次の「おつかれさま」のカードに出ます",
+	cr_ok: "応援を送りました。相手が次に勉強を終えたときに届きます",
 	cr_limit: "この人には、今日もう送りました",
 	cr_full: "応援を送れるのは、1日30人までです",
 	cr_age: "13歳になるまでは、友だちだけを応援できます",
@@ -193,7 +193,7 @@ const Circle = {
 	/* once per account and page: what this server can do. An older one is asked again after half an hour */
 	async hello() {
 		const p = performance.now();
-		if (this.uid === Presence.uid && (this.lv >= 15 || p - this.lvAt < 1800e3)) {
+		if (this.uid === Presence.uid && (this.lv >= 16 || p - this.lvAt < 1800e3)) {
 			/* the first round after a lost connection comes before the line stands again: the settings follow in the next one */
 			if (this.on && !this.me && p - this.meAt > 20e3) {
 				this.meAt = p;
@@ -449,6 +449,7 @@ const Circle = {
 		if (!s.list.includes(this.at0)) this.at0 = s.pick;
 		return s.list;
 	},
+	promised: () => Object.values(FR.promises(Circle.plans, now())).some(l => l.length),
 	pmHtml(friends, stop) {
 		const L = FR.promises(this.plans, now()),
 			face = h => faceOf(h, Friends.list.find(f => f.handle === h)?.color),

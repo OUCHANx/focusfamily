@@ -5,8 +5,8 @@ import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
-export {$, oneMain, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd, studyDate,
-	dayKey, monthKey, dayDiff, copyOf, isObj};
+export {$, oneMain, keepFocus, keyOn, pressTime, samePress, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float,
+	esc, asset, DAY_FROM, ymd, studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
 /* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
@@ -38,6 +38,44 @@ const oneMain = el => {
 	const k = ONE.map(q => el.querySelector(q)).find(Boolean) || el.querySelector(".net-go");
 	for (const b of el.querySelectorAll(".main")) if (b !== k) b.classList.remove("main");
 };
+/* A list is drawn anew: whoever uses the keyboard stays on the same button. When that one is gone they go to the open tab, or to the nearest button that is left */
+function keepFocus(el, draw) {
+	const a = el.contains(document.activeElement) && document.activeElement.closest("button"),
+		all = () => [...el.querySelectorAll("button")],
+		at = a ? all().indexOf(a) : 0,
+		same =
+			a &&
+			(a.id
+				? "#" + a.id
+				: a
+						.getAttributeNames()
+						.filter(n => n.startsWith("data-"))
+						.map(n => `[${n}="${CSS.escape(a.getAttribute(n))}"]`)
+						.join(""));
+	draw();
+	if (!a || el.contains(document.activeElement)) return;
+	const near = all()
+		.map((b, i) => [Math.abs(i - at), b])
+		.filter(([, b]) => !b.disabled)
+		.sort(([x], [y]) => x - y)[0]?.[1];
+	((same && el.querySelector(same)) || el.querySelector("[role=tab][aria-selected=true]") || near)?.focus({
+		preventScroll: true
+	});
+}
+/* What a key would press now. A click with the mouse leaves the focus on its button, too, but nobody has gone there with the keyboard: then the space bar belongs to the timer, as it is said under はじめる */
+let byMouse = false;
+addEventListener("pointerdown", () => (byMouse = true), true);
+addEventListener("keydown", e => e.key === "Tab" && (byMouse = false), true);
+const keyOn = e =>
+	byMouse && e.code === "Space" ? null : document.activeElement?.closest("button,a,summary");
+/* A button that asks twice: a double tap is one press. Its two halves lie close together, but on a slow device a picture that takes half a second can be drawn between them, and the second one is worked off late: so the times of
+   the clicks themselves have to lie apart, too */
+let clickAt = 0;
+addEventListener("click", e => (clickAt = e.timeStamp), true);
+const pressTime = () => [Date.now(), clickAt];
+const samePress = ([at, click]) => Math.min(Date.now() - at, clickAt - click) < 350;
+/* A mouse that slips a little while its button is down begins to drag a link away, and the browser gives no click then: nothing would open */
+addEventListener("dragstart", e => e.target.closest?.("a") && e.preventDefault());
 const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");
 /* A sheet that has to be answered: neither Esc nor the Back button of a phone puts it away (closedby="none" in index.html). Chromium before 134 does not know that and lets a page refuse it only once,
    until something is pressed on the page again: there the sheet comes back at once, as long as it still has to be answered */

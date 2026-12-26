@@ -1,7 +1,7 @@
 /* ストア and クローゼット: trying on, wearing, the list of clothes. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./bar.js";
-import {$, asset, copyOf, esc} from "./base.js";
+import {$, asset, copyOf, esc, keepFocus} from "./base.js";
 import {AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {MC, PAY, REDUCED, openShop} from "./shop.js";
@@ -16,9 +16,9 @@ import {colourName} from "../colours.js";
 import {lightUp} from "../faces.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
-export {storeTab, setStoreTab, openStore, setClCat, itemState, wdItem, keepFocus, wdDots, wdPic, wearPic, turnable,
-	previewRatio, freeAvatar, freePreview, drawPreview, previewDue, rebuildSoon, topCol, wearAx, wearSet, tryBack, tryOn,
-	keepUnder, oldWear, renderStore};
+export {storeTab, setStoreTab, openStore, setClCat, itemState, wdItem, wdDots, wdPic, wearPic, turnable, previewRatio,
+	freeAvatar, freePreview, drawPreview, previewDue, rebuildSoon, topCol, wearAx, wearSet, tryBack, tryOn, keepUnder,
+	oldWear, renderStore};
 /* ---- end of links ---- */
 let storeTab = "shop";
 const setStoreTab = v => (storeTab = v);
@@ -65,24 +65,6 @@ const joint = name =>
 		.replace(/(?!^)([のと])(?=[^ぐ具<].{2})/g, "$1<wbr>");
 const wdItem = (pic, name, on, at, foot = "", cls = "") =>
 	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${joint(name)}</b>${foot}</button>`;
-/* a list is drawn anew: whoever uses the keyboard stays on the same button, or goes to the open tab when that button is gone */
-function keepFocus(el, draw) {
-	const a = el.contains(document.activeElement) && document.activeElement.closest("button"),
-		same =
-			a &&
-			(a.id
-				? "#" + a.id
-				: a
-						.getAttributeNames()
-						.filter(n => n.startsWith("data-"))
-						.map(n => `[${n}="${CSS.escape(a.getAttribute(n))}"]`)
-						.join(""));
-	draw();
-	if (a && !el.contains(document.activeElement))
-		((same && el.querySelector(same)) || el.querySelector("[role=tab][aria-selected=true]"))?.focus({
-			preventScroll: true
-		});
-}
 /* round dots of colour with their Japanese names; list: [key, colour, name?]. The name of the chosen one stands beside the heading */
 const wdDots = (list, cur, at) => {
 	const seen = {},
@@ -367,7 +349,9 @@ function drawStore() {
 				items
 					.map(it => {
 						const s2 = itemState(it, stt),
-							on = curId === it.id;
+							on = curId === it.id,
+							/* the look it comes with */
+							of = !s2.own && !s2.price && s2.skin && AVM.PRESETS[s2.skin].name;
 						return wdItem(
 							wdPic(
 								on ? ax : AVM.equip(ax, clCat, it.id),
@@ -377,15 +361,15 @@ function drawStore() {
 							),
 							it.name,
 							on,
-							`data-item="${clCat}:${it.id}"`,
+							`data-item="${clCat}:${it.id}"${of ? ` title="${esc(t("clFromSkin", {n: of}))}"` : ""}`,
 							s2.own
 								? ""
 								: s2.price
 									? s2.cur === "coins"
 										? `<span class="u-price">${ic("coin")}${s2.price}</span>`
 										: UI.price(s2.price)
-									: s2.skin
-										? `<small title="${esc(t("clFromSkin", {n: AVM.PRESETS[s2.skin].name}))}">${ic("lock")}${esc(AVM.PRESETS[s2.skin].name)}</small>`
+									: of
+										? `<small>${ic("lock")}${esc(of)}</small>`
 										: `<small>${ic("lock")}</small>`,
 							s2.own ? "" : " locked"
 						);

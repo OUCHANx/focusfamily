@@ -166,10 +166,12 @@ async function deleted() {
 	process.kill(+pid, "SIGSTOP");
 	try {
 		/* この端末のデータも消す */
-		await js(c, () => {
-			Ask.show("x", '<p class="msg err"></p>');
-			setTimeout(() => Wipe.phone(document.createElement("button")));
-		});
+		await js(c, () => void Wipe.open());
+		await c.click("#askB [data-w=phone]");
+		/* the second press comes from somebody who has read what the button says now */
+		await c.waitForSelector("#askB .armed");
+		await wait(500);
+		await c.click("#askB [data-w=phone]");
 		const what = async () => [(await get(c, "sessions"))?.length || 0, (await get(c, "prefs"))?.nick || ""];
 		await until(async () => String(await what()) === "0,");
 		await wait(3e3);

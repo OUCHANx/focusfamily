@@ -477,6 +477,7 @@ const EN = {
 	mapMy: "My City",
 	mapMySub: "Decorate your own district",
 	akari: "lights",
+	wkTip: "{n}: for the store",
 	shop: "Shop",
 	inv: "Inventory",
 	shopHelp:
@@ -610,5 +611,23 @@ const EN = {
 		"Riku",
 		"Hina",
 		"Tsumugi"
-	]
+	],
+	vsH: "Homes you can visit",
+	vsTold: "Your friend will see your name when you go.",
+	vsMore: "Show more",
+	vsGo: "Visit the home",
+	vsGoA: "Visit {n}'s home",
+	vsHome: "{n}'s home",
+	vsWay: "On the way to {n}'s home…",
+	vsBye: "Go back",
+	vsNo: "This home can't be visited right now.",
+	vsBusy: "You can't visit a friend while you are focusing.",
+	vsAskT: "Show this home to your friends?",
+	vsAskP: "They only see what stands in the garden, and your character.",
+	vsYes: "Show it",
+	vsNot: "Don't show it",
+	vsIsOn: "Your friends can now visit this home",
+	vsIsOff: "Nobody can see your home",
+	vsList: "{l} came to visit",
+	vsMany: "{l} and {n} more came to visit"
 };

@@ -2,10 +2,11 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./calm.js";
 import {I18N} from "./words.js";
+import {store} from "./store.js";
 import {SEATS} from "./seats.js";
 import {Presence} from "./presence.js";
 import {Friends} from "./friends.js";
-export {CFG, SUPABASE_JS, NET_LIMIT, netEnd, netFetch, New, Old};
+export {CFG, SUPABASE_JS, NET_LIMIT, netEnd, SignIn, netFetch, New, Old};
 /* ---- end of links ---- */
 /* ================= the live room: seat, people, chat, gifts and head counts =================
    What the student does happens on this device at once; Presence tells the server in the background and tries again when that fails.
@@ -37,7 +38,56 @@ const SIGN_OVER =
 	/refresh_token_(not_found|already_used)|session_(not_found|expired)|user_(not_found|banned)|invalid_grant|invalid refresh token/i;
 const notNow = () => new Response('{"msg":"rate limit"}', {status: 503});
 let fullAt = 0;
-const netFetch = async (url, o = {}) => {
+/* Where the library keeps the sign-in. Left to itself it first tries whether it can write, and when the storage of the browser is full it does not even read the sign-in that is there: the student would be somebody
+   new at every start. Here what is there is always read. A new pass makes room for itself, and one that finds none is kept in memory (now) until there is some, or until another page has written a newer one */
+const SignIn = {
+	now: {},
+	getItem(k) {
+		const x = this.now[k],
+			raw = this.raw(k);
+		if (!x || x.old !== raw) {
+			delete this.now[k];
+			return raw;
+		}
+		this.setItem(k, x.raw);
+		return x.raw;
+	},
+	setItem(k, raw) {
+		if (store.fit(k, raw)) delete this.now[k];
+		else this.now[k] = {raw, old: this.raw(k)};
+	},
+	removeItem(k) {
+		delete this.now[k];
+		try {
+			localStorage.removeItem(k);
+		} catch (e) {}
+	},
+	raw(k) {
+		try {
+			return localStorage.getItem(k);
+		} catch (e) {
+			return null;
+		}
+	}
+};
+/* The library compares the end of its pass with the clock of this device, and the server names that end by its own clock. On a device that is behind (an old PC, a clock set back for a game) the library takes a pass for
+   good that has run out, and never asks for a new one; on one that is ahead it asks for one before every call. So the hour of a new pass is counted here, by the clock of this device … */
+const ownHour = async r => {
+	const {expires_at, ...pass} = await r.json();
+	return new Response(JSON.stringify(pass), {status: r.status});
+};
+/* … and when the server turns a pass away all the same (the clock was changed since), a new one is fetched: one for all calls that wait for it */
+let passing = null;
+const freshPass = async old => {
+	const {auth} = Presence.sb,
+		has = (await auth.getSession()).data.session?.access_token;
+	return has && has !== old ? has : (await auth.refreshSession()).data.session?.access_token;
+};
+const newPass = old =>
+	(passing ??= netEnd(freshPass(old))
+		.catch(() => "")
+		.finally(() => (passing = null)));
+const netFetch = async (url, o = {}, last) => {
 	const pass = /\/auth\/v1\/token\b/.test(url);
 	/* the clock of the device may have been changed since, in both directions */
 	if (pass && Math.abs(Date.now() - fullAt) < 60e3) return notNow();
@@ -47,11 +97,22 @@ const netFetch = async (url, o = {}) => {
 	if (o.signal?.aborted) stop();
 	else o.signal?.addEventListener("abort", stop);
 	const r = await fetch(url, {...o, signal: c.signal});
-	if (r.ok || !pass) return r;
+	if (r.ok) return pass || /\/auth\/v1\/signup\b/.test(url) ? ownHour(r) : r;
 	const why = await r
 		.clone()
 		.text()
 		.catch(() => "");
+	if (!pass) {
+		const headers = new Headers(o.headers),
+			fresh =
+				!last &&
+				r.status === 401 &&
+				/jwt expired/i.test(why) &&
+				(await newPass(headers.get("Authorization")?.slice(7)));
+		if (!fresh) return r;
+		headers.set("Authorization", "Bearer " + fresh);
+		return netFetch(url, {...o, headers}, true);
+	}
 	if (SIGN_OVER.test(why)) return r;
 	if (r.status !== 429) return new Response(why, {status: 503});
 	fullAt = Date.now();

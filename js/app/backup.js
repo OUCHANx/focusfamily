@@ -3,7 +3,7 @@
 import "./pictures.js";
 import {I18N} from "./words.js";
 import {$, copyOf, dayDiff, dayKey, esc, isObj, ymd} from "./base.js";
-import {STORE_PRE, STORE_TEMP, Saver, store} from "./store.js";
+import {STORE_PRE, Saver, isTemp, store} from "./store.js";
 import {CATS, MIGRATIONS, P, now, setP, t, uid} from "./prefs.js";
 import {Rec, gone, joinSessions, outId, scores, sessions, track} from "./records.js";
 import {RUN, S} from "./clock.js";
@@ -16,7 +16,7 @@ import * as PLAN from "../plan.js";
 export {sumMin, Pack, onIos, giveFile, Backup};
 /* ---- end of links ---- */
 /* ================= backup: everything on this device as one text or one file =================
-   Version 2 holds every saved key except STORE_TEMP: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
+   Version 2 holds every saved key except isTemp: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
    Not inside: the account (the transfer code moves friends), the month of birth and this device's own number. It does not depend on the address of the site. */
 Object.assign(I18N.ja, {
 	dayNote: "1日は朝4時に切りかわります。夜おそくの勉強は、前の日に入ります。",
@@ -168,7 +168,7 @@ const Backup = {
 				if (k.startsWith(STORE_PRE)) names.add(k.slice(STORE_PRE.length));
 		} catch (e) {}
 		for (const k of names) {
-			if (STORE_TEMP.has(k) || k.endsWith(".broken")) continue;
+			if (isTemp(k) || k.endsWith(".broken")) continue;
 			try {
 				out[k] = JSON.parse(store.mem[k] ?? store.raw(k));
 			} catch (e) {}
@@ -374,7 +374,7 @@ const Backup = {
 		}
 	},
 	/* what of g belongs on this device */
-	names: g => Object.keys(g.d.keys || {}).filter(k => !STORE_TEMP.has(k) && /^\w{1,24}$/.test(k)),
+	names: g => Object.keys(g.d.keys || {}).filter(k => !isTemp(k) && /^\w{1,24}$/.test(k)),
 	/* every key as it is after putting g back: the records of both, the rest from g */
 	next(g) {
 		/* a record that was deleted here after this backup comes back, and is sent again if the server had it */

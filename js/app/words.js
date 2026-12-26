@@ -607,6 +607,7 @@ const I18N = {
 		mapMy: "マイホーム",
 		mapMySub: "家と庭・自分の机",
 		akari: "あかり",
+		wkTip: "{n}：ストアで使えます",
 		shop: "ストア",
 		inv: "もちもの",
 		hmDeco: "飾る",

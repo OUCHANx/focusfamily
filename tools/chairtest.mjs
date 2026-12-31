@@ -38,7 +38,7 @@ const look = () => p.evaluate(async () => { window.__ff.Map3D.update(); await ne
 const a = await look();
 say(!a.painted, "chairs keep the room's own colour");
 say(a.free.length > 5 && a.free.length <= a.chairs && a.mine < 0, "choosing: a ring under every free chair", `${a.free.length} of ${a.chairs}`);
-say(a.people?.drawn > 0 && Math.abs(a.feet - 0.327) < 0.001, "other people sit there, a bar carries their feet", JSON.stringify(a.people));
+say(a.people?.drawn > 0 && Math.abs(a.feet - 0.185) < 0.001, "other people sit there, a bar carries their feet", JSON.stringify(a.people));
 await p.screenshot({path: path.join(OUT, "choosing.png")});
 /* people who study: with less motion nobody moves; otherwise everybody writes and does something else now and then, each at a time of their own, and the hands never go through the desk */
 const life = await p.evaluate(() => {
@@ -60,13 +60,13 @@ await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();
 say(c.mine === seat && !c.free.includes(seat) && c.free.length === a.free.length - 1, "a chosen chair has the orange ring instead", `seat ${seat}`);
 await p.screenshot({path: path.join(OUT, "chosen.png")});
-/* whoever sits: soles on the bar, both hands on the table; hats: the shader presses the hair, tools/blender/people/check.py measures it */
+/* whoever sits: soles on the bar, both hands on the table; hats: the shader presses the hair under them (ffHat in js/people/look.js) */
 const sitter = await p.evaluate(async () => {
-	const CH = await import("./js/chibi.js"), {joints, solve, SLOT} = await import("./js/people/body.js"), J = solve(joints(), CH.doing(5023, 0, {life: false}).p), y = k => J.m[SLOT[k]].elements[13];
-	return {soles: [y("shoeL"), y("shoeR")], hands: [y("handL"), y("handR")], head: y("head"), foot: CH.FOOT, top: CH.TOP};
+	const CH = await import("./js/chibi.js"), {joints, solve} = await import("./js/people/bones.js"), J = joints(); solve(CH.poseOf(CH.doing(5023, 0, {life: false}).p), 1, J.m, J); const y = k => J.X[k][1];
+	return {soles: [y("footL") - 0.0721, y("footR") - 0.0721], hands: [y("handL"), y("handR")], head: y("head"), foot: CH.FOOT, top: CH.TOP};
 });
 say(sitter.soles.every(y => Math.abs(y - sitter.foot) < 0.012), "both soles stand on the bar", sitter.soles.map(y => y.toFixed(3)).join());
-say(sitter.hands.every(y => y > sitter.top && y < sitter.top + 0.09) && Math.abs(sitter.head - 1.24) < 0.05, "both hands lie on the table, the head is where the cameras expect it", JSON.stringify(sitter));
+say(sitter.hands.every(y => y > sitter.top && y < sitter.top + 0.09) && Math.abs(sitter.head - 1.1) < 0.05, "both hands lie on the table, the head is where the cameras expect it", JSON.stringify(sitter));
 /* a wall that is not shown has no shade on the floor either */
 const feet = await p.evaluate(() => ({...window.__ff.Map3D.feet}));
 say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify({...feet, list: feet.list.length}));

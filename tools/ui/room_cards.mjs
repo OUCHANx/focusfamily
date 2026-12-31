@@ -63,7 +63,9 @@ const HOOK = "Map3D.look = () => {",
 		request();
 	};
 	` + HOOK;
-const srv = serve(ROOT, {change: [[HOOK, card]]}),
+/* the scene does not know by itself who sits there as an example */
+const TOP = "/* lets the browser handle taps and paint in between */";
+const srv = serve(ROOT, {change: [[HOOK, card], [TOP, 'import {Ambient} from "./seating.js";\n' + TOP]]}),
 	b = await launch(),
 	wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(path.join(OUT, "s"), {recursive: true});

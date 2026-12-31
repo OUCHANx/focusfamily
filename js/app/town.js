@@ -168,11 +168,9 @@ function townLife(site, L, F, light) {
 		const folks =
 				CG.v2 &&
 				new CG.CH.Crowd(CG.v2, {hq: HQ, most: F.MOST + 6, px: HQ ? 320 : 192, fit: bend, shades: false}),
-			/* whoever sits on a bench reads */
-			book = folks?.thing(
-				"desk_book",
-				{},
-				new THREE.Matrix4().makeRotationX(1.02).setPosition(0, 0.735, -0.35)
+			/* whoever sits on a bench reads: from the front one sees the cover */
+			books = ["#2aa79b", "#ffc445", "#5a78d6", "#ee6f8e"].map(col =>
+				folks?.thing("desk_book", {col}, new THREE.Matrix4().makeRotationX(1.02).setPosition(0, 0.735, -0.35))
 			),
 			shades = new THREE.InstancedMesh(
 				new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
@@ -255,7 +253,16 @@ function townLife(site, L, F, light) {
 				})
 			},
 			perM = () => renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360)),
-			see = new THREE.Sphere(new THREE.Vector3(), 1.8);
+			see = new THREE.Sphere(new THREE.Vector3(), 1.8),
+			/* how large somebody is in the picture (1: large enough for their fine shape). Whoever stands far outside of it is not; whoever is fine already stays so a little longer */
+			about = new THREE.Sphere(new THREE.Vector3(), 7),
+			sized = (f, big, view) => {
+				about.center.set(f.x, 1.2 - site.bendY(f.x, f.z), f.z);
+				if (view && !view.intersectsSphere(about)) return 0;
+				const way = Math.hypot(f.x - camera.position.x, 1.3 - camera.position.y, f.z - camera.position.z);
+				return ((big * site.TALL) / way / (site.TINY * 1.1)) * (f.fine ? 1.08 : 1);
+			},
+			FINE = HQ ? 8 : 4;
 		/* everybody at the time s; says whether somebody who walks is in the picture */
 		step = (s, view) => {
 			crowd.at(s);
@@ -266,34 +273,67 @@ function townLife(site, L, F, light) {
 			let k = 0,
 				l = 0,
 				moves = false;
-			const big = perM();
+			const big = perM(),
+				me = site.me?.();
 			signs.userData.size(renderer.domElement.clientWidth || 1, renderer.domElement.clientHeight || 1);
+			/* the fine shapes go to the largest eight (light quality: four) */
+			for (const f of crowd.all) f.large = f.k ? sized(f, big, view) : 0;
+			const least = Math.max(1, crowd.all.map(f => f.large).sort((a, b) => b - a)[FINE] || 0);
 			for (const f of crowd.all) {
 				if (!f.k) continue;
+				/* nobody walks through my figure: they go round it, on the side they came from */
+				if (me && f.walk) {
+					const c = Math.cos(f.ry),
+						n = Math.sin(f.ry),
+						x = f.x - me.x,
+						z = f.z - me.z,
+						side = x * c - z * n,
+						near = 1 - THREE.MathUtils.smoothstep(Math.abs(x * n + z * c), 0.8, 5);
+					if (!near || !f.hand) f.hand = side < 0 ? -1 : 1;
+					/* whoever has got far to the other side meanwhile (a path round the square) goes on there and is not pulled across */
+					const w = Math.max(0, 0.95 - f.hand * side),
+						by = f.hand * w * near * (1 - THREE.MathUtils.smoothstep(w, 1.1, 2.1));
+					f.x += c * by;
+					f.z -= n * by;
+					/* and never into the basin of the fountain */
+					const r = Math.hypot(f.x, f.z);
+					if (by && r < 3.6) {
+						f.x *= 3.6 / Math.max(r, 0.1);
+						f.z *= 3.6 / Math.max(r, 0.1);
+					}
+				}
 				f.dress ||= looks(f);
 				q4.setFromAxisAngle(up, f.ry);
 				const size = site.TALL * (0.94 + f.look[3] * 0.1);
 				s3.setScalar(size * f.k);
-				/* the seat of a bench is .45 high */
-				p3.set(f.x, (0.45 - 0.505 * site.TALL) * f.sit, f.z);
+				/* the seat of a bench is .45 high, for small and for tall people */
+				p3.set(f.x, (0.45 - 0.505 * size) * f.sit, f.z);
 				const sits = f.sit > 0.5,
-					way = Math.hypot(f.x - camera.position.x, 1.3 - camera.position.y, f.z - camera.position.z),
+					rest = CG.CH.restOf(f.n, CG.CH.wears(f.dress.o, CG.v2)),
 					p = sits
-						? bench
+						? CG.CH.dangle(bench, -p3.y / size, REDUCED ? 0 : s * 1.7 + f.n * 2)
 						: f.walk
-							? CG.CH.poseOf(
-									CG.CH.walk((f.ph / 3.9) * (8.727 / size), 1)
+							? CG.CH.carry(
+									CG.CH.poseOf(CG.CH.walk((f.ph / 3.9) * (8.727 / size), 1)),
+									rest
 								) /* a step of .36 for a figure 1 high: the feet stay where they stand */
-							: CG.CH.poseOf(CG.CH.restOf(f.n, CG.CH.wears(f.dress.o, CG.v2)));
-				if (sits && !REDUCED) {
-					const w = Math.sin(s * 1.7 + f.n * 2) * 0.16;
-					p.legR = [1.5, -0.05, 0.06, -1.35 + w, 1.05];
-					p.legL = [1.5, -0.05, 0.06, -1.35 - w, 1.05];
+							: CG.CH.poseOf(rest);
+				const near = f.large > least;
+				/* whoever comes nearer finds their clothes ready when they are large in the picture */
+				if (f.large > least * 0.7 && !folks.ready(f.dress) && near && !f.shown) {
+					/* right in front of the lens nobody is first a simple shape and then a fine one: whoever is there when the town opens comes as soon as their clothes are here (six seconds at the most) */
+					f.since ||= performance.now();
+					if (performance.now() - f.since < 6e3) {
+						moves = true;
+						continue;
+					}
 				}
+				f.shown = true;
+				f.fine = near;
 				folks.add(f.dress, m4.compose(p3, q4, s3), p, {
-					mood: (s + f.n * 1.3) % 4.7 < 0.15 && !REDUCED ? "blink" : sits ? "focus" : "open",
-					near: (big * site.TALL) / way > site.TINY * 1.4,
-					hold: sits ? book : null
+					mood: (s + f.n * 1.3) % 4.7 < 0.15 && !REDUCED ? "blink" : "open",
+					near,
+					hold: sits ? books[f.n % books.length] : null
 				});
 				shades.setMatrixAt(k++, m4.makeScale(f.k, 1, f.k).setPosition(f.x, 0.09, f.z));
 				if (f.sample) {
@@ -360,6 +400,8 @@ function townLife(site, L, F, light) {
 		fill,
 		news,
 		step: (s, view) => step(s, view),
+		/* does somebody sit here? (a bench) */
+		taken: (x, z) => !!crowd?.all.some(f => f.k && f.sit > 0.3 && Math.hypot(f.x - x, f.z - z) < 1),
 		cols: at.map(d => ({x: d.x, z: d.z, r: 0.5}))
 	};
 }
@@ -448,24 +490,33 @@ async function plazaCity(site) {
 	}
 	for (const [name, o] of Object.entries(T)) {
 		if (/^(tree|train)_/.test(name)) continue;
-		stand(
+		const m = stand(
 			o,
 			name === "water" || name === "rail"
-				? made(lamp, {haze: 0.45})
-				: /* the lamps and garlands stand around the walker: right in front of the eye they melt away */
-					name === "square__lamps" && HQ
-					? made(lamp, wearSnow, {fade: true})
-					: stone,
+				? made(lamp, {haze: 0.45}, {fade: HQ && name === "water"})
+				: /* what stands on the square (lamps, garlands, signposts, benches, fountain, the arch of the gate) is around the walker: right in front of the eye it melts away, and so does what hides my figure */
+					/^square(__lamps)?$/.test(name) && HQ
+					? made(lamp, wearSnow, {fade: true, whole: "thing"})
+					: /* the star on the fountain turns: its corners are not where the others are, it only melts */
+						name === "square__star" && HQ
+						? made(lamp, wearSnow, {fade: true})
+						: stone,
 			/^square/.test(name)
 		);
+		if (/^square(__lamps)?$/.test(name) && HQ) m.customDepthMaterial = clay.dark("thing");
 		for (const p of o.userData.lamps || []) lights.push(p);
 	}
 	/* trees: every kind is one shape drawn many times. The seasons colour the near ones one by one */
 	{
 		const kinds = L.trees.reduce((a, t) => ((a[t[4]] ||= []).push(t), a), {}),
-			wind = made(lamp, {wind: [0.9, 2.4, 1], snow: "cap", haze: 0.3}, {fade: HQ}),
+			wind = made(lamp, {wind: [0.9, 2.4, 1], snow: "cap", haze: 0.3}, {fade: HQ, whole: HQ ? "tree" : ""}),
+			/* the trees on the square must never hide my own figure, in the light quality neither */
+			clear = HQ
+				? wind
+				: made(lamp, {wind: [0.9, 2.4, 1], snow: "cap", haze: 0.3}, {fade: true, whole: "tree"}),
 			/* flowers and tufts of grass bend, but no snow lies on them: what blossoms is not there in winter */
 			low = made(lamp, {wind: [0.05, 0.8, 0.7]}, {fade: HQ}),
+			noTree = clay.dark("tree"),
 			o = new THREE.Object3D(),
 			c = new THREE.Color(),
 			/* a tree keeps its number between 0 and 1 all year */
@@ -491,7 +542,7 @@ async function plazaCity(site) {
 				leaf = new Float32Array(list.length * 3);
 			for (const k in src.geometry.attributes) g.setAttribute(k, src.geometry.attributes[k]);
 			g.setIndex(src.geometry.index);
-			const im = new THREE.InstancedMesh(g, plant ? low : wind, list.length);
+			const im = new THREE.InstancedMesh(g, plant ? low : near ? clear : wind, list.length);
 			list.forEach((t, i) => {
 				/* some stand on the hills */
 				o.position.set(t[0], t[5] || 0, t[1]);
@@ -514,6 +565,7 @@ async function plazaCity(site) {
 			});
 			if (kind !== "tree_pine" && !plant) g.setAttribute("leaf", new THREE.InstancedBufferAttribute(leaf, 3));
 			Object.assign(im.userData, {fine: true, noCast: !near});
+			if (near && HQ) im.customDepthMaterial = noTree;
 			scene.add(im);
 			/* the hundreds of far trees and little plants: only those in the picture are drawn, and a flower only where it is more than a few points of the screen high. [matrix,
 			   colour, middle, how far it reaches, its size now (0: too far away), in the picture] */
@@ -784,6 +836,7 @@ async function plazaCity(site) {
 		add(alive.butterflies(beds), q => q.lamp < 0.5);
 		add(alive.birds(), q => q.lamp < 1);
 		add(alive.fireflies([[px, pz, 4.5]]), q => q.lamp > 0.5);
+		site.fairy = {};
 		/* December: lights wound around the trees at the ring road */
 		if (day.lights) {
 			const f = alive.fairy(
@@ -799,6 +852,7 @@ async function plazaCity(site) {
 					})
 			);
 			add(f);
+			site.fairy = f.userData.clear;
 			byHour(q => f.userData.on(0.25 + 0.75 * q.lamp));
 		}
 		/* the first week of the year: pine and bamboo on both sides of every door */
@@ -899,10 +953,108 @@ async function plazaCity(site) {
 		site.train = {cars, at};
 	}
 	site.street = townLife(site, L, folk, relight);
+	/* The small things of the square: half a signpost looks broken, so each goes as a whole while it stands between the lens and my figure. How wide its body is,
+	   how far it reaches with everything on it and how high it is (m), by the circle it has in plaza.json */
+	const SMALL = {
+			0.35: [0.6, 1.25, 2.7],
+			0.4: [0.35, 0.55, 1.3],
+			0.6: [0.8, 1, 1.1],
+			0.7: [1, 1.6, 1],
+			0.8: [1, 1.6, 1],
+			0.95: [1.3, 1.45, 2.6],
+			1.15: [1.1, 1.45, 2.9]
+		},
+		small = [
+			...L.lamps.map(([x, z, h]) => ({x, z, size: [0.3, 0.62, h + 0.3]})),
+			...L.cols
+				.filter(
+					c => SMALL[c.r] && !L.trees.concat(L.lamps).some(t => Math.hypot(t[0] - c.x, t[1] - c.z) < 0.1)
+				)
+				.map(c => ({x: c.x, z: c.z, size: SMALL[c.r]}))
+		];
+	let seenAt = 0,
+		went = "";
+	L.gone = clay.gone;
+	const near3 = L.trees.filter(t => /_[abc]$/.test(t[4]));
+	/* a new shadow when a tree or a thing goes or comes back */
+	const newShade = () => {
+		const {x, y} = clay.eye.value,
+			{x: a, y: b, z: n} = clay.way.value,
+			u = a - x,
+			v = b - y,
+			l = Math.max(u * u + v * v, 0.01),
+			s = [...near3, ...small.filter(o => o.away > 0.5).map(o => [o.x, o.z])]
+				.filter(([p, q], i) => {
+					const k = ((p - x) * u + (q - y) * v) / l;
+					return (
+						i >= near3.length ||
+						(n > 0.5 && k > -0.23 && k < 0.81 && Math.abs((p - x) * v - (q - y) * u) < 3.9 * Math.sqrt(l))
+					);
+				})
+				.join();
+		if (s !== went) site.newShade();
+		went = s;
+	};
+	/* lens: where it is; me: where I stand, or nobody */
+	const stepAside = (lens, me) => {
+		const t = performance.now(),
+			step = Math.min(1, (t - seenAt) / 260);
+		seenAt = t;
+		for (const o of small) {
+			o.far = 99;
+			let hides = false;
+			if (me) {
+				const [wide, , tall] = o.size,
+					x = me.x - lens.x,
+					z = me.z - lens.z,
+					l = Math.hypot(x, z) || 1,
+					u = o.x - lens.x,
+					v = o.z - lens.z,
+					k = (u * x + v * z) / (l * l),
+					/* what the lens sees of my figure gets narrower towards the lens; what hides me stays hidden a little longer: no flicker */
+					room = wide + 0.5 * Math.max(0, k) + (o.on ? 0.35 : 0.1);
+				o.far = Math.abs(u * z - v * x) / l - wide;
+				hides = k > -0.05 && k * l < l - 0.25 && o.far + wide < room && tall > lens.y * (1 - k) - 0.1;
+				/* right in front of the eye too */
+				hides ||= k > 0 && Math.hypot(u, v) < Math.min(wide, 0.6) + (o.on ? 2.4 : 2) && tall > lens.y - 1.5;
+				/* a bench with somebody on it stays: nobody sits in the air */
+				if (l > 30 || (hides && site.street.taken(o.x, o.z))) hides = false;
+			}
+			o.on = hides;
+			o.away = Math.max(0, Math.min(1, (o.away || 0) + (hides ? step : -step)));
+		}
+		small.sort((a, b) => b.away - a.away || a.far - b.far);
+		clay.off.value.forEach((q, i) => q.set(small[i].x, small[i].z, small[i].size[1], small[i].away));
+	};
 	site.live = (s, at) => {
 		clay.time.value = s;
 		alive.step(s, at);
 		camera.updateMatrixWorld();
+		const me = site.me?.();
+		clay.eye.value.set(camera.position.x, camera.position.z);
+		if (HQ) stepAside(camera.position, me);
+		clay.me.value.w = clay.way.value.z = clay.arch.value.z = site.fairy.value = 0;
+		if (me) {
+			const v = c3
+				.set(me.x, 0.82 * site.TALL - site.bendY(me.x, me.z), me.z)
+				.applyMatrix4(camera.matrixWorldInverse);
+			const d = v.length(),
+				soft = THREE.MathUtils.smoothstep,
+				near = 1 - soft(d, 22, 30),
+				[x, z] = L.gate,
+				{x: a, z: b} = camera.position;
+			if (near) clay.me.value.set(v.x, v.y, v.z, site.TALL);
+			clay.way.value.set(me.x, me.z, near);
+			/* no lights in the air where a tree before my figure is gone */
+			site.fairy.value = near * d * 0.9;
+			/* the arch of the gate and its little house fill the picture when the lens stands behind them */
+			clay.arch.value.set(
+				x,
+				z,
+				near * soft(b - z, 0.3, 2.5) * (1 - soft(Math.abs(a - x), 5, 9)) * soft(z - me.z, 0, 2)
+			);
+		}
+		if (HQ) newShade();
 		frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 		const metre = stage.clientHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
 		for (const f of sparse) f(frustum, metre);

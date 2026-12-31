@@ -7,14 +7,14 @@ import {track1} from "./records.js";
 export {three, peopleParts, placeParts, fetchRoomsAhead};
 /* ---- end of links ---- */
 /* ---------- the 3D files ----------
-   All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
-   each group in parallel and only when a scene needs it:
-     people  chibi.glb                              every scene; wardrobe.glb: the closet, and whoever wears or tries on something from it
+   All assets/*.glb are packed (tools/pack-glb.mjs: EXT_meshopt_compression, pictures in WebP) and loaded in groups, each in parallel and only when a scene needs it:
+     people  folk.glb (tools/pack-folk.mjs)          every scene: heads, hands and everybody as seen from afar
+             folk/<name>.glb                         the near shape of one thing that can be worn: for my own figure, for others when they come near
      town    plaza.glb + plaza.json, houses.glb, bld/library.glb
      rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
-   Fallbacks when a file fails: people of simple shapes built in code (js/people/plain.js), town.glb (the older village city()).
-   Chrome before 97 does not know the word 'wasm-unsafe-eval' of the policy line and runs no WebAssembly on this page. It cannot open a packed file, so none is loaded, and the shapes built in code stand there.
-   A group that failed is asked for again the next time a scene is built. docs/design/3d-budget.md holds the size limits. */
+   When a file fails: people of simple shapes (js/people/plain.js), town.glb (the older village city()). A group that failed is asked for again with the next scene.
+   Chrome before 97 does not know 'wasm-unsafe-eval' of the policy line, runs no WebAssembly here and cannot open a packed file: none is loaded, the shapes built in code stand there.
+   Size limits: docs/design/3d-budget.md. */
 const unpacks = () => {
 	try {
 		/* the smallest program there is */
@@ -127,7 +127,7 @@ async function loadGLB(file) {
 		return g.scene;
 	}
 	/* people keep their small numbers: the materials of js/people/look.js read them as they are */
-	if (/^(chibi|wardrobe)\.glb$/.test(file)) return g.scene;
+	if (/^folk\w*\.glb$/.test(file)) return g.scene;
 	g.scene.traverse(o => {
 		if (o.isMesh) all.push(plainGeo(o.geometry));
 	});
@@ -165,8 +165,11 @@ const partGroup = load => {
 const newPeople = partGroup(async () => {
 	const CH = await import("../chibi.js");
 	try {
-		const v2 = CH.readParts(await loadGLB("chibi.glb"));
-		if (v2) return {v2, CH};
+		const v2 = CH.readParts(await loadGLB("folk.glb"));
+		if (v2) {
+			v2.want = name => nearWant({v2, CH}, name);
+			return {v2, CH};
+		}
 	} catch (e) {
 		console.warn("3d", e);
 		if (navigator.onLine) track1("asset_fail", {why: "3d"});
@@ -175,16 +178,52 @@ const newPeople = partGroup(async () => {
 });
 /* three.js with the light of this app (js/toon.js): a short edge between light and shade, colours as they were picked */
 const three = () => import("../toon.js").then(m => m.three());
-/* everything else that can be worn: what nobody in the rooms has on by themselves */
-const wardrobe = partGroup(async () => {
-	const C = await newPeople();
-	if (!C || C.whole === false) return {whole: false};
-	return C.CH.readParts(await loadGLB("wardrobe.glb"), C.v2);
-});
-/* all: also what I do not wear (closet); look: what somebody tries on (creator) */
-const peopleParts = async (all, look) => {
-	const C = (await newPeople()) || {};
-	if (C.v2 && C.whole !== false && (all || C.CH.lacks(C.v2, (look || myLook)(C.CH)))) await wardrobe();
+/* one thing that can be worn, from near: name -> the promise of its shape */
+const nearP = new Map(),
+	nearShape = name => {
+		if (!nearP.has(name))
+			nearP.set(
+				name,
+				loadGLB(`folk/${name}.glb`).catch(e => {
+					nearP.delete(name);
+					console.warn("3d", e);
+					if (navigator.onLine) track1("asset_fail", {why: "3d"});
+					throw e;
+				})
+			);
+		return nearP.get(name);
+	},
+	nearPut = async (C, name) => {
+		const shape = await nearShape(name);
+		if (C.v2[name].later) C.CH.readParts(shape, C.v2);
+	};
+/* somebody near wears this (Crowd.ready in js/chibi.js asks in every picture). When it does not come, it is asked for again after half a minute */
+const nearAsked = new Set();
+function nearWant(C, name) {
+	if (nearAsked.has(name)) return;
+	nearAsked.add(name);
+	nearPut(C, name).then(
+		() => C.v2.came?.(),
+		() => setTimeout(() => nearAsked.delete(name), 30e3)
+	);
+}
+/* people for a picture of somebody who looks like this (without look: like me). Their clothes start on their way together with the first file: the names of the files say what there is.
+   What does not come is left out here: until it is there they are drawn as from afar */
+const NEAR_FILES = Object.fromEntries(
+	Object.keys(FILES)
+		.map(f => /^assets\/folk\/(\w+)\.glb$/.exec(f)?.[1])
+		.filter(Boolean)
+		.map(name => [name, {later: true, userData: {}}])
+);
+const peopleParts = async look => {
+	const wears = CH => (look || myLook)(CH),
+		all = newPeople();
+	import("../chibi.js")
+		.then(CH => Promise.allSettled(CH.lacks(NEAR_FILES, wears(CH)).map(nearShape)))
+		.catch(() => {});
+	const C = (await all) || {};
+	if (C.v2 && C.whole !== false)
+		await Promise.allSettled(C.CH.lacks(C.v2, wears(C.CH)).map(n => nearPut(C, n)));
 	return C;
 };
 /* things in rooms and in My Home: desk props (tools/blender/props.py), KayKit furniture, roof / window / spire (tools/blender/town.py) */

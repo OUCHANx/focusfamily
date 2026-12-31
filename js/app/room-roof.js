@@ -101,7 +101,7 @@ function roofRoom(site) {
 	/* the long counter with the view */
 	{
 		const front = M("#ffd76a");
-		piece("top", 13.4, 0.085, 0.62, top, 0, 0.7525, -5.15);
+		piece("top", 13.4, 0.085, 0.62, top, 0, 0.7375, -5.15);
 		box(13.3, 0.71, 0.06, front, 0, 0.355, -4.9);
 		for (let k = 0; k < 9; k++) piece("frame", 1.36, 0.52, 0.022, M("#ffe8a6"), (k - 4) * 1.46, 0.37, -4.86);
 		thing(
@@ -121,7 +121,7 @@ function roofRoom(site) {
 				)
 			),
 			0,
-			0.795,
+			0.78,
 			-5.3
 		);
 	}

@@ -1,31 +1,45 @@
 {
- "_about": "Measures of the people since December 2026 (design B, tools/blender/people/common/base.py), in metres of the standing figure with tall = 1. Checked by tools/char-gate.sh.",
- "standing": {
-  "hair_top": [
-   1.44,
-   1.62
-  ],
-  "head_middle": 1.2659,
-  "drop": 0.1623,
-  "shoulder": 0.9082,
-  "hip": 0.356
- },
- "sitting": {
-  "seat": 0.505,
-  "table": 0.77,
-  "soles": 0.327,
-  "head_middle": [
-   1.19,
-   1.27
-  ]
- },
- "limits": {
-  "head": 3600,
-  "hair": 6000,
-  "part": 1400,
-  "figure": 14000,
-  "figure_dressed_up": 18000,
-  "far_figure": 2100,
-  "kinds_of_hair": 16
- }
+	"_about": "Measures and limits of the people since January 2027 (four heads tall; js/people/bones.js, tools/blender/folk/README.md), in metres of the standing figure with tall = 1: floor y 0, the face looks to -z, +x is the right hand. Checked by tools/char-gate.sh.",
+	"standing": {
+		"hair_top": 1.58,
+		"chin": 1.205,
+		"eyes": 1.327,
+		"shoulder": 1.075,
+		"elbow": 0.91,
+		"wrist": 0.761,
+		"hip": 0.6715,
+		"knee": 0.4,
+		"ankle": 0.072
+	},
+	"sitting": {
+		"seat": 0.505,
+		"hip": 0.588,
+		"table": 0.78,
+		"soles": 0.185
+	},
+	"limits": {
+		"_near": "part: [triangles near, triangles far, kB of the near file]. The first line that fits counts",
+		"near": {
+			"hair": [4700, 350, 58],
+			"head$": [1600, 150, 30],
+			"hands$": [1000, 130, 30],
+			"top_(duffle|raincoat|space|smock)": [3900, 420, 60],
+			"top_": [3500, 400, 55],
+			"skirt|pants": [1500, 200, 55],
+			"legs": [650, 100, 30],
+			"shoe": [1050, 120, 30],
+			"hat_crown": [600, 60, 25],
+			"hat_": [900, 120, 25],
+			"back_(wings|cape)": [1200, 150, 25],
+			"back_": [900, 120, 25],
+			"neck_phones": [800, 70, 25],
+			"neck_ribbon": [400, 70, 25],
+			"pin_(bows|beads)": [500, 90, 25],
+			"": [300, 60, 25]
+		},
+		"figure": 14500,
+		"figure_dressed_up": 16000,
+		"far_figure": 1700,
+		"kinds_of_hair": 16
+	}
 }

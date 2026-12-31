@@ -3,6 +3,8 @@
      node scenes.mjs shoot <out folder> [scene ...]     ROOT=<other copy of the app> to photograph another version
                                                         PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size,
                                                         AT=12 another hour of the day (7 morning, 12 day, 17 evening, 19 night)
+                                                        LATER=700 so many ms later (nobody blinks), START=1 the timer runs: I write
+                                                        FULL=30 so many others sit in the room, UI=1 with everything that lies over the picture
                                                         CAM=wide another camera of the seat (eye, shoulder, front, wide; auto = what a student gets), SEAT=3 another seat
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
@@ -52,7 +54,7 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, c
 	const C = {calls: 0, tris: 0};
 	window.__frames = [];
 	window.requestAnimationFrame = f => raf(() => { const c0 = C.calls, t0 = C.tris; f(V); if (C.calls > c0) window.__frames.push([C.calls - c0, Math.round(C.tris - t0)]); });
-	window.__jump = () => { V = 1e6; window.__frames.length = 0; };
+	window.__jump = (more = 0) => { V = 1e6 + more; window.__frames.length = 0; };
 	/* one fixed row of random numbers for the scene; afterwards always the same number, because timers ask for them at uncertain moments */
 	let q = 1, still = false;
 	window.__seed = () => { q = 20261210; still = false; };
@@ -70,7 +72,7 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, c
 		const i = a.at(-1);
 		if (i && i.width && !a[1]) {
 			/* a picture that is drawn again (when the letters have come) stays in the same memory */
-			const n = (i.width * i.height * (a.at(-3) === this.RG ? 8 : 16)) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
+			const n = (i.width * i.height * (a.at(-3) === this.RED ? 4 : a.at(-3) === this.RG ? 8 : 16)) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
 			window.__tex += n - ((tex && had.get(tex)) || 0);
 			if (tex) had.set(tex, n);
 		}
@@ -97,7 +99,7 @@ export async function shoot(b, url, scene, out) {
 	const L = phone ? LOOKS[+n] : LOOKS[0];
 	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19), cam: process.env.CAM || "auto", sit: +(process.env.SEAT || 9)});
 	const p = await ctx.newPage(), errs = [];
-	p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+	p.on("pageerror", e => errs.push(e.message + (process.env.STACK ? e.stack : ""))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 	await p.goto(url + "/index.html#room");
 	await p.waitForFunction(() => window.__app?.ready() && (window.__still(), true), null, {timeout: 90000, polling: 50}).catch(() => errs.push("scene not ready"));
 	await wait(700);
@@ -109,10 +111,12 @@ export async function shoot(b, url, scene, out) {
 		if (kind === "cc") openCC();
 		if (kind === "cl") { document.querySelector("#drawer [data-go=store]").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
 	}, {kind, n, seat: scene.endsWith("-seat")});
+	if (process.env.FULL) await p.evaluate(([n, room, me]) => { const c = new BroadcastChannel("focusfamily-" + room + "-1"), T = ["数学", "英語", "国語", "理科"]; for (let i = 0; i <= n; i++) if (i !== me) c.postMessage({id: "full" + i * 7919, name: "生徒" + i, color: ["#3b4a7a", "#4e97e0", "#e4584f", "#f0b255"][i % 4], seat: i, solo: false, phase: i % 9 ? "focus" : "break", task: T[i % 4], since: Date.now() - i * 6e4, cc: "JP", ts: Date.now()}); }, [+process.env.FULL, kind, +(process.env.SEAT || 9)]);
 	await wait(phone ? 2500 : 900);
-	await p.evaluate(() => { window.__jump(); window.__app.Map3D.shade?.(); window.__app.Map3D.update?.(); });
+	if (process.env.START) { await p.evaluate(() => document.getElementById("m-go")?.click()); await wait(1500); }
+	await p.evaluate(t => { window.__jump(t); window.__app.Map3D.shade?.(); window.__app.Map3D.update?.(); }, +(process.env.LATER || 0));
 	await wait(1800);
-	await p.addStyleTag({content: "body *{visibility:hidden!important}" + (phone ? "canvas.ccp3{visibility:visible!important}" : "#stage canvas{visibility:visible!important}")});
+	if (!process.env.UI) await p.addStyleTag({content: "body *{visibility:hidden!important}" + (phone ? "canvas.ccp3{visibility:visible!important}" : "#stage canvas{visibility:visible!important}")});
 	/* the first frames after the jump also draw the shadows anew; the ones after the reset do not */
 	const full = await p.evaluate(() => { const f = window.__frames.slice(); window.__frames.length = 0; window.__app.Map3D.update?.(); return f; });
 	await wait(700);

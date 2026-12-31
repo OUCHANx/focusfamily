@@ -200,20 +200,23 @@ function roomKit(site) {
 			);
 		const g = new THREE.BufferGeometry();
 		g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-		scene.add(
-			new THREE.Points(
-				g,
-				new THREE.PointsMaterial({
-					color: col,
-					size: 0.055,
-					map: dotTx(),
-					transparent: true,
-					opacity: 0.75,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false
-				})
-			)
-		);
+		const m = new THREE.PointsMaterial({
+			color: col,
+			size: 0.055,
+			map: dotTx(),
+			transparent: true,
+			opacity: 0.75,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
+		});
+		/* none hangs right before the lens: there it would lie on the face of whoever sits in the picture */
+		m.onBeforeCompile = s =>
+			(s.vertexShader = s.vertexShader.replace(
+				"#include <fog_vertex>",
+				"#include <fog_vertex>\n	if (-mvPosition.z < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);"
+			));
+		m.customProgramCacheKey = () => "motes";
+		scene.add(new THREE.Points(g, m));
 	};
 	/* a shade with a light inside: brightest a little below the middle, darker and warmer at both ends, so that a globe stays round and a paper lantern stays paper */
 	let shadeTx = null;

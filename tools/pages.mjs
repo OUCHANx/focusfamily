@@ -330,7 +330,7 @@ for (const p of pages) {
 		size = Buffer.byteLength(html),
 		text = html.replace(/<style>[\s\S]*?<\/style>|<[^>]+>/g, " "),
 		/* names of the companies that keep the data have no Japanese form */
-		latin = [...new Set(text.match(/[A-Za-z][A-Za-z.]+/g) || [])].filter(w => !["Focusfamily", "Supabase", "GitHub", "jsDelivr", "Google", "Fonts", "LINE", "SNS", "URL", "ID", "IP", "QR", "SOS"].includes(w) && !site.contact.includes(w) && !site.base.includes(w) && !site.operator.includes(w));
+		latin = [...new Set(text.match(/[A-Za-z][A-Za-z.]+/g) || [])].filter(w => !["Focusfamily", "Supabase", "GitHub", "jsDelivr", "Google", "Fonts", "LINE", "SNS", "URL", "ID", "IP", "QR", "SOS", "AI"].includes(w) && !site.contact.includes(w) && !site.base.includes(w) && !site.operator.includes(w));
 	if (size > MAX) bad.push(`${f} has ${size} bytes, more than ${MAX}`);
 	if (latin.length) bad.push(`${f} shows words that are not Japanese: ${latin.join(", ")}`);
 	if (CHECK) {

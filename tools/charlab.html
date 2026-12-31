@@ -13,8 +13,8 @@ canvas { display: block }
 /* The people of the app without the app. charlab.html?view=…&light=day|evening|night
      looks[&plain=1]   the looks of js/avatar.js and the ones of other people, standing     desk   four at a table, each near and far     far   the same people with all details and as the simple shape
      one&look=…        one person for a picture (skinshots.mjs)
-     grid              one person in each cell: who=start,crowd,sets,hats,hair (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|rest (as they really stand)|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
-                       |45|side|back45|back|head|hback|face|small|bust (the small picture of a friend)|hands, cols, mood, skin, hc (number of a colour); several pose and cam with a comma: every person with each of them
+     grid              one person in each cell: who=start,crowd,sets,hats,hair,wear:top_blazer.5b4a45-bottom_skirt.8a97bd-hair_bob.3, eyes:campus = this set with every shape of the eyes (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|rest (as they really stand)|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
+                       |portrait|half (the head, close)|45|side|back45|back|head|hback|face|small|bust (the small picture of a friend)|hands|r0.3_0.5_2.2_0.2 (any place: turned round so far, aim at this height, so far away, camera so high), cols, mood, skin, hc (number of a colour), do=<ms> what they do at the desk at this moment, chair=grand|class|cafe|wa|… (a real chair of that room below everybody who sits), things=1 with notebook and cup (pose=book: with the book of the creator); several pose and cam with a comma: every person with each of them
      hair, eyes        every hair, every eye shape with every mood                          many&n=100   a crowd at desks; window.result: draw calls and triangles, with and without the simple shapes */
 import {three} from "../js/toon.js";
 const Q = new URLSearchParams(location.search), view = Q.get("view") || "looks", light = Q.get("light") || "day";
@@ -30,19 +30,24 @@ async function open(url) {
 	return o.buffer;
 }
 const read = async (f, P) => CH.readParts((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await open("../assets/" + f), "")).scene, P);
-const P = Q.get("plain") ? await CH.plainParts() : await read("wardrobe.glb", await read("chibi.glb"));
+const P = Q.get("plain") ? await CH.plainParts() : await read("folk.glb");
+/* the near shapes of everything that can be worn (near=0: they never come, everybody is drawn as from afar) */
+if (Q.get("near") !== "0") await Promise.all(Object.keys(P).filter(n => P[n]?.later).map(n => read("folk/" + n + ".glb", P)));
 const R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 100);
 R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 /* sky, ground, strength | sun: colour, strength (as in GRADE of index.html) */
 const L = {day: ["#d8e4ff", "#e6d0d8", 2.9, "#fff0d2", 1.95, "#cfe6f2"], evening: ["#c0a8d8", "#d89a9a", 2.5, "#ffb070", 2, "#e8b8a8"], night: ["#7f8fe0", "#5a5296", 2.4, "#aebcff", 1, "#3b4478"]}[light];
 sc.background = new THREE.Color(L[5]); sc.add(new THREE.HemisphereLight(L[0], L[1], L[2]));
-const sun = new THREE.DirectionalLight(L[3], L[4]); sun.position.set(-4, 8, -7); sun.castShadow = true; Object.assign(sun.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12, far: 40}); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sc.add(sun);
+const sun = new THREE.DirectionalLight(L[3], L[4]); sun.position.set(-4, 8, -7).applyAxisAngle(new THREE.Vector3(0, 1, 0), +(Q.get("sun") || 0) * Math.PI / 180); sun.castShadow = true; Object.assign(sun.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12, far: 40}); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sc.add(sun);
 if (light === "night") CH.LAMP.value.set(0.5, 0.36, 0.26);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({color: "#cfe0b8"})); floor.receiveShadow = true; sc.add(floor);
 const put = (o, x, z, ry = 0) => { o.position.set(x, 0, z); o.rotation.y = ry; sc.add(o); return o; }, at = (x, z, ry = 0, k = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(k, k, k)),
 	UP = +(Q.get("up") || 0.1) /* how high the camera stands */, look = (y, w, h = w * innerHeight / innerWidth) => { const d = Math.max(w * innerHeight / innerWidth, h) / 2 / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, y + d * UP, -d); cam.lookAt(0, y, 0); };
+/* a chair of the rooms (js/chairs.js) */
+const kind = Q.get("chair"), stool = kind && new THREE.Mesh((await import("../js/chairs.js")).chair(THREE, kind, {seat: "#ff8f80", back: "#e8a06a", legs: "#b97a4c"}), new THREE.MeshLambertMaterial({vertexColors: true}));
+if (stool) { stool.castShadow = stool.receiveShadow = true; stool.visible = false; sc.add(stool); }
 const everybody = Q.get("crowd") ? AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i)) : [...Object.keys(AVM.PRESETS).map(k => AVM.lookOf(CH, AVM.applyPreset({}, k))), ...AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i))];
-const desk = (x, z, ry) => { const g = new THREE.Group(), box = (w, h, d, c, a, b, e) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c})); m.position.set(a, b, e); m.castShadow = m.receiveShadow = true; g.add(m); }; box(0.92, 0.035, 0.5, "#e9c59a", 0, 0.7525, -0.62); for (const s of [-1, 1]) box(0.04, 0.735, 0.4, "#c98f5e", s * 0.41, 0.3675, -0.62); box(0.42, 0.04, 0.4, "#e9c59a", 0, 0.485, 0); box(0.4, 0.24, 0.035, "#e9c59a", 0, 0.8, 0.205); const f = new THREE.Mesh(P.seat_footrest, new THREE.MeshLambertMaterial({color: "#c98f5e"})); f.position.y = CH.FOOT - 0.305; g.add(f); put(g, x, z, ry); };
+const desk = (x, z, ry) => { const g = new THREE.Group(), box = (w, h, d, c, a, b, e) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c})); m.position.set(a, b, e); m.castShadow = m.receiveShadow = true; g.add(m); }; box(0.92, 0.035, 0.5, "#e9c59a", 0, 0.7525, -0.62); for (const s of [-1, 1]) box(0.04, 0.735, 0.4, "#c98f5e", s * 0.41, 0.3675, -0.62); box(0.42, 0.04, 0.4, "#e9c59a", 0, 0.485, 0); box(0.4, 0.24, 0.035, "#e9c59a", 0, 0.8, 0.205); const f = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.1), new THREE.MeshLambertMaterial({color: "#c98f5e"})); f.position.set(0, CH.FOOT - 0.016, -0.27); g.add(f); put(g, x, z, ry); };
 /* one person without a background, in the light of the closet: the pictures assets/skins (skinshots.mjs). look: none, a set of clothes, start_1 … */
 if (view === "one") {
 	const k = Q.get("look") || "none", a = /^start_/.test(k) ? AVM.STARTS[k.slice(6) - 1] : k === "none" ? {} : AVM.applyPreset({}, k);
@@ -53,15 +58,18 @@ if (view === "one") {
 /* everything that can be worn in one slot, side by side in the order of the catalogue: window.strip, cells of 224 x 288 (skinshots.mjs -> assets/wear/<slot>.webp).
    FRAME: middle of the picture, its height, turn of the person */
 if (view === "wear") {
-	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.16, 0.8, -0.5], handheld: [0.65, 0.48, 0.32]};
-	const slot = Q.get("slot"), list = AVM.CATALOG.filter(x => x.slot === slot), [mid, high, ry] = FRAME[slot], cv = document.createElement("canvas"), g = cv.getContext("2d");
+	const FRAME = {hair: [1.29, 0.8, 0.32], top: [0.92, 0.68, 0.32], bottom: [0.36, 0.8, 0.32], shoes: [0.17, 0.62, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.38, 0.74, 0.32], eyewear: [1.32, 0.46, 0.2], neck: [1.09, 0.48, 0.32], back: [0.92, 0.78, 2.6], faceAccessory: [1.36, 0.52, -0.5], handheld: [0.92, 0.44, 0.12], face: [1.3, 0.37, 0]};
+	/* slot=face: the choices of the face and of the body, in the order of FACE_PICS */
+	const slot = Q.get("slot"), list = slot === "face" ? Object.entries(AVM.FACE_PICS).flatMap(([key, n]) => Array.from({length: n}, (_, k) => ({id: "face_" + key, key, k}))) : AVM.CATALOG.filter(x => x.slot === slot), [mid, high, ry] = FRAME[slot], cv = document.createElement("canvas"), g = cv.getContext("2d");
 	cv.width = 224 * list.length; cv.height = 288;
 	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(448, 576); cam.aspect = 448 / 576; cam.updateProjectionMatrix();
 	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
 	const base = AVM.equip(AVM.equip(AVM.normalize({v: 2}), "top", "top_plain"), "bottom", "bottom_slacks");
+	/* a bag at the left hip is seen from the left, a tail of hair from the other side; earrings want a free ear, pins a hair without bows of its own */
+	const TURN = {back_bag: -2.2, hair_ponytail: -0.62};
 	list.forEach((x, i) => {
-		const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.equip(slot === "faceAccessory" ? AVM.equip(base, "hair", x.id.endsWith("bows") ? "hair_twintails" : "hair_bob") : base, slot, x.id)), tall: 1}, px: 512}); p.pose(slot === "handheld" ? "hold" : "easy"); p.root.rotation.y = ry; sc.add(p.root);
-		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = {handheld: -0.07, faceAccessory: -0.14}[slot] || 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
+		const whole = /^(ht|bd)$/.test(x.key), o = AVM.lookOf(CH, x.key ? AVM.normalize({...base, hair: {id: whole ? "hair_short" : "hair_center", color: 0}, [x.key]: x.k}) : AVM.equip(slot === "faceAccessory" ? AVM.equip(base, "hair", x.id.endsWith("earrings") ? "hair_bun" : "hair_bob") : base, slot, x.id)), p = CH.makeAvatar(P, {}, {look: {...o, tall: whole ? o.tall : 1}, px: 512}); const how = slot === "handheld" ? CH.wears(o, P).hold || "hold" : "easy"; p.pose(how); p.root.rotation.y = TURN[x.id] ?? (whole ? 0.28 : ry); sc.add(p.root); /* wings need more room */
+		const hi = x.id === "back_wings" ? 1.02 : whole ? 1.72 : high, w = hi * 448 / 576, dist = hi / 2 / Math.tan(cam.fov * Math.PI / 360), ax = {handheld: 0.015, faceAccessory: -0.04, shoes: -0.085}[slot] || 0, y = (whole ? 0.8 : mid) + (how === "pencil" ? 0.1 : x.id === "back_wings" ? 0.09 : 0); cam.position.set(ax, y + dist * 0.12, -dist); cam.lookAt(ax, y, 0); R.render(sc, cam);
 		g.drawImage(R.domElement, i * 224, 0, 224, 288); p.root.removeFromParent();
 	});
 	window.strip = cv.toDataURL("image/png");
@@ -69,6 +77,13 @@ if (view === "wear") {
 if (view === "looks") { const n = +(Q.get("row") || 11), from = +(Q.get("from") || 0), list = everybody.slice(from, from + n); list.forEach((o, i) => { const a = CH.makeAvatar(P, {}, {look: o}); a.pose(Q.get("pose") || "stand"); put(a.root, (i - (list.length - 1) / 2) * -0.95, 0, +(Q.get("turn") || 0)); }); look(0.72, list.length * 0.98, 1.9); }
 if (view === "hair") { const H = Object.keys(P).filter(k => /^hair\d+$/.test(k)).sort((a, b) => a.slice(4) - b.slice(4)); H.forEach((h, i) => { const a = CH.makeAvatar(P, {}, {look: {...everybody[i % everybody.length], extras: [], hairPart: h}}); put(a.root, (i - (H.length - 1) / 2) * -0.95, 0, +(Q.get("turn") || 0)); }); look(0.72, H.length * 0.98, 1.9); }
 if (view === "eyes") { CH.MOODS.forEach((m, i) => { for (let s = 0; s < CH.EYE_STYLES; s++) { const a = CH.makeAvatar(P, {}, {look: {...everybody[s * 2], extras: [], face: {...everybody[s * 2].face, shape: s}}}); a.mood(m); a.root.position.set((i - 3) * -0.8, 2.5 - s * 0.82, 0); sc.add(a.root); } }); floor.visible = false; cam.fov = 14; cam.position.set(0, 1.7, -23); cam.lookAt(0, 1.7, 0); }
+/* the two of the first drawing side by side, large: cam=full|head|turn|back|top, pose=… */
+if (view === "duo") {
+	const c = Q.get("cam") || "full", y = c === "head" ? 1.29 : 0.8, ry = {turn: 0.7, back: 2.7, side: 1.4}[c] || 0;
+	sc.background = new THREE.Color(Q.get("bg") || "#d3e8f6"); floor.visible = !!Q.get("floor");
+	["uni_blazer", "campus"].forEach((k, i) => { const a = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.applyPreset({}, k)), tall: 1, ...(Q.get("ink") ? {skin: Q.get("ink")} : {})}}); a.pose(Q.get("pose") || "easy"); a.mood(Q.get("mood") || "open"); put(a.root, (i - 0.5) * -(c === "head" ? 0.62 : 0.84), 0, ry); });
+	cam.fov = 14; look(y, c === "head" ? 1.24 : 1.72, c === "head" ? 0.66 : 1.68);
+}
 let C;
 if (view === "far" || view === "desk" || view === "many") {
 	C = new CH.Crowd(P, {most: 220}); sc.add(C.group); C.begin();
@@ -94,7 +109,7 @@ if (view === "hats") {
 }
 if (view === "grid") {
 	/* lens and aim in the space of the person, opening of the lens; SEAT: as in SHOTS of index.html */
-	const round = (a, y, d, h) => [[Math.sin(a) * d, h, -Math.cos(a) * d], [0, y, 0], 24], CAMS = {front: [[0.45, 1.55, -1.7], [0, 1.05, 0.02], 50], shoulder: [[1.6, 2.75, 1.7], [-0.12, 0.85, -0.6], 50], wide: [[-2.5, 2.6, 3.1], [0.15, 0.95, -0.45], 50], over: [[0.95, 2.6, 1.05], [-0.1, 0.9, -0.95], 50],
+	const round = (a, y, d, h) => [[Math.sin(a) * d, h, -Math.cos(a) * d], [0, y, 0], 24], CAMS = {portrait: [[0, 1.34, -2.3], [0, 1.29, 0], 18], half: [[0.75, 1.34, -2.2], [0, 1.29, 0], 18], front: [[0.45, 1.55, -1.7], [0, 1.05, 0.02], 50], shoulder: [[1.6, 2.75, 1.7], [-0.12, 0.85, -0.6], 50], wide: [[-2.5, 2.6, 3.1], [0.15, 0.95, -0.45], 50], over: [[0.95, 2.6, 1.05], [-0.1, 0.9, -0.95], 50],
 		full: round(0.3, 0.8, 4.4, 1.2), 45: round(0.78, 0.8, 4.4, 1.2), side: round(1.57, 0.8, 4.4, 1.2), back45: round(2.36, 0.8, 4.4, 1.5), back: round(3.14, 0.8, 4.4, 1.5), head: round(2.36, 1.2, 2.8, 1.9), hback: round(3.0, 1.2, 2.8, 1.9), face: round(0.25, 1.12, 2.2, 1.15), small: round(0.3, 0.8, 12, 2), hands: [[0.42, 1.1, -1.15], [0.02, 0.83, -0.45], 26], bust: round(0.22, 1.14, 2.117, 1.25)};
 	const cl = (k, v) => AVM.lookOf(CH, {v: 2, ...v}), only = Q.get("only")?.split(","), list = [], look0 = i => everyone[i % everyone.length], everyone = AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i));
 	for (const w of (Q.get("who") || "start").split(",")) {
@@ -102,16 +117,28 @@ if (view === "grid") {
 		if (k === "start") AVM.STARTS.forEach(x => list.push(cl(0, x)));
 		if (k === "crowd") list.push(...everyone);
 		if (k === "sets") Object.keys(AVM.PRESETS).forEach(x => list.push(AVM.lookOf(CH, AVM.applyPreset({}, x))));
+		if (k === "set") for (const x of n.split("-")) list.push(AVM.lookOf(CH, AVM.applyPreset({}, x)));
+		if (k === "eyes") for (let e = 0; e < CH.EYE_STYLES; e++) list.push(AVM.lookOf(CH, {...AVM.applyPreset({}, n || "campus"), eyes: e}));
 		if (k === "hair") AVM.HAIRS.forEach((h, i) => list.push(AVM.lookOf(CH, {...AVM.normalize({v: 2, ...AVM.CROWD[i % 12], faceAccessory: null}), hair: {id: h, color: AVM.CROWD[i % 12].hair.color}})));
 		if (k === "hats") for (const x of AVM.CATALOG) if (x.slot === "headwear" && (!only || only.includes(x.wear.part))) for (const m of n.split("-")) list.push(AVM.lookOf(CH, AVM.equip(AVM.normalize({v: 2, ...AVM.CROWD[(+m + 1) % 12], faceAccessory: null, hair: {id: AVM.HAIRS[m], color: AVM.CROWD[(+m + 1) % 12].hair.color}}), "headwear", x.id)));
 		if (k === "number") for (const m of n.split("-")) list.push(everyone[m]);
+		if (k === "wear") list.push(cl(0, Object.fromEntries(n.split("-").map(x => { const [id, c] = x.split("."), slot = AVM.CATALOG.find(i => i.id === id)?.slot || "hair"; return [slot, slot === "hair" ? {id, color: +c} : {id, color: "#" + c}]; }))));
 	}
 	for (const o of list) { if (Q.get("skin")) o.skin = AVM.SKINS[Q.get("skin")]; if (Q.get("hc")) o.hair = AVM.HAIR_COLS[Q.get("hc")]; }
 	const poses = (Q.get("pose") || "stand").split(","), cams = (Q.get("cam") || "full").split(","), moods = (Q.get("mood") || "").split(","), cells = list.flatMap(o => poses.flatMap(p => cams.flatMap(c => moods.map(m => [o, p, c, m])))), cols = +(Q.get("cols") || 8), W = Math.floor(innerWidth / cols), H = Math.round(W * +(Q.get("high") || 1.15));
 	R.setSize(W * cols, H * Math.ceil(cells.length / cols)); R.setScissorTest(true); desk(0, 0, 0); const table = sc.children.at(-1);
+	/* the notebook and the cup of the rooms, as large and in the same place as there (js/app/scene3d.js) */
+	const lies = Q.get("things") ? new THREE.Group() : null;
+	if (lies) {
+		const M = c => new THREE.MeshLambertMaterial({color: c}), box = (g, w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); }, book = new THREE.Group(), cup = new THREE.Group();
+		box(book, 0.31, 0.005, 0.2, "#f0a63c", 0, 0.0025, 0); for (const s of [-1, 1]) { box(book, 0.147, 0.017, 0.192, "#f3f8ff", s * 0.0735, 0.0135, 0); for (let k = 0; k < 5; k++) if (s < 0 || k < 3) { const w = k < 4 ? 0.0965 : 0.0512; box(book, w, 0.0006, 0.004, "#8d9dc4", s * 0.0735 - 0.0428 + w / 2, 0.0222, k * 0.0288 - 0.0641); } }
+		book.position.set(CH.BOOK[0], CH.TOP, CH.BOOK[1]);
+		const mug = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.034, 0], [0.04, 0.008], [0.044, 0.082], [0.04, 0.088], [0.037, 0.08], [0.036, 0.068], [0.001, 0.0679]].map(q => new THREE.Vector2(...q)), 20), M("#ffd58e")), ear = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0065, 6, 14).translate(-0.056, 0.045, 0), M("#ffd58e")), tea = new THREE.Mesh(new THREE.CircleGeometry(0.036, 20).rotateX(-Math.PI / 2).translate(0, 0.0685, 0), M("#7a4a2c"));
+		mug.castShadow = ear.castShadow = true; cup.add(mug, ear, tea); lies.add(book, cup); sc.add(lies);
+	}
 	cells.forEach(([o, pose, c, mood], i) => {
-		const sit = pose === "write" || pose === "sit" || pose === "listen", D = sit && pose !== "listen" ? CH.doing(+(Q.get("do") ? i * 7919 + 11 : 0), +(Q.get("do") || 0), {cup: false, life: !!Q.get("do")}) : null, a = CH.makeAvatar(P, {}, {look: {...o, extras: [...o.extras, ...(D ? [{part: "hold_pencil", col: "#f2b13c", acc: "#f08a8a", hand: 1, pen: 1}] : [])]}}), [p, t, fov] = CAMS[c];
-		table.visible = sit; a.pose(D ? D.p : pose === "rest" ? CH.restOf(i, CH.wears(o, P)) : pose === "walk" ? CH.walk(+(Q.get("ph") || 0.9)) : pose); a.mood(mood || (D ? D.face : "open")); sc.add(a.root);
+		const sit = pose === "write" || pose === "sit" || pose === "listen", nr = Q.get("do") ? i * 7919 + 11 : 0, D = sit && pose !== "listen" ? CH.doing(nr, +(Q.get("do") || 0), {cup: !!lies, life: !!Q.get("do")}) : null, a = CH.makeAvatar(P, {}, {look: {...o, extras: [...o.extras, ...(D ? [{part: "hold_pencil", col: "#12827f", acc: "#ff9d8c", hand: 1, pen: 1}] : []), ...(pose === "book" ? [{part: "hold_note", col: "#2c9a94", acc: "#ffe08a", hand: 1}] : [])]}}), [p, t, fov] = CAMS[c] || round(...c.slice(1).split("_").map(Number));
+		table.visible = sit && !Q.get("notable"); if (stool) { stool.visible = sit || /^(seat|floor)/.test(pose); if (table.children[3]) for (const k of [3, 4]) table.children[k].visible = false; } if (lies) { lies.visible = table.visible; const c = lies.children[1]; c.visible = !!D?.cup; if (D?.cup) { c.position.set(...D.cup); c.rotation.set(D.tip, D.turn, 0, "YXZ"); } }  if (Q.get("simple") === "1" || (Q.get("simple") === "both" && i % 2)) { const add = a.crowd.add.bind(a.crowd); a.crowd.add = (L, m, p, h) => add(L, m, p, {...h, near: false}); } a.pose(D ? D.p : pose === "rest" ? CH.restOf(i, CH.wears(o, P)) : pose === "walk" ? CH.carry(CH.poseOf(CH.walk(+(Q.get("ph") || 0.9))), CH.restOf(i, CH.wears(o, P))) : pose === "wave" ? CH.carry(CH.poseOf(pose), CH.restOf(i, CH.wears(o, P)), true) : pose); a.mood(mood || (D ? D.face : "open")); sc.add(a.root);
 		const x = (i % cols) * W, y = Math.floor(i / cols) * H, e = new THREE.PerspectiveCamera(fov, W / H, 0.1, 100); e.position.set(...p); e.lookAt(...t); R.shadowMap.needsUpdate = true;
 		R.setViewport(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.setScissor(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.render(sc, e); a.root.removeFromParent();
 	});

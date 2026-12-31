@@ -54,7 +54,7 @@ const disc = (r, n = 14, x = 0, y = 0) => around(n, () => r, x, y),
 		return P;
 	};
 
-export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
+export function chair(THREE, room, {seat, back, legs}, {foot = 0.185} = {}) {
 	const P = [],
 		N = [],
 		C = [],
@@ -193,8 +193,8 @@ export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
 		const y = foot - 0.015;
 		bar(
 			[
-				[-x - 0.015, y, -0.285],
-				[x + 0.015, y, -0.285]
+				[-x - 0.015, y, -0.315],
+				[x + 0.015, y, -0.315]
 			],
 			[0.036, 0.015],
 			col,
@@ -203,7 +203,7 @@ export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
 		for (const s of [-1, 1])
 			bar(
 				[
-					[s * x, y - 0.004, -0.28],
+					[s * x, y - 0.004, -0.31],
 					[s * x, y - 0.004, -z]
 				],
 				0.013,

@@ -72,7 +72,7 @@ function cafeRoom(site) {
 		frameAt(g, 3.1, 1.9, {cols: 3, rows: 2, sill: 0});
 		blind(g, 0, 1.12, 3.5, 0.26, 0.2, 9, [K.teal, K.white]);
 	}
-	piece("top", 14.6, 0.085, 0.67, top, 0, 0.7525, -4.95);
+	piece("top", 14.6, 0.085, 0.67, top, 0, 0.7375, -4.95);
 	box(14.5, 0.71, 0.06, M(K.coral), 0, 0.355, -4.68);
 	for (let k = 0; k < 8; k++) piece("frame", 1.42, 0.52, 0.022, M("#ffb79c"), (k - 3.5) * 1.5, 0.37, -4.64);
 	thing(
@@ -82,7 +82,7 @@ function cafeRoom(site) {
 			...vaseP(4.5, 0, 0, K.coral, [K.pink, K.white, K.yellow])
 		],
 		0,
-		0.795,
+		0.78,
 		-5.18
 	);
 	rug(0, 1, 1.25, K.cream, K.coral, K.teal, 26);

@@ -3,7 +3,7 @@
 Read this before changing anything people see. CLAUDE.md has the product rules; this file has the look.
 
 ## The idea
-A small town out of a bright anime storybook, where people sit down and focus together. The 3D town is the star of every screen; sheets, bars and cards stay calm around it. Cute and toy-like (chunky, round, soft), never realistic, never copied from Focustown or any other app. Everything is made by ourselves with code (Blender scripts, three.js, SVG, canvas): no generated pictures or models.
+A small town out of a bright anime storybook, where people sit down and focus together. The 3D town is the star of every screen; sheets, bars and cards stay calm around it. Cute and toy-like (chunky, round, soft), never realistic, never copied from Focustown or any other app. Everything is made by ourselves with code (Blender scripts, three.js, SVG, canvas); only the first shapes of a few parts of the people came from an image-to-3D service (CLAUDE.md, Assets). No generated pictures.
 
 No motto under the name, no desk lamps and no floor lamps in the study rooms, and the library keeps its first look: the person decided that. A person's state shows as the dot on their name tag (orange focusing, green on a break, purple solo card) and in words.
 

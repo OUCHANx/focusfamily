@@ -165,6 +165,8 @@ const Install = {
 		d.innerHTML = `<p>${esc(t("insOld"))}</p><button type="button" class="btn">${esc(t("bkBack"))}</button>`;
 		d.querySelector("button").onclick = () => Backup.open();
 		$("cc").querySelector(".sh").after(d);
+		/* here the way from an old phone stands on top, too */
+		$("cc").querySelector(".mvfirst")?.remove();
 		Move.first();
 	}
 };

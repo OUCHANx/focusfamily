@@ -203,9 +203,9 @@ if (on("quality")) {
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 if (on("quality")) {
-	/* the smooth look: fewer pixels on a phone while a session runs, 1.5 a point otherwise; the creator's stage is given back when it closes */
+	/* the smooth look: 2 pixels a point while a session runs (few pictures a second then), 1.5 otherwise; the creator's stage is given back when it closes */
 	const n = Date.now(), timer = {phase: "focus", mode: 50, custom: 40, subj: "", subjName: "数学", cat: "other", memo: "", start: n, acc: 0, seg: n, pauses: 0, pausedMs: 0, leaves: 0, hb: n}, width = p => p.evaluate(() => document.querySelector("#stage canvas").width / document.querySelector("#stage canvas").clientWidth);
-	for (const [name, more, want] of [["session running", {timer}, 1.25], ["no session", {}, 1.5]]) { const p = await open({prefs: {look: "clear"}, more}); await drawn(p); await wait(500); const r = await width(p); say(Math.abs(r - want) < 0.01, "smooth look, " + name + ": pixels per point", String(r)); await p.context().close(); }
+	for (const [name, more, want] of [["session running", {timer}, 2], ["no session", {}, 1.5]]) { const p = await open({prefs: {look: "clear"}, more}); await drawn(p); await wait(500); const r = await width(p); say(Math.abs(r - want) < 0.01, "smooth look, " + name + ": pixels per point", String(r)); await p.context().close(); }
 	const p = await open({init: () => { const G = WebGL2RenderingContext.prototype, c = G.clear; window.__clears = new Map(); G.clear = function (...a) { if (!this.canvas.closest("#stage")) window.__clears.set(this, (window.__clears.get(this) || 0) + 1); return c.apply(this, a); }; }}); await drawn(p); await closeAll(p);
 	await p.evaluate(() => document.getElementById("b-cc").click()); await p.waitForSelector("canvas.ccp3", {timeout: 30000}); await wait(2000);
 	const sum = () => p.evaluate(() => [...window.__clears.values()].reduce((a, b) => a + b, 0)), a = await sum(); await wait(3000); const z = await sum(), w = await p.evaluate(() => { const c = document.querySelector("canvas.ccp3"); return c.width / 400; });

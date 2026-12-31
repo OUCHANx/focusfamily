@@ -13,12 +13,12 @@ import {Quality} from "./map3d.js";
 import {drawFlat} from "./creator.js";
 import * as AVM from "../avatar.js";
 import {colourName} from "../colours.js";
-import {lightUp} from "../faces.js";
+import {lightUp, standOn} from "../faces.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
-export {storeTab, setStoreTab, openStore, setClCat, itemState, wdItem, wdDots, wdPic, wearPic, turnable, previewRatio,
-	freeAvatar, freePreview, drawPreview, previewDue, rebuildSoon, topCol, wearAx, wearSet, tryBack, tryOn, keepUnder,
-	oldWear, renderStore};
+export {storeTab, setStoreTab, openStore, setClCat, itemState, wdItem, wdDots, wdPic, wearPic, facePic, turnable,
+	previewRatio, freeAvatar, freePreview, drawPreview, previewDue, previewReady, rebuildSoon, topCol, wearAx, wearSet,
+	tryBack, tryOn, keepUnder, oldWear, renderStore};
 /* ---- end of links ---- */
 let storeTab = "shop";
 const setStoreTab = v => (storeTab = v);
@@ -28,7 +28,11 @@ function openStore(tab) {
 }
 /* the closet: hats and glasses, bought with lights or coins, opened by the first finished session */
 let clCat = "skin";
-const setClCat = v => (clCat = v in WD ? v : "skin");
+const setClCat = v => {
+	clCat = v in WD ? v : "skin";
+	/* the figure turns to show it */
+	if (clP3) delete clP3.yaw;
+};
 /* owned / price / which skin opens an item: free items are always yours (basic self-expression is never locked) */
 function itemState(it, stt) {
 	const u = it.unlock || {type: "free"},
@@ -47,19 +51,38 @@ const WD = {
 	bottom: ["legs", "pants"],
 	fullBody: ["full", "dress"],
 	shoes: ["feet", "shoe"],
-	headwear: ["head", "hat"],
+	headwear: ["hat", "hat"],
 	eyewear: ["face", "glasses"],
 	neck: ["bust", "scarf"],
 	back: ["back", "bag"],
-	faceAccessory: ["face", "patch"],
+	faceAccessory: ["pin", "patch"],
 	handheld: ["hand", "balloon"]
 };
+/* the camera of the stage goes to what is being chosen: how far away, its height, the height in the middle of the picture, how the figure is turned there. The feet always stand on the plate */
+const STAGE = {
+	full: [4, 0.95, 0.727, 0],
+	head: [2.05, 1.34, 1.27, 0],
+	hat: [2.25, 1.42, 1.34, -0.3],
+	face: [1.55, 1.34, 1.28, 0],
+	pin: [1.65, 1.36, 1.3, -0.5],
+	bust: [1.85, 1.25, 1.17, 0],
+	body: [3.05, 1.12, 1.01, 0],
+	hand: [2.15, 1.08, 0.94, 0.12],
+	legs: [2.6, 0.62, 0.47, 0.15],
+	feet: [1.6, 0.42, 0.29, 0.3],
+	back: [4, 0.95, 0.727, 2.6]
+};
+const stageOf = () => STAGE[WD[clCat][0]] || STAGE.full;
+/* how much higher than its picture of 320 x 400 the stage is: on a computer it is a tall one. There the picture goes on upwards, and feet and legs are seen from farther away, so that the shoes fit between the buttons */
+const tallOf = host =>
+	Math.min(2.2, Math.max(1, host.clientHeight / Math.max(1, host.clientWidth * 1.4))) || 1;
+const FARTHER = {feet: 1.82, legs: 1.15};
 /* one thing in a grid of pictures: the picture, its name, below it a price or how far it is */
 /* コットン・パンツ, 制服・スラックス: a long name may break only between its words, never before the last letter */
 const joint = name =>
 	esc(name)
 		.replace(
-			/(?!^)(パンツ|スラックス|スカート|オール$|Tシャツ|パーカー|セーター|ジャケット|コート|ニット$|ベスト|ブーツ|スリッパ|帽子|ハット|ヘッドホン|キャップ|バッグ|フード|ヘルメット|パック|スモック|カール|パート|ブレザー$|（)/g,
+			/(?!^)(パンツ|スラックス|スカート|オール$|Tシャツ|パーカー|セーター|ジャケット|コート|ニット$|ベスト|ブーツ|スリッパ|帽子|ハット|ヘッドホン|キャップ|バッグ|フード|ヘルメット|パック|スモック|カール|パート|ブレザー$|宇宙飛行士|夜空|（)/g,
 			"<wbr>$1"
 		)
 		.replace(/(?!^)([のと])(?=[^ぐ具<].{2})/g, "$1<wbr>");
@@ -78,18 +101,30 @@ const wdDots = (list, cur, at) => {
 		html: all
 			.map(
 				([k, c, n]) =>
-					`<button type="button" ${at(k)} style="background:${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${String(k) === String(cur)}"></button>`
+					`<button type="button" ${at(k)} style="background:${esc(c)}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${String(k) === String(cur)}"></button>`
 			)
 			.join("")
 	};
 };
 /* a look as a small picture; until it is ready, and where there is no 3D, what is given as old: the picture that stood there, the thing on somebody else, or the icon */
 const wdPic = (a, view, icon, old) => Faces.pic(...lookJob(a, view).slice(0, 2), old || ic(icon));
+/* cell i of n in a strip of photographs */
+const stripPic = (name, i, n) =>
+	`<i class="wd-s" style="background-image:url(${asset(`assets/wear/${name}.webp`)});background-position:${n > 1 ? (100 * i) / (n - 1) : 0}% 0"></i>`;
 /* a thing on somebody else (assets/wear: one strip for each kind, in the order of the catalogue; tools/skinshots.mjs) */
 const wearPic = (slot, id) => {
-	const all = AVM.CATALOG.filter(x => x.slot === slot),
-		i = all.findIndex(x => x.id === id);
-	return `<i class="wd-s" style="background-image:url(${asset(`assets/wear/${slot}.webp`)});background-position:${all.length > 1 ? (100 * i) / (all.length - 1) : 0}% 0"></i>`;
+	const all = AVM.CATALOG.filter(x => x.slot === slot);
+	return stripPic(
+		slot,
+		all.findIndex(x => x.id === id),
+		all.length
+	);
+};
+/* a shape of the eyes, a mouth, a height … on somebody else: key = its name in the avatar, k = the saved number */
+const facePic = (key, k) => {
+	const all = Object.entries(AVM.FACE_PICS),
+		upTo = i => all.slice(0, i).reduce((n, x) => n + x[1], 0);
+	return stripPic("face", upTo(all.findIndex(x => x[0] === key)) + k, upTo(all.length));
 };
 /* a whole set of clothes on somebody else */
 const setPic = k =>
@@ -120,7 +155,7 @@ async function clPreview() {
 	const host = $("clPrevHost");
 	if (!host) return;
 	try {
-		const C = await peopleParts(true);
+		const C = await peopleParts();
 		if (!C?.v2 || !$("shop").open) throw 0;
 		const THREE = await three();
 		if (!clP3) {
@@ -135,16 +170,18 @@ async function clPreview() {
 			r.toneMapping = THREE.ACESFilmicToneMapping;
 			const sc = new THREE.Scene();
 			lightUp(THREE, sc);
+			standOn(THREE, sc);
 			const cam = new THREE.PerspectiveCamera(26, 320 / 400, 0.1, 20);
-			cam.position.set(0, 1.05, -4.4);
-			cam.lookAt(0, 0.8, 0);
-			clP3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
+			cam.position.set(0, 0.95, -4);
+			cam.lookAt(0, 0.727, 0);
+			clP3 = {r, sc, cam, cv, tall: 1, a: null, old: null, raf: 0, at: 0, skipped: 0};
 		}
 		host.replaceChildren(clP3.cv);
 		freeAvatar(clP3.old);
 		clP3.old = clP3.a;
 		clP3.old?.root.removeFromParent();
-		clP3.a = C.CH.makeAvatar(C.v2, {}, {hq: true, look: myLook(C.CH), id: P.id});
+		clP3.a = C.CH.makeAvatar(C.v2, {}, {hq: true, shades: false, look: myLook(C.CH), id: P.id});
+		clP3.a.root.rotation.y = clP3.old?.root.rotation.y ?? stageOf()[3];
 		clP3.sc.add(clP3.a.root);
 		if (!clP3.raf) {
 			let lt = performance.now();
@@ -154,14 +191,36 @@ async function clPreview() {
 					clP3 = null;
 					return;
 				}
-				if (!previewDue(clP3, n)) {
+				if (!previewDue(clP3, n) || !previewReady(clP3, n)) {
 					clP3.raf = requestAnimationFrame(loop);
 					return;
 				}
 				const dt = Math.min(0.1, (n - lt) / 1000);
 				lt = n;
-				clP3.a.root.rotation.y = clP3.yaw ?? (REDUCED ? 0 : Math.sin(n / 2600) * 0.6);
-				clP3.a.tick(dt, {reduced: REDUCED});
+				{
+					const tall = tallOf($("clPrevHost"));
+					if (Math.abs(tall - clP3.tall) > 0.01) {
+						const high = Math.round(400 * (clP3.tall = tall));
+						clP3.r.setSize(320, high, false);
+						if (high > 400) clP3.cam.setViewOffset(320, 400, 0, 400 - high, 320, high);
+						else clP3.cam.clearViewOffset();
+						clP3.cv.classList.toggle("tall", high > 400);
+					}
+					/* all three measures grow together: so the feet stay where they stand */
+					const m = tall > 1.1 ? FARTHER[WD[clCat][0]] || 1 : 1,
+						[z, y, mid] = stageOf().map(v => v * m),
+						turn = stageOf()[3],
+						k = REDUCED || clP3.mid == null ? 1 : Math.min(1, dt * 6),
+						cam = clP3.cam,
+						rot = clP3.a.root.rotation;
+					cam.position.z -= (z + cam.position.z) * k;
+					cam.position.y += (y - cam.position.y) * k;
+					clP3.mid = mid + ((clP3.mid ?? mid) - mid) * (1 - k);
+					cam.lookAt(0, clP3.mid, 0);
+					if (clP3.yaw != null) rot.y = clP3.yaw;
+					else rot.y += (turn + (REDUCED ? 0 : Math.sin(n / 2600) * 0.6) - rot.y) * k;
+					clP3.a.tick(dt, {reduced: REDUCED, to: Math.cos(rot.y) > 0 ? rot.y * -0.8 : 0});
+				}
 				drawPreview(clP3);
 				clP3.raf = requestAnimationFrame(loop);
 			};
@@ -204,6 +263,21 @@ const previewDue = (p, n) => {
 	p.skipped = 0;
 	return true;
 };
+/* The programs for the graphics chip are made beside the page, and a new look is drawn when they are ready (after four seconds in any case). Until then the page goes on and the picture before it stays */
+const previewReady = (p, n) => {
+	/* the telephone has taken the graphics away: nothing can be made, and drawing does nothing until it comes back */
+	if (p.ready === p.a || p.r.getContext().isContextLost()) return true;
+	if (p.next?.a !== p.a) {
+		/* not the whole stage: the mark over the head is hidden here */
+		const seen = [...p.sc.children.filter(x => x.isMesh), p.a.crowd.group];
+		p.next = {a: p.a, n, mats: seen.flatMap(x => [...p.r.compile(x, p.cam, p.sc)])};
+	}
+	if (n - p.next.n < 4000 && p.next.mats.some(m => p.r.properties.get(m).currentProgram?.isReady() === false))
+		return false;
+	p.ready = p.a;
+	p.next = null;
+	return true;
+};
 /* rebuild the 3D once after a burst of closet clicks (a rebuild already in progress must not be updated mid-way) */
 let wearT = 0,
 	wearBusy = null;
@@ -229,11 +303,11 @@ const wearAx = a => {
 /* the character in one of the sets of clothes ("" = everyday clothes): face, hair and colours stay the own */
 const wearSet = k => {
 	const keep = AVX(),
-		a = k ? AVM.applyPreset(keep, k) : {...AVM.normalize(null, P.color), hair: keep.hair};
+		a = k ? AVM.applyPreset(keep, k) : AVM.normalize(null, P.color);
+	a.hair = keep.hair;
 	a.skin = keep.skin;
 	a.eyes = keep.eyes;
 	for (const f of AVM.FACE_BODY) if (keep[f] != null) a[f] = keep[f];
-	if (a.hair && keep.hair) a.hair = {...a.hair, color: keep.hair.color};
 	a.preset = k;
 	return a;
 };
@@ -307,7 +381,11 @@ function drawStore() {
 		let h = "",
 			dots = "";
 		if (clCat === "skin") {
-			const cur = P.avatar?.preset || "",
+			const plain = wearSet(""),
+				/* いつもの服 is worn only when nothing else is, whatever its colours */
+				cur =
+					P.avatar?.preset ||
+					(AVM.SLOTS.every(sl => sl === "hair" || (ax[sl]?.id || "") === (plain[sl]?.id || "")) ? "" : null),
 				part = x =>
 					({
 						min:
@@ -375,14 +453,26 @@ function drawStore() {
 						);
 					})
 					.join("");
-			const pal =
-				clCat === "hair" ? AV_HC.map((c, i) => [i, c]) : (AVM.byId(curId)?.palette || []).map(c => [c, c]);
+			/* a colour from the creator or from an older app is not in the palette: it stands before it, as the one that is worn now or was when the closet was opened, so that one finds back to it */
+			const has = AVM.byId(curId)?.palette || [],
+				own = [wore, ax]
+					.filter(a => a[clCat]?.id === curId)
+					.map(a => AVM.colorOfSlot(a, clCat))
+					.filter(
+						(c, i, all) => c && all.indexOf(c) === i && !has.some(x => x.toLowerCase() === c.toLowerCase())
+					),
+				pal = clCat === "hair" ? AV_HC.map((c, i) => [i, c]) : [...own, ...has].map(c => [c, c]);
 			if (curId && pal.length > 1) {
-				const x = wdDots(pal, ax[clCat].color, k => `data-color="${clCat}:${k}"`);
+				/* a thing that nobody has coloured wears the first colour, or the one of the coat it goes with */
+				const x = wdDots(
+					pal,
+					clCat === "hair" ? ax.hair.color : AVM.colorOfSlot(ax, clCat),
+					k => `data-color="${clCat}:${esc(k)}"`
+				);
 				dots = `<p class="f">${esc(t("clColor"))}<span>${esc(x.name)}</span></p><div class="dots">${x.html}</div>`;
 			}
 		}
-		o.innerHTML = `<div class="stg"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", `data-reset="1"${JSON.stringify(oldWear()) === JSON.stringify(ax) ? " disabled" : ""}`, "tl")}<div class="stg-r">${looks
+		o.innerHTML = `<div class="stg" data-near="${stageOf()[2] > 0.9}"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", `data-reset="1"${JSON.stringify(oldWear()) === JSON.stringify(ax) ? " disabled" : ""}`, "tl")}<div class="stg-r">${looks
 			.map(
 				(l, i) =>
 					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a)))}</button>`

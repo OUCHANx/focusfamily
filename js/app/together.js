@@ -25,10 +25,9 @@ import * as UI from "../parts.js";
 export {Shared};
 /* ---- end of links ---- */
 /* ================= いっせいスタート =================
-   At :00 and :30 of the server's clock everybody who waits starts 25 minutes together; the break after them ends with the next start. A few people who begin at the same
-   moment feel like company. Waiting is a mark on an idle timer: S.due, the moment of the start on the server's clock (S.off: its difference to this device, for a page that opens
-   again before the server has answered). check() works out what follows from the clock, so a locked phone misses nothing: whoever comes back late joins with the time that is left.
-   はじめる stays the first button all the time and ends the waiting. Only with schema12.sql: its answers carry the time and its seats know "wait".
+   At :00 and :30 of the server's clock everybody who waits starts 25 minutes together; the break after them ends with the next start. Waiting is a mark on an idle timer: S.due, the moment of the start
+   on the server's clock (S.off: its difference to this device, for a page that opens again before the server has answered). check() works out what follows from the clock: a locked phone misses nothing,
+   whoever comes back late joins with the time that is left. はじめる stays the first button and ends the waiting. Only with schema12.sql (its answers carry the time, its seats know "wait").
    The line above the bar asks the server nothing: who waits here comes with the news of the room, in the town with the head counts */
 Object.assign(I18N.ja, {
 	shNext: "つぎの一斉スタートまで",

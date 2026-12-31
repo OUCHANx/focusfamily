@@ -72,7 +72,11 @@ try {
 		await v.until(() => document.querySelector("#cc")?.open, null, 40000, "character card");
 		ok("the tag of the link goes out of the address", new URL(v.p.url()).search, "");
 		ok("the entrance is written down once", (await evq(v)).filter(e => e.name === "source").map(e => e.props), [{s: "line"}]);
-		await wait(1200);
+		/* the way from an old phone comes late, when the server has answered: the button must not move under the finger */
+		const at = () => v.p.evaluate(() => Math.round(document.querySelector("#ccOk").getBoundingClientRect().top)),
+			y0 = await at();
+		await v.until(() => document.querySelector("#cc [data-mvin]"), null, 40000, "the way from an old phone");
+		ok("the button of the first card stays where it is when the server answers", await at(), y0);
 		await v.tap("#ccOk");
 		await v.tap("#stGo", 40000);
 		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus", null, 40000, "the timer runs");

@@ -256,7 +256,11 @@ const Move = {
 			old = c.querySelector(".insold");
 		/* the app on the home screen begins empty: there both ways stand on top */
 		if (old) old.querySelector("button").insertAdjacentHTML("beforebegin", b("mvIn", "btn"));
-		else $("ccData").insertAdjacentHTML("beforebegin", `<div class="mvfirst">${b("mvFirst", "link")}</div>`);
+		else {
+			if (!c.querySelector(".mvfirst"))
+				$("ccData").insertAdjacentHTML("beforebegin", `<div class="mvfirst"></div>`);
+			c.querySelector(".mvfirst").innerHTML = b("mvFirst", "link");
+		}
 		c.querySelector("[data-mvin]").onclick = () => this.in();
 	},
 	in() {

@@ -11,8 +11,8 @@ import {careTalk, plain} from "./calm.js";
 import {Presence} from "./presence.js";
 import {REDUCED} from "./shop.js";
 import {Friends} from "./friends.js";
-import {drawPreview, freeAvatar, freePreview, previewDue, previewRatio, topCol, turnable, wdDots, wdItem, wdPic,
-	wearPic} from "./closet.js";
+import {drawPreview, facePic, freeAvatar, freePreview, previewDue, previewRatio, previewReady, topCol, turnable,
+	wdDots, wdItem, wdPic, wearPic} from "./closet.js";
 import {changed, renderSubjSelect} from "./profile.js";
 import {peopleParts, three} from "./files3d.js";
 import {draw3D} from "./map3d.js";
@@ -22,7 +22,7 @@ import {Start} from "./hello.js";
 import {started3D} from "./boot.js";
 import * as AVM from "../avatar.js";
 import {SKIN_NAMES} from "../colours.js";
-import {faceCard, figureSVG, flatFigure, lightUp} from "../faces.js";
+import {flatFigure, lightUp, standOn} from "../faces.js";
 import {icon as ic} from "../icons.js";
 export {drawFlat, ccPainted, autoName, openCC, ccCame};
 /* ---- end of links ---- */
@@ -34,6 +34,11 @@ Object.assign(I18N.ja, {
 	ccDone: "これにする",
 	ccOpen: "顔や髪型を変える"
 });
+/* the colours of the eyes as they stand in the row. The first circle is the one that goes with the hair and the skin, as it is really seen. Where that is not the brown one, brown stands at the end */
+const ccEyeCols = av => {
+	const own = AVM.eyeFor(HCC(av.hc), av.skin);
+	return [own, ...EYE_COLS.slice(1).filter(c => c !== own), ...(own === EYE_COLS[0] ? [] : [EYE_COLS[0]])];
+};
 /* the own character as a drawing (js/faces.js): where there is no 3D, and on a line on which its files take long */
 function drawFlat(cv, a) {
 	const col = sl => AVM.colorOfSlot(a, sl) || undefined,
@@ -43,7 +48,7 @@ function drawFlat(cv, a) {
 		hair: a.hair.id,
 		hairC,
 		skin: SKC(a.skin),
-		eye: a.eyeC || AVM.eyeFor(hairC),
+		eye: a.eyeC || AVM.eyeFor(hairC, a.skin),
 		shape: a.eyes,
 		brow: a.brow,
 		mouth: a.mouth,
@@ -74,6 +79,11 @@ const ccV2 = (av = ccAv, col = ccCol) => {
 };
 /* the colour of the top that is seen. ccCol null: nobody has chosen another one, everything keeps its own */
 const ccTop = () => ccCol || topCol(ccBase || AVX());
+/* the colours one can choose for it: the one it has by itself first */
+const ccCloths = () => {
+	const own = topCol(ccBase || AVX());
+	return COLORS.includes(own) ? COLORS : [own, ...COLORS];
+};
 /* one of the ready figures as [the look, what the creator changes, the colour of the top] */
 const ccReady = i => {
 	const a = AVM.normalize(AVM.STARTS[i]);
@@ -163,25 +173,6 @@ const ccPics = id => {
 							.map((n, k, all) => (key === "eyes" ? [AVM.EYES[k], all[AVM.EYES[k]]] : [k, n]))
 					: CC_FREE(key).map(x => [x.id, x.name]);
 	for (const b of $(id).children) old[b.dataset.k] = b.querySelector("img.fp")?.outerHTML;
-	/* until the real picture is there, and without 3D: the choice as a drawing, so that nobody chooses between equal cards */
-	const a = ccV2(),
-		col = {
-			skin: SKC(a.skin),
-			hair: HCC(a.hair.color ?? ccAv.hc),
-			eye: ccAv.eyeC || AVM.eyeFor(HCC(a.hair.color ?? ccAv.hc)),
-			cloth: ccTop()
-		},
-		draft = k =>
-			view === "full"
-				? figureSVG({...col, ht: ccAv.ht ?? 1, bd: ccAv.bd ?? 1, [key]: k})
-				: faceCard({
-						...col,
-						shape: ccAv.eyes || 0,
-						brow: ccAv.brow || 0,
-						mouth: ccAv.mouth || 0,
-						cheek: ccAv.cheek || 0,
-						[key === "eyes" ? "shape" : key]: k
-					});
 	$(id).innerHTML = list
 		.map(([k, n], i) =>
 			wdItem(
@@ -189,7 +180,7 @@ const ccPics = id => {
 					ccLook(id, k),
 					view,
 					icon,
-					old[k] || (words ? draft(k) : wearPic(key, key === "hair" ? AVM.HAIRS[k] : k))
+					old[k] || (words ? facePic(key, k) : wearPic(key, key === "hair" ? AVM.HAIRS[k] : k))
 				),
 				n,
 				cur === k || (!words && key !== "hair" && !cur && !i),
@@ -222,12 +213,9 @@ function renderCC() {
 	ccStartShow();
 	ccSw("ccHc", AV_HC, av.hc);
 	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER, SKIN_NAMES);
-	/* the first circle is the colour that goes with the hair, as it is really seen. Where that is not the brown one, brown stands at the end */
-	const hairC = typeof av.hc === "string" ? av.hc : AV_HC[av.hc] || AV_HC[0],
-		eyes = [AVM.eyeFor(hairC), ...EYE_COLS.slice(1)];
-	if (eyes[0] !== EYE_COLS[0]) eyes.push(EYE_COLS[0]);
+	const eyes = ccEyeCols(av);
 	ccSw("ccEyeC", eyes, av.eyeC || eyes[0]);
-	ccSw("ccCloth", COLORS, ccTop());
+	ccSw("ccCloth", ccCloths(), ccTop());
 	if (back) $("cc").querySelector(`#${back[0]} [data-k="${back[1]}"]`)?.focus({preventScroll: true});
 	ccFlat();
 	ccPreview3D(av, ccTop());
@@ -241,14 +229,17 @@ function ccFlat() {
 	const cv = $("ccPrev"),
 		g = cv.getContext("2d"),
 		img = $("ccStart").querySelector("[aria-pressed=true] img");
-	if (cc3) return;
-	if (!img)
+	if (cc3?.ready) return;
+	if (!img) {
+		const draw = () => cc3?.ready || !$("cc").open || drawFlat(cv, ccV2());
+		/* the stage stands and only its programs are still being made: a moment more */
 		return void (ccFlatIn = setTimeout(
-			() => cc3 || !$("cc").open || drawFlat(cv, ccV2()),
+			() => (cc3 ? (ccFlatIn = setTimeout(draw, 1300)) : draw()),
 			ccPlain ? 0 : 700
 		));
+	}
 	const put = () => {
-		if (cc3 || !img.isConnected || !img.naturalWidth) return;
+		if (cc3?.ready || !img.isConnected || !img.naturalWidth) return;
 		g.setTransform(1, 0, 0, 1, 0, 0);
 		g.clearRect(0, 0, 400, 480);
 		g.drawImage(img, 56, 75, 288, 360);
@@ -261,7 +252,7 @@ let cc3 = null,
 const ccPainted = new Promise(r => (ccPaintedNow = r));
 async function ccPreview3D(av, cloth) {
 	try {
-		const C = await peopleParts(false, CH => AVM.lookOf(CH, ccV2()));
+		const C = await peopleParts(CH => AVM.lookOf(CH, ccV2()));
 		if (!C?.v2) throw new Error("no figures");
 		const THREE = await three();
 		if (!$("cc").open) return;
@@ -271,22 +262,49 @@ async function ccPreview3D(av, cloth) {
 			cv.height = 480;
 			cv.className = "ccp3";
 			cv.setAttribute("aria-hidden", "true");
-			$("ccPrev").after(cv);
 			const r = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
 			r.setPixelRatio(previewRatio());
 			r.setSize(400, 480, false);
 			r.toneMapping = THREE.ACESFilmicToneMapping;
 			const sc = new THREE.Scene();
 			lightUp(THREE, sc);
+			standOn(THREE, sc);
 			const cam = new THREE.PerspectiveCamera(26, 400 / 480, 0.1, 20);
-			cam.position.set(0, 1.05, -4.7);
-			cam.lookAt(0, 0.82, 0);
+			cam.position.set(0, 0.92, -4.05);
+			cam.lookAt(0, 0.707, 0);
 			cc3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
 		}
 		freeAvatar(cc3.old);
 		cc3.old = cc3.a;
 		cc3.old?.root.removeFromParent();
-		cc3.a = C.CH.makeAvatar(C.v2, {}, {hq: true, look: AVM.lookOf(C.CH, ccV2()), id: P.id});
+		{
+			/* on this stage somebody stands as people stand: a book in the arms, or the hands in the pockets. Who chooses clothes sees them without the book */
+			const look = AVM.lookOf(C.CH, ccV2()),
+				free = !(look.extras || []).some(e => e.hand),
+				book = free && ccTab !== "wear" && /^(pleat|plain|skirt)/.test(look.bottom || "");
+			cc3.a = C.CH.makeAvatar(
+				C.v2,
+				{},
+				{
+					hq: true,
+					shades: false,
+					look: book
+						? {
+								...look,
+								extras: [...(look.extras || []), {part: "hold_note", col: "#2c9a94", acc: "#ffe08a", hand: 1}]
+							}
+						: look,
+					id: P.id,
+					rest: book
+						? "book"
+						: free
+							? /^(pleat|plain|skirt)/.test(look.bottom || "")
+								? "easy"
+								: "pockets"
+							: null
+				}
+			);
+		}
 		cc3.sc.add(cc3.a.root);
 		if (!cc3.raf) {
 			let lt = performance.now();
@@ -297,7 +315,7 @@ async function ccPreview3D(av, cloth) {
 					$("ccPrev").hidden = false;
 					return;
 				}
-				if (!previewDue(cc3, n)) {
+				if (!previewDue(cc3, n) || !previewReady(cc3, n)) {
 					cc3.raf = requestAnimationFrame(loop);
 					return;
 				}
@@ -309,16 +327,18 @@ async function ccPreview3D(av, cloth) {
 				{
 					const near = ["face", "skin", "hair"].includes(ccTab),
 						k = Math.min(1, dt * 6),
-						tz = near ? -2.9 : -4.7,
-						ty = near ? 1.3 : 1.05,
-						ly = near ? 1.2 : 0.82;
+						tz = near ? -1.74 : -4.05,
+						ty = near ? 1.29 : 0.92,
+						ly = near ? 1.2 : 0.707;
 					cc3.cam.position.z += (tz - cc3.cam.position.z) * (REDUCED ? 1 : k);
 					cc3.cam.position.y += (ty - cc3.cam.position.y) * (REDUCED ? 1 : k);
-					cc3.ly = (cc3.ly ?? 0.82) + (ly - (cc3.ly ?? 0.82)) * (REDUCED ? 1 : k);
+					cc3.ly = (cc3.ly ?? 0.707) + (ly - (cc3.ly ?? 0.707)) * (REDUCED ? 1 : k);
 					cc3.cam.lookAt(0, cc3.ly, 0);
 				}
-				cc3.a.tick(dt, {reduced: REDUCED});
+				/* the body turns, the eyes stay with whoever looks at it */
+				cc3.a.tick(dt, {reduced: REDUCED, to: cc3.a.root.rotation.y * -0.8});
 				drawPreview(cc3);
+				if (!cc3.cv.isConnected) $("ccPrev").after(cc3.cv);
 				$("ccPrev").hidden = true;
 				ccPaintedNow();
 				cc3.raf = requestAnimationFrame(loop);
@@ -373,6 +393,11 @@ function openCC(after) {
 	ccGoal0 = P.goal || "";
 	$("ccIntro").hidden = $("ccLater").hidden = $("ccData").hidden = !first;
 	$("ccClose").hidden = first;
+	/* the way from an old phone (Move.first) comes when the server has answered. Its line stands empty until then, so that the button above does not slip away under the finger */
+	const line = $("cc").querySelector(".mvfirst");
+	if (!first) line?.remove();
+	else if (Presence.cfg && !line && !$("cc").querySelector(".insold"))
+		$("ccData").insertAdjacentHTML("beforebegin", `<div class="mvfirst"></div>`);
 	/* the first time it has to be answered: neither Esc nor Back puts it away */
 	$("cc").setAttribute("closedby", first ? "none" : "closerequest");
 	ccPast = [];
@@ -442,12 +467,11 @@ let ccPickT = 0;
 for (const [id, key, arr] of [
 	["ccHc", "hc", null],
 	["ccSkin", "skin", null],
-	["ccEyeC", "eyeC", EYE_COLS]
+	["ccEyeC", "eyeC", ccEyeCols]
 ]) {
 	$(id).onclick = e => {
 		const b = e.target.closest("button[data-k]");
-		if (b)
-			ccDo(() => (ccAv[key] = arr ? (+b.dataset.k ? arr[+b.dataset.k % arr.length] : null) : +b.dataset.k));
+		if (b) ccDo(() => (ccAv[key] = arr ? (+b.dataset.k ? arr(ccAv)[+b.dataset.k] : null) : +b.dataset.k));
 	};
 	$(id).oninput = e => {
 		if (!e.target.matches("[data-pick]")) return;
@@ -463,7 +487,7 @@ for (const [id, key, arr] of [
 }
 $("ccCloth").onclick = e => {
 	const b = e.target.closest("button[data-k]");
-	if (b) ccDo(() => (ccCol = COLORS[+b.dataset.k]));
+	if (b) ccDo(() => (ccCol = ccCloths()[+b.dataset.k]));
 };
 $("ccUndo").onclick = () => {
 	const x = ccPast.pop();
@@ -477,12 +501,14 @@ $("ccUndo").onclick = () => {
 $("ccLuck").onclick = () =>
 	ccDo(() => {
 		const n = k => Math.floor(Math.random() * k),
-			one = a => a[n(a.length)];
+			one = a => a[n(a.length)],
+			hair = n(AVM.HAIRS.length),
+			hc = one(AV_HC.map((_, i) => i).filter(i => AVM.byChance(AVM.HAIRS[hair], i)));
 		Object.assign(ccAv, {
-			hair: n(AVM.HAIRS.length),
-			hc: n(AV_HC.length),
+			hair,
+			hc,
 			eyes: one(AVM.EYES),
-			eyeC: one([null, ...EYE_COLS.slice(1)]),
+			eyeC: one([null, ...EYE_COLS.slice(1)].filter(c => AVM.eyesApart(AV_HC[hc], c, ccAv.skin))),
 			brow: n(3),
 			mouth: n(3),
 			cheek: n(4),

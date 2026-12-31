@@ -1,6 +1,6 @@
 /* The checks of supabase/schema14.sql (operator tools, numbers without names, news, cheers, week board, promises) and of schema15.sql (week card of a group, exam week, pair outfit, cheers from 13 on), each in a database of its own.
    Runs as `node sql-test.mjs 14` (and with the others when sql-test.mjs runs without a word). Every number is counted by hand in the comment beside it. */
-import {PGlite} from '@electric-sql/pglite';import {program} from './parts.mjs';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {LIVE,allSql,updateSql} from './allsql.mjs';
+import {PGlite} from '@electric-sql/pglite';import {program} from './parts.mjs';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {LIVE,allSql,updateSql,upToDate} from './allsql.mjs';
 let fail=0;const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)} want ${JSON.stringify(want)}`}`)};
 const S14=sqlOf('schema14.sql'),PASS='みどりの机と朝の電車そして雲',IP=x=>JSON.stringify({'cf-connecting-ip':x});
 process.on('uncaughtException',e=>{console.log('FAIL stopped:',e.message,'|',e.where||'',(e.stack||'').match(/sql-test14\.mjs:\d+/g)?.join(' '));process.exit(1)});
@@ -55,7 +55,7 @@ for(const files of['13','13-12b']){const W=await world(files),{d,val,no}=W,T=fil
     await d.exec(`insert into auth.users values ('${A}');select set_config('test.uid','${A}',false);set role authenticated;select my_profile('はる','#112233','JP');reset role`);const pass=async()=>(await d.query('select pass_hash from admin_config')).rows[0].pass_hash,before=await pass();
     ok(`update.sql after schema${LIVE}.sql: the same as file after file, also inside one transaction`,[(await say(d,'begin;'+upd+'commit;select 1')),await shape(d)===goal],['ran',true]);
     ok('…the student and the password of the operator are still there',[(await d.query(`select name from profiles where user_id='${A}'`)).rows[0]?.name,await pass()===before],['はる',true]);
-    ok('…a second time it says that nothing is to do',[await say(d,upd),await shape(d)===goal],[due?'もう新しくなっています。何もしなくて大丈夫です（何も変わっていません）':`いまは、することがありません。データベースは新しいままです（schema${LIVE}.sql まで）`,true]);await d.close()}
+    ok('…a second time it says that nothing is to do',[await say(d,upd),await shape(d)===goal],[due?upToDate(schemaFiles().at(-1).match(/\d+/)[0]):`いまは、することがありません。データベースは新しいままです（schema${LIVE}.sql まで）`,true]);await d.close()}
   if(due){const d=new PGlite();await boot(d);for(const f of schemaFiles('13'))await d.exec(sqlOf(f));const s0=await shape(d);
     ok('update.sql on an older database says what to do and changes nothing',[await say(d,upd),await shape(d)===s0],[`先に schema${LIVE}.sql を実行してください（何も変わっていません）`,true]);await d.close()}
   await x.close();await y.close()}

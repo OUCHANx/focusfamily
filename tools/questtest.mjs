@@ -109,7 +109,11 @@ async function app(data, w = 390, h = 844) {
 		},
 		arg: [at("2026-12-23T16:00"), Date.now(), data, PRE]
 	});
-	v.js = f => v.p.evaluate(c => window.__in(c), `(${f})()`);
+	/* A page that had seconds of drawing to do counts as just woken up and starts no session for a third of a second (store.awake). A tap waits for that by itself, these calls do it here */
+	v.js = async f => {
+		await v.until(() => !window.__in || window.__in("store.awake()"), null, 60000, "the page is awake");
+		return v.p.evaluate(c => window.__in(c), `(${f})()`);
+	};
 	v.get = k => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), PRE + k);
 	/* a picture may take seconds here: the message with a button waits for it, as under a finger */
 	v.shot = async n => {
@@ -118,6 +122,8 @@ async function app(data, w = 390, h = 844) {
 	};
 	v.has = s => v.p.evaluate(x => [...document.querySelectorAll(x)].some(e => e.getClientRects().length), s);
 	v.open = async () => {
+		/* after a long picture the app keeps for a third of a second what it has to write (store.awake) */
+		if (v.p.url().includes("/index.html")) await v.until(() => window.__in("store.awake() && !store.late.size"), null, 60000, "everything is written");
 		/* the same address again would only move within the page: a true new start */
 		if (v.p.url().includes("/index.html")) await v.p.reload();
 		else await v.p.goto(`http://127.0.0.1:${srv.port}/index.html${data.hooks ? "?ff-test" : ""}#room`);
@@ -170,6 +176,8 @@ if (on("s")) {
 	ok("s: the closet has no price in money, the star glasses cost あかり", !MONEY.test(await v.text("#shop")) && /180/.test(await v.text("[data-item='eyewear:eyewear_star']")), await v.text("#tabOther"));
 	await see(v, "[data-item='eyewear:eyewear_star']");
 	await v.tap("[data-item='eyewear:eyewear_star']");
+	/* the picture with the new glasses takes seconds here: the message waits for it, as in shot() */
+	await v.p.evaluate(() => window.__in("Toast.hold=true"));
 	await wait(400);
 	ok("s: bought and worn without a question of the browser", (await v.js("()=>MC.akari+':'+MC.owned+':'+(AVX().eyewear?.id||'')")) === "20:star:eyewear_star" && /星めがねを買いました/.test(await v.text("#toast")), [await v.js("()=>MC.akari+':'+MC.owned+':'+(AVX().eyewear?.id||'')"), await v.text("#toast")]);
 	await v.shot("s-closet");

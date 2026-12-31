@@ -2,7 +2,7 @@
    One small stage draws them one after the other, each only while something on the page waits for it; then the picture stays (as an <img>) until the page is closed, and the stage is given back.
    Where there is no 3D, and until a picture is ready, a drawn face stands in its place (faceSVG). js/app/friends.js (`Faces`) gives in what it knows: three.js, the parts of the characters, whether 3D works. */
 
-import {EYES, FACE, drawFace} from "./people/face.js";
+import {EYES, FACE, drawFace, paintFace} from "./people/face.js";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /* the drawn face: four forms of hair (short, bob, long, bun), everything else by colour. FORM: which of them stands for the hair of js/avatar.js */
@@ -27,8 +27,8 @@ const dotOn = g => (x, y, rx, ry, col, a = 1) => {
 	g.fill();
 	g.globalAlpha = 1;
 };
-/* the real drawing of the face (amounts of light, see people/face.js) with an eye of this colour, K points for a metre of the head */
-function faceInk({shape = 0, brow = 0, mouth = 0, eye = "#7a4a2a"}, K) {
+/* the real drawing of the face in its colours (js/people/face.js), K points for a metre of the head */
+function faceInk({shape = 0, brow = 0, mouth = 0, eye = "#7a4a2a", cheek = 0}, K, {skin, hair}) {
 	const f = document.createElement("canvas"),
 		w = Math.round(FACE.w * K),
 		h = Math.round(FACE.h * K),
@@ -36,55 +36,12 @@ function faceInk({shape = 0, brow = 0, mouth = 0, eye = "#7a4a2a"}, K) {
 	q.translate(w / 2, h);
 	q.scale(K, -K);
 	q.translate(0, -FACE.y0);
-	drawFace(q, {shape, brow, mouth});
-	const d = q.getImageData(0, 0, w, h),
-		p = d.data,
-		mid = rgb(eye),
-		light = mix(mid, [255, 255, 255], 0.45),
-		ink = [58, 36, 44];
-	for (let i = 0; i < p.length; i += 4) {
-		if (!p[i + 3]) continue;
-		const r = p[i] / 255,
-			m = p[i + 1] / 255,
-			b = p[i + 2] / 255,
-			rest = Math.max(0, 1 - Math.max(r, m, b)),
-			sum = r + m + b + rest || 1;
-		for (let j = 0; j < 3; j++) p[i + j] = (r * 255 + m * mid[j] + b * light[j] + rest * ink[j]) / sum;
-	}
+	drawFace(q, {shape, brow, mouth, cheek});
+	const d = q.getImageData(0, 0, w, h);
+	paintFace(d, {skin, iris: eye, hair, blush: cheek === 1 ? 0 : cheek === 2 ? 2.85 : cheek === 3 ? 0.4 : 0.85});
 	q.putImageData(d, 0, 0);
 	return f;
 }
-/* one card of 目の形, まゆ, 口, ほっぺ before the real picture is ready: the real face in the own colours, on a simple head */
-export function faceCard({cheek = 0, skin = "#f9d3b4", hair = "#3d2a28", ...face} = {}) {
-	const N = 160,
-		c = document.createElement("canvas"),
-		g = c.getContext("2d"),
-		dot = dotOn(g),
-		f = faceInk(face, 292);
-	c.width = c.height = N;
-	dot(N / 2, 74, 78, 80, hair);
-	dot(N / 2, 86, 69, 65, skin);
-	if (cheek !== 1)
-		for (const x of [-1, 1])
-			if (cheek === 3) for (const [a, b] of [[-8, 0], [0, 4], [8, 0]]) dot(N / 2 + x * 46 + a, 112 + b, 1.8, 1.8, "#b06a4a");
-			else dot(N / 2 + x * 46, 113, 12, 7, cheek === 2 ? "#ff9a4d" : "#ff7f8e", 0.42);
-	g.drawImage(f, (N - f.width) / 2, 143 - f.height);
-	/* the fringe */
-	g.fillStyle = hair;
-	g.beginPath();
-	g.moveTo(8, 84);
-	for (const [a, b, x, y] of [[10, 14, 80, 4], [150, 14, 152, 84], [142, 58, 122, 46], [110, 62, 92, 52], [80, 62, 66, 48], [50, 62, 36, 50], [22, 62, 8, 84]]) g.quadraticCurveTo(a, b, x, y);
-	g.fill();
-	return `<img class="fp" src="${c.toDataURL("image/webp", 0.9)}" alt="">`;
-}
-/* one card of 身長 and 体型 before the real picture is ready: a small figure, as high and as broad as the choice, beside a line at the height of ふつう */
-export const figureSVG = ({ht = 1, bd = 1, skin = "#f9d3b4", hair = "#3d2a28", cloth = "#c3b0f0"} = {}) => {
-	const c = x => (/^#[\da-f]{3,8}$/i.test(x) ? x : "#888888"),
-		k = [0.82, 1, 1.18][ht] ?? 1,
-		b = [0.8, 1, 1.26][bd] ?? 1;
-	return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9.500h38M5 45h38" stroke="${c(hair)}" stroke-width="1" stroke-dasharray="2 2.500" opacity=".35"/><g transform="translate(24 45) scale(${k})"><path d="M${-5 * b} 0v-9h${4 * b}v9zM${b} 0v-9h${4 * b}v9z" fill="${c(skin)}"/><path d="M${-5.6 * b}-7h${11.2 * b}l${-1.4 * b}-11h${-8.4 * b}z" fill="${c(cloth)}"/><circle cx="0" cy="-25" r="10.500" fill="${c(hair)}"/><ellipse cx="0" cy="-23" rx="8.600" ry="7.600" fill="${c(skin)}"/><path d="M-8.800-24c1-6 4-8 8.800-8s7.800 2 8.800 8c-2-3-4-4-5.500-4-3 1.500-5 1.500-7 0-2 .5-4 2-5.100 4z" fill="${c(hair)}"/><ellipse cx="-3.600" cy="-21.500" rx="1.200" ry="1.700" fill="#43302f"/><ellipse cx="3.600" cy="-21.500" rx="1.200" ry="1.700" fill="#43302f"/></g></svg>`;
-};
-
 /* The whole character without 3D, in the measures of the real one on its stage (canvas 400 x 480, soles at 428): for a device that cannot draw it, and for a line on which its files take long.
    Hair in ten forms, the real face, the real colours, a skirt or trousers, hats and glasses; the rest of what is worn is only seen in 3D. HAIR: which form stands for the hair of js/avatar.js */
 const HAIR = {short: 0, messy: 1, spiky: 1, wolf: 1, center: 2, curls: 3, bob: 4, long: 5, halfup: 5, loose: 6, curly: 6, wave: 6, braids: 7, bun: 8, ponytail: 9, twintails: 10};
@@ -123,6 +80,9 @@ export function flatFigure(cv, {hair = "hair_short", hairC = "#3d2a28", skin = "
 	dot(0, 1, 58, 9, "#3b4678", 0.18);
 	/* the middle of the head; it is drawn a little larger than its numbers, from the chin up */
 	const H = -262,
+		/* a metre of the real head, and where the window of the face ends */
+		METRE = 540,
+		LOW = H + 88,
 		back = dark(hairC),
 		big = () => (g.save(), g.translate(0, H + 66), g.scale(1.1, 1.1), g.translate(0, -H - 66));
 	big();
@@ -155,14 +115,10 @@ export function flatFigure(cv, {hair = "hair_short", hairC = "#3d2a28", skin = "
 	box(hex(skin, [150, 70, 60], 0.14), -11, -200, 22, 20, 8);
 	shape(light(top), [2, -168, 12, -184, 22 * b, -186, 26 * b, -176, 18, -166, 8, -162, 2, -168], true);
 	big();
-	/* head, cheeks, the real face */
+	/* the head, the real face */
 	shape(skin, [0, H - 60, -72, H - 58, -67, H + 6, -62, H + 46, -22, H + 58, 0, H + 64, 22, H + 58, 62, H + 46, 67, H + 6, 72, H - 58, 0, H - 60]);
-	if (cheek !== 1)
-		for (const m of [-1, 1])
-			if (cheek === 3) for (const [x, y] of [[-7, 0], [0, 4], [7, 0]]) dot(m * 42 + x, H + 32 + y, 1.8, 1.8, "#b06a4a");
-			else dot(m * 42, H + 33, 12, 7, cheek === 2 ? "#ff9a4d" : "#ff7f8e", 0.42);
-	const f = faceInk(face, 540);
-	g.drawImage(f, -f.width / 4, H + 58 - f.height / 2, f.width / 2, f.height / 2);
+	const f = faceInk({...face, cheek}, 2 * METRE, {skin, hair: hairC});
+	g.drawImage(f, -f.width / 4, LOW - f.height / 2, f.width / 2, f.height / 2);
 	/* the fringe: locks that end between and beside the eyes, a soft shine over them, a lock before each ear */
 	const front = {
 		0: [-78, H + 14, -66, H - 6, -60, H - 26, -46, H - 4, -36, H - 24, -20, H - 2, -8, H - 28, 10, H - 4, 22, H - 26, 40, H - 4, 52, H - 26, 66, H - 6, 78, H + 14],
@@ -189,8 +145,8 @@ export function flatFigure(cv, {hair = "hair_short", hairC = "#3d2a28", skin = "
 		g.strokeStyle = glassesC;
 		g.lineWidth = 3.4;
 		for (const m of [-1, 1]) {
-			const x = m * EYES.x * 270,
-				y = H + 58 - (EYES.y - FACE.y0) * 270;
+			const x = m * EYES.x * METRE,
+				y = LOW - (EYES.y - FACE.y0) * METRE;
 			g.beginPath();
 			if (/star/.test(glasses)) for (let i = 0; i < 10; i++) g.lineTo(x + Math.sin((i * Math.PI) / 5) * (i % 2 ? 15 : 27), y - Math.cos((i * Math.PI) / 5) * (i % 2 ? 15 : 27));
 			else g.arc(x, y, 23, 0, 7);
@@ -225,16 +181,21 @@ export function flatFigure(cv, {hair = "hair_short", hairC = "#3d2a28", skin = "
 
 /* where the stage stands: the height that is in the middle, how many metres are to be seen, how far the figure is turned, and what is in the middle from left to right */
 const VIEW = {
-	bust: [1.14, 0.9, 0.22],
-	head: [1.15, 1.06, 0.32],
-	face: [1.1, 0.72, 0],
-	body: [0.68, 0.72, 0.32],
-	legs: [0.35, 0.7, 0.32],
-	feet: [0.11, 0.42, 0.62],
-	back: [0.74, 1.02, 2.6],
-	hand: [0.65, 0.72, 0.32, -0.07],
+	bust: [1.25, 0.76, 0.22],
+	head: [1.36, 0.72, 0.32],
+	face: [1.32, 0.46, 0],
+	/* hats and pins carry their bow, star or moon at the left, the side that one sees at the desk */
+	hat: [1.4, 0.72, -0.5],
+	pin: [1.34, 0.5, -0.62],
+	body: [0.94, 0.68, 0.32],
+	legs: [0.47, 0.8, 0.32],
+	feet: [0.1, 0.36, 0.62],
+	back: [0.98, 1.24, 2.6],
+	hand: [0.96, 0.6, 0.3, -0.02],
 	full: [0.8, 1.72, 0.28]
 };
+/* a tail behind the head is seen when the head is turned to the other side */
+const TAIL = {part: "hair11", head: -0.62, bust: -0.45};
 const SIZE = 176,
 	FOV = 24;
 
@@ -244,8 +205,23 @@ export const lightUp = (T, sc) => {
 	sun.position.set(-1.3, 2.1, -4.4);
 	sc.add(new T.HemisphereLight("#f3edff", "#ffdcd6", 2.5), sun);
 };
+/* a soft shade where the shoes touch the plate, so that nobody floats on a stage */
+export const standOn = (T, sc) => {
+	const c = document.createElement("canvas"),
+		g = ((c.width = c.height = 64), c.getContext("2d")),
+		s = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+	s.addColorStop(0, "rgba(58,54,98,.52)");
+	s.addColorStop(0.5, "rgba(58,54,98,.3)");
+	s.addColorStop(1, "rgba(58,54,98,0)");
+	g.fillStyle = s;
+	g.fillRect(0, 0, 64, 64);
+	const m = new T.Mesh(new T.PlaneGeometry(0.72, 0.5), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false}));
+	m.rotation.x = -Math.PI / 2;
+	m.position.y = 0.002;
+	sc.add(m);
+};
 
-/* three: () => three.js, parts: all => {CH, v2} (all: with the wardrobe), off: () => true where 3D does not work, wait: () => true while more pictures are likely */
+/* three: () => three.js, parts: look => {CH, v2} with everything that look wears (without look: that I wear), off: () => true where 3D does not work, wait: () => true while more pictures are likely */
 export function studio({three, parts, off, wait = () => false}) {
 	const done = new Map(),
 		jobs = new Map();
@@ -280,16 +256,16 @@ export function studio({three, parts, off, wait = () => false}) {
 		const {T, C, r, sc, cam} = stage,
 			o = look(C.CH),
 			[mid, high, turn, x = 0] = VIEW[view];
-		/* something from the wardrobe; without it (no connection) the drawn picture stays, and the next drawing of the page asks again */
-		if (C.CH.lacks(C.v2, o)) {
-			await parts(true);
-			if (C.CH.lacks(C.v2, o)) return null;
+		/* without all the clothes (no connection) the drawn picture stays, and the next drawing of the page asks again */
+		if (C.CH.lacks(C.v2, o).length) {
+			await parts(() => o);
+			if (C.CH.lacks(C.v2, o).length) return null;
 		}
-		const a = C.CH.makeAvatar(C.v2, {}, {look: {...o, tall: view === "full" ? o.tall : 1}}),
+		const a = C.CH.makeAvatar(C.v2, {}, {look: {...o, tall: view === "full" ? o.tall : 1}, shades: false}),
 			d = high / 2 / Math.tan((FOV * Math.PI) / 360);
 		sc.add(a.root);
 		a.tick(0, {reduced: true});
-		a.root.rotation.y = turn;
+		a.root.rotation.y = (o.hairPart === TAIL.part && TAIL[view]) || turn;
 		cam.position.set(x, mid + d * 0.05, -d);
 		cam.lookAt(new T.Vector3(x, mid, 0));
 		r.render(sc, cam);
@@ -344,8 +320,8 @@ export function studio({three, parts, off, wait = () => false}) {
 			try {
 				const {T, C, r, sc} = stage || (await open()),
 					o = look(C.CH);
-				if (C.CH.lacks(C.v2, o)) await parts(true);
-				const a = C.CH.makeAvatar(C.v2, {}, {look: o}),
+				if (C.CH.lacks(C.v2, o).length) await parts(() => o);
+				const a = C.CH.makeAvatar(C.v2, {}, {look: o, shades: false}),
 					cam = new T.PerspectiveCamera(FOV, w / h, 0.1, 20),
 					d = 0.97 / Math.tan((FOV * Math.PI) / 360),
 					out = document.createElement("canvas");

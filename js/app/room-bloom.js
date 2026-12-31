@@ -99,7 +99,7 @@ function bloomRoom(site) {
 		for (const s of [-1, 1]) curtain(g, s * 1.72, 2.55, s, 0.75, 2.5, veil, 0.5);
 	}
 	/* the bar under the windows */
-	piece("top", 9.6, 0.085, 0.62, top, 0, 0.7525, -4.82);
+	piece("top", 9.6, 0.085, 0.62, top, 0, 0.7375, -4.82);
 	for (const x of [-4.5, -1.5, 1.5, 4.5]) piece("trestle", 0.2, 0.71, 0.54, white, x, 0.355, -4.82);
 	box(9.6, 0.04, 0.04, gold, 0, 0.18, -4.5);
 	thing(
@@ -118,12 +118,12 @@ function bloomRoom(site) {
 			)
 		),
 		0,
-		0.795,
+		0.78,
 		-5
 	);
 	/* the long table */
-	piece("top", 7.8, 0.09, 1.5, top, 0, 0.76, 0);
-	box(7.0, 0.012, 0.42, paint("dots", {a: "#fff6ee", b: "#ffb3c8", s: 0.45}), 0, 0.808, 0);
+	piece("top", 7.8, 0.09, 1.5, top, 0, 0.735, 0);
+	box(7.0, 0.012, 0.42, paint("dots", {a: "#fff6ee", b: "#ffb3c8", s: 0.45}), 0, 0.7755, 0);
 	for (const x of [-2.6, 0, 2.6]) piece("foot", 0.82, 0.72, 0.82, gold, x, 0.36, 0);
 	thing(
 		[
@@ -131,7 +131,7 @@ function bloomRoom(site) {
 			...vaseP(2.25, 0, 0, K.white, [K.yellow, K.pink, K.lilac, K.white], 1.3)
 		],
 		0,
-		0.805,
+		0.781,
 		0
 	);
 	/* lamps like bellflowers */

@@ -21,7 +21,9 @@ const FILES = {
 	"assets/skins/*.webp": () => null,
 	"assets/wear/*.webp": () => null,
 	/* the first choice of the creator, start_1 to start_8; tools/peoplecheck.mjs counts them */
-	"assets/skins/start_*1.webp": () => null
+	"assets/skins/start_*1.webp": () => null,
+	/* one thing that can be worn, from near: only names that stand in the list of files (NEAR_FILES in js/app/files3d.js) or in assets/folk.glb are asked for */
+	"assets/folk/*.glb": () => null
 };
 /* ids that the program takes from somewhere else, written as in the code, and where they are checked */
 const OPEN = {

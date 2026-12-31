@@ -10,7 +10,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `admin.html` | operator page: reports, voices, numbers without names, news, and what the database still needs. Every call sends the operator's password to a server function; without it nothing is returned |
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
-| `js/avatar.js`, `js/chibi.js`, `js/people/` | options and skins of a character; the 3D character itself: `makeAvatar` for one, `Crowd` for everybody else; its body, poses, face, cloth and light (docs/character/people.md). Pictures of the closet: `assets/skins/`, `assets/wear/` (`tools/skinshots.mjs`) |
+| `js/avatar.js`, `js/chibi.js`, `js/people/` | options and skins of a character; the 3D character itself: `makeAvatar` for one, `Crowd` for everybody else; its joints, poses, hands, face, cloth, straps over any top (`js/people/straps.js`), the shade under hands and things (`js/people/touch.js`) and light (docs/character/people.md); very simple people when their file does not come (`js/people/plain.js`). Pictures of the closet and of the faces in the creator: `assets/skins/`, `assets/wear/` (`tools/skinshots.mjs`) |
 | `js/faces.js`, `js/colours.js` | small pictures of people and of single things to wear, drawn on the device from the 3D figure; `flatFigure`: the same person drawn flat, for a device without 3D; the Japanese names of colours |
 | `js/letters.js` | 文字のきせかえ: the sheet with the letters and the clock figures to choose; the files come from `tools/letters.py` |
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
@@ -38,7 +38,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/qr.js`, `js/week.js`, `js/share.js` | QR codes; the picture of one week for the parents; 絵にする, the picture of a day or a week to pass on (`Pic` in `js/app/pictures.js`; my figure at the desk comes from `Map3D.photo`). They are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json`, with the tokens, icons and landscapes of the app; also the tokens and drawings in `admin.html`. The pictures in the pages: `tools/pageshots.mjs`, `assets/pages/` |
-| `assets/*.glb`, `assets/plaza.json` | the 3D files: people (`assets/chibi.glb`, `assets/wardrobe.glb`), the town (`assets/plaza.glb`, `assets/bld/library.glb`; the older village `assets/town.glb` when they fail), rooms (`assets/props.glb`, `assets/kaykit.glb`, `assets/kit.glb`), My Home (`assets/home.glb`, `assets/houses.glb`). Made by `tools/blender/` and `tools/build-assets.sh`, limits in `docs/design/3d-budget.md` |
+| `assets/*.glb`, `assets/plaza.json` | the 3D files: people (`assets/folk.glb`, `assets/folk/` one file a thing that is worn; `docs/character/people.md`), the town (`assets/plaza.glb`, `assets/bld/library.glb`; the older village `assets/town.glb` when they fail), rooms (`assets/props.glb`, `assets/kaykit.glb`, `assets/kit.glb`), My Home (`assets/home.glb`, `assets/houses.glb`). Made by `tools/blender/` (the people: `tools/blender/folk/`, plain forms without a script in `tools/models/folk/`) and `tools/build-assets.sh`, limits in `docs/design/3d-budget.md` |
 | `assets/items/`, `places/`, `assets/ui/`, `assets/og.jpg` | pictures of the furniture (`tools/itemshots.mjs`), of the rooms, of the two looks of the picture in 設定, of the link preview (`tools/og.mjs`) |
 | `tools/csscheck.mjs` | colours, shadows, layers, sizes and widths come from one place: no raw value outside the tokens, no `!important` without its reason, no border that is not in the list at the top of `js/app/app.css`; the colours of the first picture in `index.html` are the ones of the sheet; every token that is asked for exists, also in `admin.html` and the printed pages; a colour of `:root` has its evening value. What may stay stands in its tables `MAY` and `SAME` |
 | `tools/cssdead.mjs` | finds rules, `@keyframes` and own properties of the style sheet that nothing uses, and takes the rules out |
@@ -142,6 +142,26 @@ A place gets everything it needs from `buildScene()` in one object: `gardenRoom(
 2. **The device is first.** Records are written there at once and sent later. A new saved field needs a default, a changed meaning a migration; keys are never renamed.
 3. **The server decides about people.** Seats, friends, chat and age go through functions in `supabase/`; the app only shows the answer. It has to work before and after a new schema file is run.
 4. **Markup is a template with words made safe.** Pages are text for `innerHTML`: whatever was saved, typed, sent or read from an address (names, ids, colours and numbers too) goes in through `esc(…)`, as a number (`+x`) or through a table of the program, once, where it is put in; attributes stand in quotation marks; no `onclick="…"`. A parameter that takes markup (`html`, `pic`, `at`, `go` in `js/parts.js`) gets it from a function that has done this.
+
+## The four times of day (`GRADE` in js/app/map3d.js)
+One table for the town, My Home and every window; the clock is the student's own. Colours are as seen from the ground, amounts 0 to 1.
+
+| word | what it means |
+|---|---|
+| `sky`, `fog` | straight up, half-way, low, at the horizon; the far end of the town |
+| `haze` | what the hills behind the town melt into, and how much the very edge of the land does so too |
+| `rim` | My Home: how much of the light behind them the ridges of the hills catch, how much mist lies at their feet |
+| `hemi`, `sun` | light from the sky, light from the ground, strength; colour, strength, where it stands (at night: the moonlight) |
+| `fill`, `shadow` | how much light the bright square throws back at house fronts that turn away from the sun; how dark shadows are |
+| `land`, `things` | what lawns and paths are multiplied with; everything that stands on them |
+| `lamp`, `win`, `stars` | street lights and their pools; lit windows; stars |
+| `heap`, `air` | the clouds under the open sky: light side, side in shade, amount; what petals, leaves, snow and birds are multiplied with |
+| `orb` | sun or moon in the sky: colour, radius in degrees, glow, to the right (between two hills in the opening view) and above the horizon in degrees; `moon` 1 draws it as a sickle |
+| `view` | the sky in a window: straight up, half-way, low, at the horizon; its clouds: light, middle, shade |
+| `hills`, `sea` | far and near hills in a window; far water, near water, what glitters on it, how much |
+| `pane`, `paper` | how bright the picture in a window is; light behind paper windows, how strong |
+| `room` | the shade of a room (from above, from below, strength), its main light (sun through the windows, at night the lamps under the ceiling): colour, strength; how much the single lamps give |
+| `beam` | sun or moonlight falling into a room: colour, strength of the shafts, of the patch on the floor |
 
 ## Tests that need no real server
 **`tools/README.md` lists every tool**: which ones are checks and after what change to run them, which only take pictures, which write files of the app.

@@ -419,7 +419,11 @@ function startAgain() {
 	}
 	if (visiting()) {
 		$("reward").hidden = true;
-		Visit.end().then(() => visiting() || startAgain());
+		Visit.end().then(async () => {
+			/* the way home may have kept a slow phone busy for so long that this page counts as just woken up (store.awake), and then no session starts: a moment later it does */
+			while (!store.awake()) await store.rouse;
+			if (!visiting()) startAgain();
+		});
 		return false;
 	}
 	if (P.mine && !P.homeSit) homeSit(true);

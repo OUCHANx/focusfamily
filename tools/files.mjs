@@ -36,6 +36,6 @@ export function withFiles(html, F = files()) {
 			for (const f in F) if (/^js\/.*\.js$/.test(f)) m.imports["./" + f] = "./" + at(f);
 			return `${a}\n${JSON.stringify(m, null, "\t")}\n${z}`;
 		})
-		.replace(/<link rel="(?:(?:module)?preload|stylesheet)"[^>]*>/g, l => l.replace(/href="(\.\/)?([^"?]+)(?:\?v=\w+)?"/, (all, dot, f) => (F[f] ? `href="${dot || ""}${at(f)}"` : all)))
+		.replace(/<link rel="(?:(?:module)?preload|stylesheet)"(?:"[^"]*"|[^">])*>/g, l => l.replace(/href="(\.\/)?([^"?]+)(?:\?v=\w+)?"/, (all, dot, f) => (F[f] ? `href="${dot || ""}${at(f)}"` : all)))
 		.replace(/(<img\b[^>]*?\ssrc=")((?:assets|places)\/[^"?$]+)(?:\?v=\w+)?"/g, (all, img, f) => (F[f] ? `${img}${at(f)}"` : all));
 }

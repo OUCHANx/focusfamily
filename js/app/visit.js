@@ -89,13 +89,12 @@ const Visit = {
 	openWas: 0,
 	all: false,
 	going: false,
-	/* what this device knows about the own home. say: the last press {n: its mark, v: 見せる or 見せない}, yes: the mark of the press to which the server has said yes, on: what the student wants (true | false |
-	   null: not answered yet | not there: this device does not know), srv: what the server has for certain (true: open | false: closed | null: never answered | not there: nobody knows), w1, w0: a mark of the last "open"
-	   and of the last "close" that was sent or answered, fly: every "open" that is on its way: [its mark, when it was sent; 0: no answer came, so it may still arrive], bye: since when the data of the device are being
-	   deleted, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were. Never in a backup.
-	   Each of them stands in a small key of its own (visit_on …), with the account it belongs to: when two tabs write in the same moment, neither loses what the other one has just written, and none brings back something old
-	   while it writes something else. They are read anew every time.
-	   A page that has just woken up still reads the old ones for some milliseconds, and would send a 見せる after the 見せない of another tab. So due(), and whatever goes on after an answer, waits for that moment first
+	/* what this device knows about the own home. say: the last press {n: its mark, v: 見せる or 見せない}; yes: the mark of the press the server has said yes to; on: what the student wants (true | false |
+	   null: not answered yet | not there: this device does not know); srv: what the server has for certain (true: open | false: closed | null: never answered | not there: nobody knows); w1, w0: a mark of the last "open"
+	   and of the last "close" that was sent or answered; fly: every "open" on its way: [its mark, when it was sent; 0: no answer came, it may still arrive]; bye: since when the data of the device are being
+	   deleted; sent: the garden and the look sent last (hash); seen: the last visit that was told; askD, asks: the day of the last question and how many there were. Never in a backup.
+	   Each stands in a small key of its own (visit_on …) with the account it belongs to, and is read anew every time: two tabs that write in the same moment lose nothing and bring nothing old back.
+	   A page that has just woken up still reads old ones for some milliseconds and would send a 見せる after the 見せない of another tab: so due(), and whatever goes on after an answer, waits for that moment first
 	   (store.awake); a press is held back for all of the app (clock.js) */
 	KEYS: "say yes on srv w1 w0 fly bye sent seen askD asks".split(" "),
 	/* all of them, and n: the mark of the last press. A 見せない holds from the moment it is pressed, a 見せる from the yes of the server */
@@ -461,9 +460,9 @@ const Visit = {
 		if (data === "moved") Presence.moveOn();
 		return error ? null : data;
 	},
-	/* 見せる goes in two steps: first the mark that the server has given to the last 見せない and its clock, then the word together with both. When a 見せない has come in between, or when more than 20 seconds have
-	   gone by, the answer is "old": so a word that was held up on its way opens nothing any more. Between the two steps it is looked once more whether the student still wants it: another window may have been quicker.
-	   Until its answer has come it stands in "fly", for every tab and also after this page is gone: when the student does not want it (any more), a 見せない follows it */
+	/* 見せる goes in two steps: first the mark the server gave to the last 見せない and its clock, then the word with both. When a 見せない came in between, or after more than 20 seconds, the answer is "old":
+	   a word held up on its way opens nothing any more. Between the steps it is looked once more whether the student still wants it (another window may have been quicker).
+	   Until its answer has come it stands in "fly", for every tab and after this page is gone: when the student does not want it (any more), a 見せない follows it */
 	async unlock(x) {
 		const wish = () => [this.on, this.mem.on, this.mem.n, this.mem.w0].join(),
 			w = wish(),

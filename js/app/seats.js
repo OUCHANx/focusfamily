@@ -32,6 +32,8 @@ const SIGN = {
 };
 const signOf = id =>
 	`<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="${(SIGN[id] || SIGN.cafe)[0]}" d="${(SIGN[id] || SIGN.cafe)[1]}"/></svg>`;
+/* add(x, z, turn, zone, name on the chair, how far the notebook lies before the seat (less than 0), group): from there the notebook reaches 12 cm towards the person, so
+   the edge of the table has to be at least that far on this side */
 const MAPS = {
 	grand: {
 		cap: 100,
@@ -52,7 +54,7 @@ const MAPS = {
 						0,
 						"win",
 						{n: b * 2 + i + 1},
-						-0.62,
+						-0.7,
 						["w", b, 0, i]
 					);
 			let tn = 0;
@@ -73,7 +75,7 @@ const MAPS = {
 							);
 				}
 			for (let k = 0; k < 8; k++)
-				add(510 / 40, (160 + k * 80 - 400) / 40, -Math.PI / 2, "booth", {n: k + 1}, -0.7, ["b", k, 0, 0]);
+				add(510 / 40, (160 + k * 80 - 400) / 40, -Math.PI / 2, "booth", {n: k + 1}, -0.8, ["b", k, 0, 0]);
 		}
 	},
 	/* after-school classroom: 6 columns x 5 rows of school desks, set in pairs; a pair partner is the only neighbour */
@@ -170,7 +172,7 @@ const MAPS = {
 					a + Math.PI,
 					k < 8 ? "ltSea" : "ltCity",
 					{n: (k % 8) + 1},
-					-0.62,
+					-0.8,
 					["lt", 0, 0, k]
 				);
 			}

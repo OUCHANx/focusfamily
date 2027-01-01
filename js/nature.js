@@ -383,19 +383,21 @@ p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(vie
 		g.setAttribute("aP", new THREE.InstancedBufferAttribute(c, 4));
 		const m = own(
 			"ff-fairy",
-			{uOn: {value: 1}},
+			{uOn: {value: 1}, uClear: {value: 0}},
 			`p=aP.xyz;float on=.72+.28*sin(uT*1.6+aS.x*40.);vN=on;vS.x=aP.w;
 vec3 e=normalize(cameraPosition-p);p+=e*.15;float far=length(cameraPosition-p);
-p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*position.y)*(.34+far*.0045);`,
+p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*position.y)*(.34+far*.0045)*smoothstep(uClear*.7,uClear+.01,far);`,
 			`float d=length(vU*2.-1.);if(d>1.)discard;vec3 k=vS.x<.5?vec3(1.,.80,.36):vS.x<1.5?vec3(1.,.50,.56):vS.x<2.5?vec3(1.,.92,.70):vec3(.46,.82,1.);
 float a=smoothstep(.34,.24,d);c=vec4(mix(k,vec3(1.),a*.55),max(a,pow(1.-d,2.2)*.75*uOn)*vN);`,
 			{soft: true, uni: "uniform float uOn;"}
 		);
-		m.vertexShader = m.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;");
+		m.vertexShader = m.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;uniform float uClear;");
 		/* a light shines in its own colour, whatever the hour is */
 		m.uniforms.uLight = {value: new THREE.Color("#ffffff")};
 		const o = add(g, m, "fairy");
 		o.userData.on = v => (m.uniforms.uOn.value = v);
+		/* nearer to the lens than this (m) there are none */
+		o.userData.clear = m.uniforms.uClear;
 		return o;
 	};
 

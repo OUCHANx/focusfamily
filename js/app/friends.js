@@ -99,7 +99,7 @@ document.addEventListener(
 /* the small pictures of people (js/faces.js). On a visit that has shown no 3D picture yet, and on a phone that saves its strength, the drawn face stays: nothing is loaded for a list of friends */
 const Faces = studio({
 	three: () => three(),
-	parts: all => peopleParts(all),
+	parts: look => peopleParts(look),
 	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open),
 	wait: () => $("shop").open || $("cc").open || !$("friends").hidden
 });

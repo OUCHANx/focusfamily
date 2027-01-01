@@ -47,7 +47,9 @@ if (all || what === "files") {
 	for (const f of files) { const g = LIMIT[f] ? null : groups.find(([, r]) => r.test(f)); if (g) sums[g[0]] = (sums[g[0]] || 0) + size(f); else line(f, size(f), "kB"); }
 	for (const k in sums) line(k, sums[k], "kB together");
 	for (const f of files.filter(f => f.endsWith(".glb"))) if (size(f) > 1500) { bad++; console.log("OVER  " + f + " is larger than 1.5 MB: split it or make it lighter"); }
-	line("all 3D files", files.filter(f => f.endsWith(".glb")).reduce((s, f) => s + size(f), 0), "kB");
+	/* the clothes (assets/folk/) come one by one, when somebody near wears them: no student loads all of them */
+	line("all 3D files", files.filter(f => f.endsWith(".glb") && !f.startsWith("assets/folk/")).reduce((s, f) => s + size(f), 0), "kB");
+	for (const f of files.filter(f => f.startsWith("assets/folk/"))) if (size(f) > 70) { bad++; console.log("OVER  " + f + " is larger than 70 kB: one thing that can be worn must come at once"); }
 	const names = fs.readdirSync(path.join(ROOT, "assets")).filter(f => f.endsWith(".glb"));
 	console.log(names.map(f => `${f}: ${n(glbInfo(path.join(ROOT, "assets", f)).tris)} triangles`).join(", "));
 }
@@ -72,7 +74,7 @@ if (all || what === "visit" || what === "scenes") {
 		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : /three/.test(u) ? "three.js" : /fonts/.test(u) ? "letters" : /supabase/.test(u) ? "server client" : "own pictures and scripts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
 		line("first visit: town", sum(), "kB"); console.log("      " + show());
 		const twice = seen.map(u => u.replace(/^\/index\.html$/, "/")).filter((u, i, a) => a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
-		for (const old of ["wardrobe.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  " + old + " was loaded although nobody needed it"); }
+		for (const old of ["town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  " + old + " was loaded although nobody needed it"); }
 		await new Promise(r => setTimeout(r, 5000)); await quiet();
 		line("first visit: first room", sum(), "kB"); console.log("      " + show());
 		await ctx.close(); srv.close();

@@ -1,6 +1,5 @@
 /* The material of everything that stands in the town: one program draws roof tiles, bricks, boards, panes, awnings and leaves from four numbers at every corner of a shape
-   (how open it lies, the number of its colour, one free number, the number of its pattern) and from its place in the pattern in metres. No picture is loaded, and every
-   line stays clean at every size, because it fades before it gets thinner than a point.
+   (how open it lies, the number of its colour, one free number, the number of its pattern) and from its place in the pattern in metres. No picture; a line fades before it gets thinner than a point.
    The houses are modelled with tools/blender/town/town.py, which reads PALETTE and PATTERNS from this file: the order of the names is part of the 3D files, new ones go to the end.
      town(THREE, {lite})   {material({glow}), paint(geometry, colour, pattern), colours({name: "#rrggbb"}), time, green}
      lit(THREE, material, {lamps, on, fill})   the lamps of a house warm its own walls, and its front gets a little light back from the bright square
@@ -95,6 +94,23 @@ varying vec3 vBase,vOb;
 varying vec2 vPl,vSh;
 flat varying int vPat;
 `;
+/* so many small things can be gone at the same moment */
+const OFF = 6;
+/* how much of a tree at p is gone */
+const GONE_AT = `uniform vec3 uWay,uArch;uniform vec2 uEye;uniform vec4 uOff[${OFF}];
+float wGone(vec2 p){vec2 u=uWay.xy-uEye,t=p-uEye;float l=max(dot(u,u),.01),k=dot(t,u)/l,s=abs(t.x*u.y-t.y*u.x)/sqrt(l);
+return uWay.z*(1.-smoothstep(3.2,4.6,s))*smoothstep(-.3,-.16,k)*(1.-smoothstep(.74,.88,k));}\n`;
+/* how much of a tree (an instance), of the arch or of a small thing is gone: material({whole}). vOwn 1: never in part */
+const GONE = {
+	tree: `
+#ifdef USE_INSTANCING
+vGone=wGone(vec2(instanceMatrix[3].x,instanceMatrix[3].z));
+#endif
+`,
+	thing: `
+if(abs(position.x-uArch.x)<3.8&&abs(position.z-uArch.y)<1.7)vGone=uArch.z;
+for(int i=0;i<${OFF};i++)if(distance(position.xz,uOff[i].xy)<uOff[i].z){vGone=uOff[i].w;vOwn=1.;}`
+};
 /* wL: a line on every whole number of x, half as wide as w. wS: a band from a to b. wLeaf: clumps of leaves (x = 1 in the middle of a clump, y = its number).
    Every pattern knows how big a point of the screen is on it (fwidth) and turns into its middle colour before its lines get too fine */
 const HELP = `varying vec3 vBase,vOb;
@@ -218,29 +234,58 @@ vec3 wShine(vec3 c,float a,float b){
 export function town(THREE, {lite = false} = {}) {
 	const time = {value: 0},
 		warm = {value: 0},
+		/* how far from the eye the melting begins (m) */
 		near = {value: 3.8},
+		/* my own figure as the lens sees it: its middle [x, y, z] and how far around it nothing green may hide it (0: nobody to look for) */
+		me = {value: new THREE.Vector4()},
+		/* where it stands [x, z, 1 while the lens is near it]; and an arch that is gone while the lens looks through it [x, z, how much of it is gone] */
+		way = {value: new THREE.Vector3()},
+		/* where the lens is [x, z] */
+		eye = {value: new THREE.Vector2()},
+		arch = {value: new THREE.Vector3()},
+		/* the small things next to the line from the lens to my figure [x, z, how far they reach, how much of them is gone] */
+		off = {value: Array.from({length: OFF}, () => new THREE.Vector4())},
 		green = {value: new THREE.Vector3(1, 1, 1)},
-		pal = {value: NAMES.map(n => new THREE.Color(PALETTE[n]))};
+		pal = {value: NAMES.map(n => new THREE.Color(PALETTE[n]))},
+		gone = {uWay: way, uArch: arch, uOff: off, uEye: eye};
 	return {
+		/* what is gone takes its shadow with it, and the dark rim at its foot (rims in js/app/scene3d.js) */
+		gone: {glsl: GONE_AT, uniforms: gone},
+		dark(whole) {
+			const m = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking});
+			m.onBeforeCompile = s => {
+				Object.assign(s.uniforms, gone);
+				s.vertexShader = GONE_AT + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\nfloat vGone=0.,vOwn=0.;${GONE[whole]}\nif(vGone>.5)gl_Position=vec4(2.,2.,2.,1.);`);
+			};
+			m.customProgramCacheKey = () => "dark" + whole;
+			return m;
+		},
 		time,
 		/* everything green is multiplied with this: the red light of the evening would turn it brown (GRADE.land) */
 		green,
+		me,
+		way,
+		eye,
+		arch,
+		off,
 		/* 0 by day, 1 at night: gold, yellow and coral keep a little warmth of their own when only blue moonlight falls on them */
 		warm,
 		/* glow: how bright the windows and lamps are, {value: 0 to 1}, so that every house can have its own. fade: what stands right in front of the eye melts away in a fine
-		   net of points (street lamps, garlands, trees, flowers; never houses, one would look into them) */
-		material({glow = {value: 0}, fade = false} = {}) {
+		   net of points, and so does what stands between the eye and my own figure (street lamps, garlands, trees, flowers; never houses, one would look into them). whole: "tree": a tree
+		   on that way is gone altogether, "thing": so are the arch and the lamps, signposts, benches and tables that `off` names */
+		material({glow = {value: 0}, fade = false, whole = ""} = {}) {
 			const m = new THREE.MeshLambertMaterial();
 			m.name = "world";
 			m.userData.glow = glow;
 			m.onBeforeCompile = s => {
-				Object.assign(s.uniforms, {uPal: pal, uGlow: glow, uTime: time, uGreen: green, uWarm: warm, uNear: near});
+				Object.assign(s.uniforms, {uPal: pal, uGlow: glow, uTime: time, uGreen: green, uWarm: warm, uNear: near, uMe: me, ...gone});
 				s.vertexShader =
 					VERT +
+					(fade ? GONE_AT + "varying float vGone,vOwn;\n" : "") +
 					s.vertexShader.replace(
 						"#include <begin_vertex>",
 						`#include <begin_vertex>
-vBase=uPal[int(clay.g*255.+.5)];vPat=int(clay.a*255.+.5);if(vPat==${PATTERNS.indexOf("fluff")}&&leaf.g>0.)vBase=leaf;vSh=clay.rb;vPl=uv*${METRES}.;vOb=position;`
+vBase=uPal[int(clay.g*255.+.5)];vPat=int(clay.a*255.+.5);if(vPat==${PATTERNS.indexOf("fluff")}&&leaf.g>0.)vBase=leaf;vSh=clay.rb;vPl=uv*${METRES}.;vOb=position;${fade ? "vGone=vOwn=0.;" + (GONE[whole] || "") : ""}`
 					);
 				s.fragmentShader = s.fragmentShader
 					.replace(
@@ -259,14 +304,16 @@ wEm+=diffuseColor.rgb*vec3(1.,.72,.42)*(smoothstep(.10,.45,diffuseColor.r-diffus
 					.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=wEm;");
 				if (fade)
 					s.fragmentShader =
-						"uniform float uNear;\n" +
+						"uniform float uNear;uniform vec4 uMe;varying float vGone,vOwn;\n" +
 						s.fragmentShader.replace(
 							"#include <clipping_planes_fragment>",
-							`{float nd=length(vViewPosition);if(nd<uNear){ivec2 px=ivec2(mod(gl_FragCoord.xy,4.));int i=px.x+px.y*4;
-float net[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if((net[i]+.5)/16.>smoothstep(uNear*.6,uNear*.95,nd))discard;}}`
+							`{float nd=length(vViewPosition),seen=1.-vGone;if(vOwn<.5)seen=min(seen,smoothstep(uNear*.6,uNear*.95,nd));
+if(uMe.w>0.&&vOwn<.5){float k=dot(-vViewPosition,uMe.xyz)/dot(uMe.xyz,uMe.xyz);if(k>.02&&k<.94){vec3 off=(-vViewPosition/k-uMe.xyz)*vec3(2.1,1.,1.);seen=min(seen,smoothstep(uMe.w*.82,uMe.w,length(off)));}}
+if(seen<1.){ivec2 px=ivec2(mod(gl_FragCoord.xy,4.));int i=px.x+px.y*4;
+float net[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if((net[i]+.5)/16.>seen)discard;}}`
 						);
 			};
-			m.customProgramCacheKey = () => "town" + lite + fade;
+			m.customProgramCacheKey = () => "town" + lite + fade + whole;
 			return m;
 		},
 		/* a shape made in code gets the same four numbers */

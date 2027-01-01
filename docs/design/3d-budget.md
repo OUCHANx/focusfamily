@@ -17,14 +17,14 @@ Going over a limit: first make something lighter. If the weight is worth it, cha
 
 Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does not compress them. Everything comes from our own address. Phone, empty browser, until the town stands on the screen, with the copy that lets the app open without a connection next time (0.27 MB more: small room pictures, signs, a few scripts; `worker.js`); then until the room files that are fetched ahead have arrived. Nothing is sent twice: the worker takes what the page has loaded from the browser's own cache, and `budget.mjs` fails when the same file leaves the server a second time.
 
-| What | Limit (kB) | Measured 2026-12-23 | Before |
+| What | Limit (kB) | Measured 2026-12-31 | Before |
 |---|---|---|---|
-| `first visit: town` | 3400 | 1,919 | 3,293 |
-| `first visit: first room` | 3650 | 3,592 | 12,548 |
+| `first visit: town` | 3400 | 1,798 | 3,293 |
+| `first visit: first room` | 3650 | 2,258 | 12,548 |
 
 The first visit opens in the library since 24 December 2026, so this line counts the page with that room. The files of the town come when the student first goes there: 0.85 MB more (houses 520 kB, plaza 260, library 63, plan 5), together 3.1 MB with the offline copy.
 
-Hard ceiling for the first town view: 5 MB. Of the 1.7 MB: the page 0.43 MB, 3D files 0.81 MB, letters 0.17 MB, three.js 0.22 MB, small pictures, icons and scripts 0.12 MB.
+Hard ceiling for the first town view: 5 MB. Of the 1.8 MB: the page 0.03 MB, 3D files 0.56 MB, letters 0.19 MB, three.js 0.22 MB, program, small pictures and icons 0.81 MB.
 
 ## The program (kB, gzipped)
 
@@ -39,7 +39,7 @@ What a phone has to read before it can show anything, and what each place costs 
 | `js/app/scene3d.js` | 82 | 75 kB | comes with the first picture, in every place |
 | `js/app/roomkit.js` | 18 | 16 kB | comes with every room: only what several rooms share |
 | `largest place` | 21 | 19 kB, myhome.js | one place is loaded at a time, so the heaviest one counts. The older village counts too |
-| `all of js/` | 800 | 725 kB, 106 files | what the offline copy may grow to; no student loads all of it at once |
+| `all of js/` | 830 | 820 kB, 111 files (31 December) | what the offline copy may grow to; no student loads all of it at once. The people four heads tall brought 50 kB (cloth on the lap, straps on any top, drawn faces, hands, poses, photographs in the creator). Looked through for code nobody uses: nothing worth a kilobyte. Whatever comes next needs room first |
 
 ## Files (kB)
 
@@ -47,8 +47,8 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 | File | Limit (kB) | When it is loaded |
 |---|---|---|
-| `assets/chibi.glb` | 540 | always, first: what everybody in the rooms wears |
-| `assets/wardrobe.glb` | 360 | all other clothes, hats, bags and hair: when I wear one of them, in the creator and in the closet |
+| `assets/folk.glb` | 250 | always, first: head, hands, legs, and everybody as seen from afar (`tools/pack-folk.mjs`) |
+| `assets/folk/*.glb` | 3300 | one by one: the near shape and the picture of one thing that can be worn, 70 at the most. My own clothes come with the first file, the ones of other people when they are near. Nobody loads all of them |
 | `assets/plaza.glb` | 300 | town: square, trees, rails, train, the country outside |
 | `assets/houses.glb` | 560 | town: ten houses, one node per place |
 | `assets/home.glb` | 300 | My Home, greenhouse, roof terrace: the house of the student, everything the shop sells for the garden, fence, trees and the small houses of the town in the distance, one node per thing |
@@ -58,12 +58,12 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
-| `all 3D files` | 2500 | |
+| `all 3D files` | 2500 | without `assets/folk/` |
 | `assets/ui/*.webp` | 130 | with the panels |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
 | `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator |
-| `assets/wear/*.webp` | 330 | in the closet, one strip of pictures when its category is opened |
+| `assets/wear/*.webp` | 400 | in the closet, one strip of pictures when its category is opened; `face.webp` (68) in the creator |
 | `places/s/*.webp` | 205 | lists of rooms, only the cards in view (about 17 kB each) |
 | `places/*.webp` | 560 | the big room card, one at a time, about 48 kB (without a connection the small one takes its place). Photographs of the real rooms since 24 December 2026 (`node tools/ui/room_cards.mjs`): they have more small things in them than the drawn cards, so the limits went up by 90 and 45 kB |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
@@ -100,32 +100,40 @@ Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room i
 
 Raised on 2026-12-24, last step (`grand-seat`, `wa-seat`, `green-seat`, `night-seat`, `obs-seat`, draw calls of `town`): in every room the camera now stands opposite the chair, so that students see their own face over the book. Behind the face lies the whole room with its chairs, plants and people, no longer the wall or the window in front of the desk. In the town the lit lamps, windows and garlands of the evening are five draw calls more than by day. The heaviest seat, the library, stays below the library from above.
 
-| Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
+Raised on 2026-12-31 with the people four heads tall (all scenes measured anew, "Measured" is this state; the town at 19 o'clock with three 見本 people, My Home with 26 things):
+
+- `grand-seat` (triangles 268,000 to 305,000, moved 535,000 to 545,000, calls 106 to 114, pictures 48,500 to 55,500), `light-seat` (82,000 to 102,000, 76 to 80 calls) and `obs-seat` (78 to 89 calls): somebody close by has about 14,000 triangles, drawn a second time for the line round them, and every kind of thing they wear is a draw call, one more for its line, and a picture of its own (1.4 MB). Only the few people near the chair are drawn like this, everybody else is one simple shape.
+- `green` (230,000 to 240,000) and `roof` (316,000 to 328,000): seen from above everybody is the simple shape, but it has 1,500 to 1,700 triangles now, with hair and clothes of its own. The town and its trees are the heavy part there, as before.
+- `town` (pictures 46,500 to 48,000): the few people nearest to the camera wear near clothes with their pictures.
+
+The seated views depend on who sits beside me: `class-seat`, `train-seat`, `cafe-seat`, `wa-seat` and `bloom-seat` were measured without anybody close by, so their limits stay where they were with neighbours and are not lowered.
+
+| Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-31 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 86 | 460,000 | 110 | 46,500 | 238,440 / 82, 411,495 / 105, 36,787 kB (24 December, the finished town at 19 o'clock; three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 246,983 / 92, 485,909 / 155 |
-| `home` | 175,000 | 122 | 175,000 | 122 | 58,500 | 171,582 / 120, 171,582 / 120, 12,321 kB (24 December, the garden of the new town with 26 things in it, bank of flowers, terrace) | 12,765 / 80, 25,495 / 139 |
-| `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 271,006 / 86, 503,399 / 126, 42,538 kB (24 December, the new chairs) | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 268,000 | 106 | 535,000 | 145 | 48,500 | 253,309 / 100, 463,625 / 143, 36,946 kB (24 December, with the camera opposite the chair) | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 127,102 / 86, 231,656 / 126, 38,344 kB (24 December, the new chairs) | 1,195,023 / 336, 2,380,939 / 536 |
-| `class-seat` | 181,000 | 119 | 305,000 | 161 | 50,000 | 171,833 / 114, 280,750 / 156, 32,751 kB (24 December, the new chairs) | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 112,000 | 89 | 207,000 | 141 | 52,000 | 74,748 / 68, 134,633 / 103, 32,751 kB (24 December, the new chairs) | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 127,000 | 101 | 234,000 | 138 | 52,000 | 120,714 / 96, 190,936 / 133, 32,751 kB (24 December, the new chairs) | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 116,000 | 104 | 203,000 | 161 | 58,000 | 84,792 / 78, 144,071 / 115, 39,391 kB (24 December, the new chairs) | 1,175,147 / 153, 1,175,147 / 153 |
-| `cafe-seat` | 95,000 | 96 | 191,000 | 129 | 58,000 | 90,838 / 91, 162,151 / 129, 33,798 kB (24 December, the new chairs) | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 59,301 / 59, 116,198 / 92, 31,397 kB (24 December, the new chairs) | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 82,000 | 76 | 173,000 | 106 | 49,000 | 76,180 / 71, 143,191 / 105, 31,397 kB (24 December, the new chairs) | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 74,396 / 62, 136,990 / 98, 36,492 kB (24 December, the new chairs) | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 115,000 | 78 | 216,000 | 120 | 49,000 | 81,010 / 76, 135,118 / 114, 30,900 kB (24 December, with the camera opposite the chair) | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 230,000 | 117 | 324,000 | 185 | 53,500 | 218,934 / 105, 307,815 / 156, 37,295 kB (24 December, the new chairs) | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 265,000 | 135 | 350,000 | 187 | 53,500 | 250,250 / 128, 332,490 / 178, 37,295 kB (24 December, with the camera opposite the chair) | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 127,000 | 87 | 238,000 | 135 | 53,000 | 72,165 / 67, 130,210 / 97, 42,537 kB (24 December, the new chairs) | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 118,000 | 98 | 178,000 | 133 | 53,000 | 111,148 / 93, 173,139 / 124, 36,944 kB (24 December, with the camera opposite the chair) | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 316,000 | 117 | 392,000 | 178 | 48,000 | 300,528 / 100, 372,814 / 139, 31,352 kB (24 December, the new chairs) | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 308,000 | 112 | 399,000 | 153 | 48,000 | 292,990 / 107, 379,487 / 148, 31,352 kB (24 December, the new chairs) | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 148,000 | 107 | 257,000 | 167 | 55,500 | 99,859 / 81, 167,121 / 122, 42,274 kB (24 December, the new chairs) | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 133,000 | 107 | 253,000 | 150 | 55,500 | 125,093 / 102, 203,368 / 145, 36,682 kB (24 December, the new chairs) | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 171,000 | 113 | 310,000 | 173 | 50,000 | 128,161 / 87, 226,642 / 125, 38,169 kB (24 December, the new chairs) | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 151,000 | 107 | 280,000 | 149 | 50,000 | 142,823 / 103, 243,620 / 142, 32,577 kB (24 December, with the camera opposite the chair) | 1,170,441 / 57, 1,170,441 / 57 |
+| `town` | 265,000 | 86 | 460,000 | 110 | 48,000 | 237,203 / 82, 410,258 / 105, 46,612 kB | 246,983 / 92, 485,909 / 155 |
+| `home` | 175,000 | 122 | 175,000 | 122 | 58,500 | 171,140 / 120, 171,140 / 120, 16,841 kB | 12,765 / 80, 25,495 / 139 |
+| `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 276,191 / 90, 485,503 / 117, 45,964 kB | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 305,000 | 114 | 545,000 | 145 | 55,500 | 296,738 / 110, 533,325 / 140, 53,846 kB | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 140,597 / 88, 232,526 / 115, 41,769 kB | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 181,000 | 119 | 305,000 | 161 | 50,000 | 112,964 / 75, 186,283 / 100, 36,177 kB | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 112,000 | 89 | 207,000 | 141 | 52,000 | 88,720 / 68, 136,393 / 88, 41,769 kB | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 127,000 | 101 | 234,000 | 138 | 52,000 | 91,040 / 72, 126,421 / 88, 36,177 kB | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 116,000 | 104 | 203,000 | 161 | 58,000 | 98,895 / 79, 142,215 / 100, 42,817 kB | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 95,000 | 96 | 191,000 | 129 | 58,000 | 73,659 / 69, 105,423 / 87, 37,224 kB | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 73,448 / 61, 118,308 / 81, 34,823 kB | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 102,000 | 80 | 173,000 | 106 | 49,000 | 99,116 / 77, 142,925 / 98, 44,487 kB | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 84,168 / 65, 135,045 / 87, 39,918 kB | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 115,000 | 89 | 216,000 | 120 | 49,000 | 104,038 / 86, 139,519 / 106, 39,994 kB | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 240,000 | 117 | 324,000 | 185 | 53,500 | 234,081 / 107, 311,349 / 145, 40,721 kB | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 265,000 | 135 | 350,000 | 187 | 53,500 | 251,794 / 116, 317,308 / 150, 45,181 kB | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 127,000 | 87 | 238,000 | 135 | 53,000 | 85,544 / 69, 131,432 / 86, 45,962 kB | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 118,000 | 98 | 178,000 | 133 | 53,000 | 73,932 / 64, 112,968 / 80, 40,370 kB | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 328,000 | 117 | 392,000 | 178 | 48,000 | 319,573 / 100, 380,438 / 124, 34,778 kB | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 308,000 | 112 | 399,000 | 153 | 48,000 | 292,785 / 105, 353,724 / 126, 44,442 kB | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 148,000 | 107 | 257,000 | 167 | 55,500 | 116,350 / 83, 173,919 / 111, 45,700 kB | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 133,000 | 107 | 253,000 | 150 | 55,500 | 85,330 / 75, 128,070 / 100, 40,108 kB | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 171,000 | 113 | 310,000 | 173 | 50,000 | 142,332 / 89, 228,112 / 114, 41,595 kB | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 151,000 | 107 | 280,000 | 149 | 50,000 | 149,523 / 95, 234,898 / 118, 40,463 kB | 1,170,441 / 57, 1,170,441 / 57 |
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
 - Only people who are there and in the picture are in the instance buffers (`count`; `userData.seat[k]` says whose seat instance `k` is). An empty seat costs a chair, nothing else.
@@ -140,7 +148,7 @@ Boards, parquet, tiles, bricks, panels, straw mats, stars, dots and the cells of
 
 | Look, 画質 | Pixels per point | Smooth edges | Drawn into |
 |---|---|---|---|
-| くっきり (default), きれい | device, at most 1.5; 1.25 on small screens while a session runs; never more than 4.2 million in all | 4 samples; 2 above 2.5 million pixels or after step 3 of the watchdog | one buffer with 16-bit colour and depth, then glow and colours |
+| くっきり (default), きれい | device, at most 1.5; at most 2 while a session runs (4 to 10 pictures a second then, and the student looks at the own figure for 25 minutes); never more than 4.2 million in all | 4 samples; 2 above 2.5 million pixels or after step 3 of the watchdog | one buffer with 16-bit colour and depth, then glow and colours |
 | くっきり, かるい | 1 | by the canvas itself | the canvas, no effects |
 | レトロ | exactly 1/2 of the device's (1/3 from 2.5 pixels a point) | none, the steps are the look (かるい: by the canvas) | as above |
 
@@ -148,7 +156,7 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 
 - Draw calls and triangles: none more (`budget.mjs scenes` before and after).
 - Fill: every pixel's colour is still computed once; only pixels on an edge are stored in several versions. After the scene and after the glow the versions are put together: two extra copies of the picture.
-- Memory: 48 bytes a pixel instead of 12 for this buffer. Phone 390x844: 585x1266 pixels, 36 MB instead of 9; PC 1280x800: 1920x1200, 111 MB with 4 samples; the largest picture (4.2 million, 2 samples) 101 MB. The first buffer has no depth any more and only exists in レトロ.
+- Memory: 48 bytes a pixel instead of 12 for this buffer. Phone 390x844: 585x1266 pixels, 36 MB instead of 9 (during a session 780x1688, 63 MB); PC 1280x800: 1920x1200, 111 MB with 4 samples; the largest picture (4.2 million, 2 samples) 101 MB. The first buffer has no depth any more and only exists in レトロ.
 - The canvas never smooths a second time in きれい. A canvas cannot change that later, so a change of the quality between きれい and かるい makes a new one; a change of the look does not.
 
 ## Bright things and the pictures in the windows
@@ -158,11 +166,11 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 - `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon and for a sun brighter than its sky on five screens. A sun or moon that would be cut by the upper edge comes down by at most 3 degrees.
 - Light on a floor (`floorLight`, used by `pools`) multiplies the colour of the floor in きれい, so that grass stays green; in かるい it is added.
 - `skyTex` draws the sky in a window for the time of day (stars and the Milky Way at night, clouds by day): 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
-- The largest picture of every scene is the sheet with the faces, 3584x2048 points (39 MB).
+- The largest picture of the people is the sheet with the faces, 1792x1536 points (15 MB; one figure alone, in the creator: 11 MB). Every thing that somebody near wears adds 1.4 MB, small ones less.
 
 ## The camera
 
-- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (23 m) and `HOLD` (9 m, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house stands between the camera and my head, the camera looks from higher up.
+- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (17 m, looking down by 17 degrees; it was 23 m and 30 until December 2026) and `HOLD` (6.8 m and 9 degrees, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house stands between the camera and my head, the camera looks from higher up; trees and the arch of the gate melt where they cover me, small things of the square (signpost, lamps, letter box) go as a whole (`stepAside` in js/app/town.js, no draw call more; not in かるい).
 - The first town of a visit comes down slowly for 5.5 s; a touch, a key or the wheel ends that; not with less motion. It is counted by pictures, so a slow first picture does not swallow it.
 - **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`.
 - **The ground around a room** (`landUnder`) is one draw call with 2 triangles and no picture: the colour of the room, a soft shadow at the foot of its walls, no edge. Under the night train it is a landscape that passes. It is only drawn from above, never from a seat.
@@ -202,7 +210,7 @@ The graphics context can go away at any moment, also in the middle of building (
 - The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
 - In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in js/app/files3d.js makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
 - **On the ground** (`standOn` in js/app/scene3d.js): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
-- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/people/body.js) and a bar under the feet: every chair of a room has one at .327 (`foot` in js/chairs.js). Check: `node tools/chairtest.mjs`.
+- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`SKIRT` and `LAP` in js/people/look.js) and a bar under the feet: every chair of a room has one at .327 (`foot` in js/chairs.js). Check: `node tools/chairtest.mjs`.
 
 ## The town shows who studies
 
@@ -233,7 +241,7 @@ Everything new in the town is without a picture. A corner carries four numbers (
 
 `tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, props, the town) or 16 bits (older village: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
 
-Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` builds all parts of the people (`tools/blender/people/`, 118 kinds) and packs them into two files with `tools/pack-people.mjs`: places in steps of 0.24 mm, thinned by what stays within a millimetre, the whole file squeezed with gzip (`openGLB` opens it), because GitHub Pages does not compress .glb; `kit.glb` and `town.glb` both come from `town.py`.
+Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `folk` builds all parts of the people (`tools/models/folk/`, `tools/blender/folk/`) and packs them with `tools/pack-folk.mjs`: places in steps of 0.12 mm, four grey pictures in one WebP, the whole file squeezed with gzip (`openGLB` opens it), because GitHub Pages does not compress .glb; `kit.glb` and `town.glb` both come from `town.py`.
 
 Tools, development only (`cd tools && npm install`): gltfpack, meshoptimizer and glTF Transform (MIT), sharp (Apache-2.0). In the app the files are read by three.js's own `meshopt_decoder.module.js`, same version as three itself (both in `vendor/`).
 

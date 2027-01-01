@@ -1,43 +1,48 @@
 ---
 name: focusfamily-character-design
-description: What Focusfamily's people must look like — proportions, faces, hair, clothes, hats, colours, poses, the view from behind at the seat, and what counts as finished. Read it before any change to a hairstyle, garment, hat, face, mood, pose, avatar option or character material (tools/blender/people, js/chibi.js, js/people/, js/avatar.js, assets/chibi.glb, assets/wardrobe.glb), together with focusfamily-character-production (how it is made).
+description: What Focusfamily's people must look like — four heads tall with a drawn face, proportions, hair, clothes, hats, colours, poses, the view from behind at the seat, and what counts as finished. Read it before any change to a hairstyle, garment, hat, face, mood, pose, avatar option or character material (tools/blender/folk, tools/models/folk, js/chibi.js, js/people/, js/avatar.js, assets/folk.glb, assets/folk/), together with focusfamily-character-production (how it is made).
 ---
 
 # How the people look
 
-The people were made new in December 2026. The person who owns the app said on 24 December: every building, icon and button, 特にキャラクタ, shall change, and become the cute design that everybody wants. This look is ours: a drawn storybook figure, made by code. Never take shapes, faces, hair or outfits from another game or app, never use a generator for pictures or models.
+The person who owns the app chose this direction on 28 December 2026: 「B 4頭身で作る」. Students of junior high and high school, **four heads tall, with a drawn anime face**, soft cloth and a fine line round them. They are ours: never take a shape, face, hair or outfit from a game, an anime, a film or another app, never write the name of one into a text or a prompt, and never let somebody look like a figure of one.
 
 ## The figure
-- About **2.25 heads tall** (hair included), big round head that is widest just under the eyes and ends in a small round chin, slim body, small hands and feet. All measures: `tools/blender/people/common/base.py`; the numbers that are checked: `docs/character/model-sheet.json`.
-- Standing 1.44 to 1.62 m with hair. On a chair everybody's head is at the same height (seat .505, table .77, soles on a bar at .327).
-- No question for a sex anywhere. Calm looks and cute looks stand side by side.
+- 1.56 m tall with hair, head about a quarter of it, a slim neck, narrow shoulders, long legs, hands with five fingers. All measures: `REST` in `js/people/bones.js`; what is checked: `docs/character/model-sheet.json`.
+- Modest, everyday and school clothes of real students. Skirts to the knee, tops that cover the waist in every pose, nothing tight, nothing that shows a body.
+- On a chair everybody's head is at the same height (seat .505, table .78, soles on a bar at .185).
+- No question for a sex anywhere. Calm looks and cute looks stand side by side; every thing suits everybody.
 
 ## The face carries the charm
-- It is drawn into the skin by `js/people/face.js`: 6 shapes of eyes, 7 moods (`open blink focus happy calm surprised sleepy`), brows, mouths, cheeks. Never eyes made of balls.
-- Big eyes with a strong upper lid, a dark upper half and a light lower half of the iris, two points of light, a small warm smile. A little blush low and outside.
+- It is drawn into the skin by `js/people/face.js`: 6 shapes of eyes, 7 moods (`open blink focus happy calm surprised sleepy`), brows, mouths, cheeks. Clean lines, a dark upper lid, an iris that is light below, two points of light, a small warm smile, a little blush.
+- Single lashes only for eyes 1, 3 and 4. Whoever has never chosen gets eyes without them, girls and boys alike.
 - `focus` is the face of somebody who studies: lids a little lower, eyes on the page, content. Never angry, never tired.
-- The fringe ends above the eyes (at most 8 % of an eye is covered). Eyes and mouth must be read in a picture of **40 px** (`js/faces.js`, view `bust`) and on the darkest and the lightest skin.
+- Eyes and mouth must be read in a picture of **40 px** (`js/faces.js`, view `bust`) and on the darkest and the lightest skin.
 
 ## Hair
-- Single locks in three widths with few large soft tips that turn the same way; a broken ring of light; tips lighter than the roots. No helmet, no zigzag, no thin lock that starts in the open, no dark slit between the layers.
+- Large, overlapping locks with a clear flow, a few narrow ones over the valleys, fine painted hairs, one soft band of light round the head, tips lighter than the roots. No helmet, no loose tiles, no single hair standing up, no star of spikes, no spike before the eyes.
 - **From behind is the view that a student has for the whole session.** A hair is finished only when its back is as lovely as its front.
-- Hair goes under every hat by itself (`ffPress`). Nobody makes a second version of a hair.
+- Hair goes under every hat by itself (`ffHat`). Nobody makes a second version of a hair.
+- Look at it in gold and white (dark hair hides mistakes) and in black.
+- Without a choice of their own the eyes take a colour that goes with the hair; on dark skin they are hazel (`eyeFor` in `js/avatar.js`), other colours shine there like lamps.
 
 ## Clothes, hats, things
-- Clear forms that can be read when small: collar, hem, cuff, one mark. White cloth has shade in lavender, black cloth is a dark blue or brown, never pure black or white.
-- Hats are soft and round. No dents, no flat facets, no dark creases: look from behind at 45 degrees. Brows stay free.
-- Nothing pokes through: hem and hand while walking, heel and trousers, skirt and seat, hair and chair, hood and hair.
-- A bib comes with its trousers (`ff_with`); a jacket closes over it (`ff_over`).
+- The same tailor for everything: beside the blazer, the varsity jacket, the hoodie and the gakuran nobody may find the new one. Painted folds in two tones, clean seams, few details that can be read at 100 pixels, one clear idea a thing.
+- White cloth has a light blue-grey shade, black cloth is a dark blue. Cloth never has the colour of skin (`tools/clothcheck.mjs`).
+- No letters, no brand marks (never three stripes), no crest. The mark of the app's own clothes is a small gold star.
+- Nothing pokes through: skirt and seat, hair and hood, bag and coat, straps and overall, sleeve and table, no skin at the belly when an arm goes up.
+- On a chair a hem lies on the lap, it never stands inside a thigh. Hands go only into pockets that are drawn there. On straw mats nobody wears shoes. What goes under what: `docs/character/people.md`.
+- Hats: brows stay free, soft and round, no dents; look from behind at 45 degrees.
 
 ## Light
-Two steps (light and shade) with a short soft edge, warm rose in the shade of skin, lilac in the shade of cloth, the colour of the hair deeper in its own shade. The figure takes the light of the scene: noon, golden evening, night with lamps. Faces must stay warm and readable at night. No shine on faces, no plastic.
+Two steps (light and shade) with a short soft edge, warm in the shade of skin, lilac in the shade of cloth. The figure takes the light of the scene: noon, golden evening, night with lamps. Faces must stay warm and readable at night. No shine on faces, no plastic.
 
 ## Words
 Names in the closet are Japanese, short and easy. Ids and saved colours never change (`docs/character/people.md`).
 
 ## Finished when
-1. seen standing, walking, at a desk; from the front, the side, 45 degrees behind and behind; by day, 17 and 20 o'clock;
-2. seen on light, middle and dark skin, with dark, middle and light hair;
+1. seen standing, walking, at a desk with all three cameras, on a chair, reading, waving; from the front, 45 degrees, the side, 45 degrees behind and behind; by day, 17 and 20 o'clock;
+2. seen in every colour of its palette, in black and white, on light, middle and dark skin;
 3. seen small (40 px, and across a room);
 4. `sh tools/char-gate.sh` is green and the weights of `docs/design/3d-budget.md` hold;
-5. somebody who sees only the pictures finds nothing that is stiff, cut, poking through, too dark or strange.
+5. somebody who sees only the pictures finds nothing that is stiff, cut, poking through, too dark or strange, and nobody is reminded of a figure they know.

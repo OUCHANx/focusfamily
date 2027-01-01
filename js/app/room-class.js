@@ -446,7 +446,7 @@ function classroom(site) {
 			kit = (name, w, h, d, mat) => mk(kitGeo(name, w, h, d), soft(mat, kitGeo(name, w, h, d))),
 			top = kit("top", 0.65, 0.065, 0.46, WM(K.woodP)),
 			shelf = mk(rbox(0.5, 0.11, 0.36), M("#a9c1dd")),
-			legs = kit("legs", 0.62, 0.7, 0.44, metal),
+			legs = kit("legs", 0.62, 0.716, 0.44, metal),
 			bag = mk(rbox(0.1, 0.3, 0.34), M("#ffffff")),
 			put = (m, i, s, lx, ly, lz) => {
 				const c = Math.cos(s.ry),
@@ -459,9 +459,9 @@ function classroom(site) {
 			bc = new THREE.Color(),
 			bags = [K.navy, K.coral, K.teal, K.yellow, K.peri];
 		SEATS.forEach((s, i) => {
-			put(top, i, s, 0, 0.7375, s.bz);
+			put(top, i, s, 0, 0.7475, s.bz);
 			put(shelf, i, s, 0, 0.62, s.bz);
-			put(legs, i, s, 0, 0.35, s.bz);
+			put(legs, i, s, 0, 0.358, s.bz);
 			put(bag, i, s, 0.35, i % 3 !== 1 ? 0.48 : -9, s.bz);
 			bag.setColorAt(i, bc.set(bags[i % 5]));
 		});

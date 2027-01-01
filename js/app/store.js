@@ -182,10 +182,10 @@ const store = {
 		return x;
 	},
 	/* ---- the first moment after sleep ----
-	   A phone puts a tab to sleep and wakes it up again, and meanwhile the student has gone on in another tab. What was written there reaches this page only some milliseconds after it runs again (measured: up to 26). Before that it reads old things:
-	   it would record a session that has long been ended there, and its old list would go over the new one. So for a third of a second it decides nothing about the session (Tabs.mine, saveS, check), and what is shared is written only after that (late).
-	   A page that is not seen gets its timers once a second at the best and once a minute at the worst. A page that is seen can only be so busy that it stands still, and whoever takes its session over meanwhile and
-	   changes it needs longer than five seconds for that. */
+	   A phone puts a tab to sleep and wakes it up, and meanwhile the student has gone on in another tab. What was written there reaches this page only some milliseconds after it runs again (measured: up to 26). Until then
+	   it would record a session that has long been ended, and its old list would go over the new one. So for a third of a second it decides nothing about the session (Tabs.mine, saveS, check) and writes what is shared
+	   only after that (late). A page not seen gets its timers once a second at best, once a minute at worst. A page that is seen can only stand still while it is busy, and whoever takes its session over needs
+	   longer than five seconds for that. */
 	beat: performance.now() /* when it last ran */,
 	dark: document.hidden,
 	rouse: null /* a promise, as long as that moment lasts */,

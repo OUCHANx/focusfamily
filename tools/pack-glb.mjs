@@ -4,6 +4,7 @@
    Node names, places, materials and extras stay as they are, so the app code reads a packed file like a plain one (see loadGLB in js/app/files3d.js).
      node pack-glb.mjs [name ...]      from tools/build/<name>.glb or tools/models/<name>.glb into assets/   (no name: all)
      node pack-glb.mjs compare <a.glb> <b.glb>     are these the same shapes? (two plain files)
+   The people have a packer of their own: tools/pack-folk.mjs.
    Blender cannot open the packed files: look at tools/build/ or tools/models/ instead. */
 import fs from "fs";
 import path from "path";
@@ -11,8 +12,6 @@ import zlib from "zlib";
 import {execFileSync} from "child_process";
 import {fileURLToPath, pathToFileURL} from "url";
 import {packClay} from "./pack-clay.mjs";
-import {packPeople, part} from "./pack-people.mjs";
-import {CROWD, normalize, outfitOf, byId} from "../js/avatar.js";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
 /* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
    shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in js/app/files3d.js makes them grey again;
@@ -21,9 +20,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE
 const TOWN = path.join(HERE, "blender", "town", "out"), HOUSES = ["cafe", "bloom", "school", "green", "light", "station", "wa", "roof", "night", "obs"];
 export const FILES = {
 	houses: {out: "houses.glb", clay: HOUSES},
-	/* all parts of the people, and a simple shape of each for far away (tools/blender/people/) */
-	chibi: {out: "chibi.glb", people: 1},
-	wardrobe: {out: "wardrobe.glb", people: 2},
 	/* square, water, trees, rails, train and the country outside: tools/blender/town/houses/plaza.py */
 	plaza: {out: "plaza.glb", clay: ["plaza"]},
 	/* My Home: the house of the student, everything the shop sells for the garden, and the small houses and trees that stand far away: tools/blender/town/houses/home.py */
@@ -39,7 +35,7 @@ export function glbInfo(file) {
 	const z = fs.readFileSync(file), b = z[0] === 0x1f ? zlib.gunzipSync(z) : z, j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), r = {bytes: z.length, tris: 0, verts: 0, mats: (j.materials || []).length, shapes: {}, blank: []};
 	/* triangles without any area (two corners in one place) draw nothing and are left out when packing */
 	const bin = 20 + b.readUInt32LE(12) + 8, view = (i, T) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0); return new T(b.buffer.slice(b.byteOffset + o, b.byteOffset + o + v.byteLength)); };
-	const flat = p => { if (packed) return 0; const x = view(p.indices, j.accessors[p.indices].componentType === 5125 ? Uint32Array : Uint16Array), v = view(p.attributes.POSITION, Float32Array), N = j.accessors[p.indices].count, same = (a, c) => v[a * 3] === v[c * 3] && v[a * 3 + 1] === v[c * 3 + 1] && v[a * 3 + 2] === v[c * 3 + 2];
+	const flat = p => { if (packed || p.indices == null) return 0; const x = view(p.indices, j.accessors[p.indices].componentType === 5125 ? Uint32Array : Uint16Array), v = view(p.attributes.POSITION, Float32Array), N = j.accessors[p.indices].count, same = (a, c) => v[a * 3] === v[c * 3] && v[a * 3 + 1] === v[c * 3 + 1] && v[a * 3 + 2] === v[c * 3 + 2];
 		let k = 0; for (let i = 0; i < N; i += 3) if (same(x[i], x[i + 1]) || same(x[i + 1], x[i + 2]) || same(x[i], x[i + 2])) k++; return k; };
 	const packed = (j.extensionsUsed || []).includes("EXT_meshopt_compression");
 	for (const n of j.nodes || []) {
@@ -47,9 +43,10 @@ export function glbInfo(file) {
 		const s = {tris: 0, flat: 0, verts: 0, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9]};
 		for (const p of j.meshes[n.mesh].primitives) {
 			const a = j.accessors[p.attributes.POSITION];
+			if (!a?.min) continue; /* folk.glb keeps its people in its own numbers: tools/pack-folk.mjs prints their triangles */
 			/* "matt" is white by itself: its colours stand at the corners. Without them a house is white (that happened to the library) */
 			if (j.materials?.[p.material]?.name === "matt" && p.attributes.COLOR_0 == null) r.blank.push(n.name);
-			s.tris += j.accessors[p.indices].count / 3; s.flat += flat(p); s.verts += a.count;
+			s.tris += (p.indices == null ? a.count : j.accessors[p.indices].count) / 3; s.flat += flat(p); s.verts += a.count;
 			for (let i = 0; i < 3; i++) { s.min[i] = Math.min(s.min[i], a.min[i]); s.max[i] = Math.max(s.max[i], a.max[i]); }
 		}
 		if (n.scale) for (const k of ["min", "max"]) s[k] = s[k].map((v, i) => v * n.scale[i]);
@@ -88,24 +85,7 @@ async function packTown(name) {
 	if (bad.length) throw Error(name + ": " + bad.join("; "));
 	return {name, out: "assets/" + c.out, plain: all.reduce((s, x) => s + x.bytes, 0), packed: b.bytes, tris: b.tris, shapes: Object.keys(b.shapes).length, mats: b.mats};
 }
-/* the people: what the looks of other people need (CROWD in js/avatar.js) is one file, everything else a second one that is only fetched when somebody wears it or opens the closet */
-export function partsOfPeople() {
-	const dir = path.join(HERE, "blender", "people", "out"), all = fs.readdirSync(dir).filter(f => /^[a-z]\w*\.glb$/.test(f)).map(f => f.slice(0, -4)), have = new Set(all), extras = n => part(path.join(dir, n + ".glb")).extras,
-		first = new Set(["head", "hand", "hand_open", "hand_grip", "desk_book", "seat_footrest", "hold_pencil"]);
-	for (const x of [{}, ...CROWD.map(x => ({v: 2, ...x}))]) {
-		const a = normalize(x), o = outfitOf(a), top = "top_" + o.top, low = have.has("hips_" + o.bottom) ? "hips_" + o.bottom : "skirt_" + o.bottom;
-		if (byId(a.hair.id)) first.add(byId(a.hair.id).part);
-		for (const n of [top, "arm_" + (o.arm || extras(top).ff_arm || o.top), low, "leg_" + (o.legs || (low.startsWith("skirt") ? "sock" : o.bottom)), "shoe_" + o.shoe, extras(low).ff_with, ...o.extras.map(e => e.part)]) if (n) { if (!have.has(n)) throw Error("people: no part " + n); first.add(n); }
-	}
-	/* ともる as a figure is not in the app yet */
-	return [all.filter(n => first.has(n)), all.filter(n => !first.has(n) && !n.startsWith("tomoru"))].map(l => l.map(n => path.join(dir, n + ".glb")));
-}
-async function packWorn(name) {
-	const c = FILES[name], src = partsOfPeople()[c.people - 1], out = path.join(ROOT, "assets", c.out), sum = await packPeople(src, out), b = glbInfo(out);
-	return {name, out: "assets/" + c.out, plain: src.reduce((s, f) => s + fs.statSync(f).size, 0), packed: b.bytes, tris: b.tris, shapes: Object.keys(sum).length, mats: b.mats};
-}
 async function pack(name) {
-	if (FILES[name].people) return packWorn(name);
 	const [{NodeIO}, {ALL_EXTENSIONS}, {prune, textureCompress}, {default: sharp}] = await Promise.all(["@gltf-transform/core", "@gltf-transform/extensions", "@gltf-transform/functions", "sharp"].map(m => import(m)));
 	if (FILES[name].clay) return packTown(name);
 	const c = FILES[name], src = plainFile(name), out = path.join(ROOT, "assets", c.out);

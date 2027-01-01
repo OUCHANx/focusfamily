@@ -27,6 +27,8 @@ async function open([width, height], motion = "no-preference", prefs = {}) {
 }
 const view = p => p.evaluate(() => window.__ff.Map3D.view());
 const still = p => p.waitForFunction(() => { const v = window.__ff.Map3D.view?.(); if (!v) return false; const k = v.eye.concat(v.at).map(x => x.toFixed(2)).join(), n = performance.now(); if (window.__k !== k) { window.__k = k; window.__kt = n; } return n - window.__kt > 1800; }, null, {timeout: 90000, polling: 100});
+/* how far it stands from my character while walking and close by (town in js/app/scene3d.js) */
+const WALK = 17, HOLD = 6.8;
 /* the camera has arrived at a distance, with my character in the middle */
 const at = (p, d) => p.waitForFunction(d => { const v = window.__ff.Map3D.view(); return Math.abs(v.d - d) < 0.3 && Math.hypot(v.at[0] - v.me[0], v.at[2] - v.me[1]) < 0.5; }, d, {timeout: 40000}).catch(() => {});
 /* a point of the bare ground: the picture itself, no button and no house */
@@ -60,20 +62,20 @@ if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 3
 	/* nearer: a tap on the ground brings the camera to my character, a tap on the name still nearer */
 	if (size[1] > 500) {
 		const v = await view(p);
-		await tap(p, size[0] / 2, s.middle[1] + size[1] * 0.07); await at(p, 23); await still(p);
+		await tap(p, size[0] / 2, s.middle[1] + size[1] * 0.07); await at(p, WALK); await still(p);
 		const w = await view(p), m1 = await p.evaluate(() => window.__ff.Map3D.shown().me), t1 = await tagOf(p, "#tags .me");
 		say(w.d < v.d / 3 && Math.hypot(w.at[0] - w.me[0], w.at[2] - w.me[1]) < 1, `${name}: a tap on the ground: my character in the middle`, `d ${w.d.toFixed(0)}`);
 		say(m1.h > size[1] * 0.14, `${name}: my character is ${Math.round(m1.h)} points high while walking`);
 		await p.screenshot({path: path.join(OUT, `walk-${name}.png`)});
 		if (!t1) say(false, `${name}: my name tag`);
 		else {
-			await tap(p, t1.x, t1.y); await at(p, 9); await still(p); await wait(400);
+			await tap(p, t1.x, t1.y); await at(p, HOLD); await still(p); await wait(400);
 			const m2 = await p.evaluate(() => window.__ff.Map3D.shown().me), t2 = await tagOf(p, "#tags .me");
 			await p.screenshot({path: path.join(OUT, `near-${name}.png`)});
 			say(m2.h > size[1] * 0.33 && m2.t > 0 && m2.b < size[1], `${name}: a tap on my name: ${Math.round(m2.h)} points high`);
 			say(t2 && Math.abs(t2.h - t1.h) < 1, `${name}: the name tag keeps its size`, t2 && `${t1.h} ${t2.h}`);
 			/* it follows, at the same distance */
-			await p.evaluate(() => { const M = window.__ff.Map3D; M.W.x = 0; M.W.z = 15; M.W.go(); }); await at(p, 9);
+			await p.evaluate(() => { const M = window.__ff.Map3D; M.W.x = 0; M.W.z = 15; M.W.go(); }); await at(p, HOLD);
 			const n = await view(p);
 			await p.keyboard.down("ArrowRight"); await p.waitForFunction(x => Math.abs(window.__ff.Map3D.view().me[0] - x) > 1.5, n.me[0], {timeout: 20000}).catch(() => {}); await p.keyboard.up("ArrowRight"); await still(p);
 			const f = await view(p);
@@ -84,7 +86,7 @@ if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 3
 			say(deg(c) > deg(f) + 10, `${name}: behind a house the camera looks from higher up`, `${deg(f).toFixed(0)} to ${deg(c).toFixed(0)} degrees`);
 			await p.screenshot({path: path.join(OUT, `house-${name}.png`)});
 			const t3 = await tagOf(p, "#tags .me");
-			if (t3) { await tap(p, t3.x, t3.y); await at(p, 23); say(Math.abs((await view(p)).d - w.d) < 0.5, `${name}: a second tap goes back`); }
+			if (t3) { await tap(p, t3.x, t3.y); await at(p, WALK); say(Math.abs((await view(p)).d - w.d) < 0.5, `${name}: a second tap goes back`); }
 		}
 	}
 	say(!p.errs.length, `${name}: no errors`, p.errs.slice(0, 2).join(" | "));

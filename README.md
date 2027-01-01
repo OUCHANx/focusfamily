@@ -93,7 +93,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 
 13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 より後を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql`、`supabase/schema15.sql`、`supabase/schema16.sql` の順でもう一度 Run します。足りないファイルや順番の間違いは、運営の画面（`admin.html`）のいちばん上に出ます。
 
-**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。そのデータベースにまだ足りないファイルだけが、順番に入っています（2026年12月24日に `supabase/schema14.sql` まで終わったので、いまは `supabase/schema15.sql` と `supabase/schema16.sql` が入っています）。先に `main` に入れてサイトが新しくなってから、Run します。
+**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。そのデータベースにまだ足りないファイルだけが、順番に入っています（2026年12月26日に `supabase/schema16.sql` まで終わったので、いまは足りないものはありません）。先に `main` に入れてサイトが新しくなってから、Run します。
 
 `supabase/schema*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` と `supabase/update.sql` を作り直します。新しい設定は、いつも次の番号のファイルになります。
 
@@ -109,6 +109,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 ## 使っているもの
 - three.js（MIT）、supabase-js（MIT）、文字の形 M PLUS Rounded 1c・Nunito・Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
 - KayKit の3D部品（Kay Lousberg、CC0）
+- キャラクターの一部（頭、2つの髪型、制服のブレザーなど）は、AIの助けをかりて作った形を、自分たちで直したものです。骨組み、顔、ほかの服と髪型は自分たちのプログラムで作っています
 - ほかの絵と3Dは自分たちで作ったものです。作り方と使える条件は `CLAUDE.md` の「Third-party assets」に書いてあります
 
 このプログラムと絵を、ほかの人が使ってよいという許可はまだ決めていません（ライセンスのファイルがありません）。

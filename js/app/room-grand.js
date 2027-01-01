@@ -276,12 +276,12 @@ function grandRoom(site) {
 			const x = (tx + 180 - 600) / 40,
 				z = (cy - 400) / 40;
 			table(x, z, 9, 1.1, wood, woodL);
-			box(8.8, 0.03, 0.86, green, x, 0.78, z).userData.noCast = 1;
+			box(8.8, 0.03, 0.86, green, x, 0.7665, z).userData.noCast = 1;
 			const f = (j + (tx > 100 ? 1 : 0)) % 3;
 			T.push(
 				...vaseP(
 					x,
-					0.795,
+					0.7815,
 					z,
 					[K.white, K.coral, K.gold][f],
 					[

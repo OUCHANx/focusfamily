@@ -333,7 +333,7 @@ function greenRoom(site) {
 	/* long tables with a runner of cloth */
 	for (const [k, tz] of [-3, 0.7, 4.4].entries()) {
 		table(0, tz, 7.6, 0.95, top, white);
-		box(7.1, 0.012, 0.26, M([K.mintL, "#ffd0bd", "#fff0b8"][k]), 0, 0.785, tz).userData.noCast = 1;
+		box(7.1, 0.012, 0.26, M([K.mintL, "#ffd0bd", "#fff0b8"][k]), 0, 0.7755, tz).userData.noCast = 1;
 		thing(
 			[-3.35, 0, 3.35].flatMap((x, j) =>
 				vaseP(
@@ -350,7 +350,7 @@ function greenRoom(site) {
 				)
 			),
 			0,
-			0.79,
+			0.781,
 			tz
 		);
 	}

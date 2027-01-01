@@ -18,6 +18,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `statecheck.mjs` | GitHub | S | what the student changes is kept on the device, and only one function says where the student is |
 | `htmlcheck.mjs` | GitHub | S | no word that a person wrote, the server sent or the device saved can become a part of the page |
 | `csscheck.mjs` | GitHub | S | colours, shadows and widths come from the one place where they are kept |
+| `clothcheck.mjs` | GitHub | S | no cloth looks like bare skin: every thing in every colour on every skin |
 | `docstest.mjs` | GitHub | S | README, `docs/architecture.md` and this page fit the files |
 | `publish.mjs` | GitHub | S | every file is either needed by the site or named as not needed |
 | `workertest.mjs` | GitHub | S | the offline worker, with a stand-in browser |
@@ -76,8 +77,8 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `furntest.mjs` | by hand: furniture | L | nobody walks through furniture |
 | `chairtest.mjs` | by hand: chairs, people | M | colours of the chairs, soles and hands where they belong |
 | `folktest.mjs` | by hand: `js/folk.js` | M | the people in the streets |
-| `char-gate.sh` | by hand: every change of the people | S | the gate for characters: the parts (needs Python with bpy) and `peoplecheck.mjs` |
-| `peoplecheck.mjs` | by hand: `assets/chibi.glb`, `assets/wardrobe.glb` | S | every part is there and fits `docs/character/model-sheet.json` |
+| `char-gate.sh` | by hand: every change of the people | S | the gate for characters: `peoplecheck.mjs` and `clothcheck.mjs` |
+| `peoplecheck.mjs` | by hand: `assets/folk.glb`, `assets/folk/` | S | everything of the catalogue has its own part near and far, triangles and weights fit `docs/character/model-sheet.json`, pictures of the closet, looks saved by older versions |
 
 ## Pictures and numbers to look at
 They say nothing about right or wrong.
@@ -88,7 +89,7 @@ They say nothing about right or wrong.
 | `portrait.mjs` | people in a room from close, with the front camera |
 | `townshot.mjs` | one place of the town from close |
 | `hovertest.mjs` | the name of a building under the mouse |
-| `charlab.mjs` | people without the app: all looks, at the desk, from far |
+| `charlab.mjs` | people without the app: all looks, at the desk, from far; `chair=grand` puts a real chair under them, `who=eyes:campus` shows all eyes (all words: `charlab.html`) |
 | `parts.html` | the shared parts of all screens, in a browser |
 | `typo.mjs` | which letters, sizes, corners and button heights the main screens use, counted |
 
@@ -105,9 +106,9 @@ They write files of the app. Look at `git diff` afterwards.
 | `cssdead.mjs` | with `--write` it takes rules nobody uses out of the style sheet; without, it only names them |
 | `build-assets.sh` | the 3D files, with Blender and the three packers below |
 | `pack-glb.mjs` | packs a 3D file; called by `build-assets.sh` |
+| `pack-folk.mjs` | packs the parts of the people four heads tall into `assets/folk.glb` and `assets/folk/` (docs/character/people.md); `!!` = a plate of that part is turned inside out |
 | `pack-clay.mjs` | the same for the town |
-| `pack-people.mjs` | the same for the people |
-| `skinshots.mjs` | pictures of the closet, `assets/skins/` and `assets/wear/` |
+| `skinshots.mjs` | pictures of the closet and the creator: `assets/skins/` (one a set), `assets/wear/` (one strip a kind of thing; `wear_face` = eyes, brows, mouths, cheeks, heights, builds). Names behind the command: only those |
 | `itemshots.mjs` | pictures of the furniture, `assets/items/` |
 | `pageshots.mjs` | pictures of the pages beside the app, `assets/pages/` |
 | `og.mjs` | the picture of a shared link, `assets/og.jpg` |
@@ -118,7 +119,7 @@ They write files of the app. Look at `git diff` afterwards.
 | `letters.py` | the letters and clock faces of 文字のきせかえ, the signs of the places |
 
 ## Helpers
-Used by the tools above, never run by themselves (`mock-supabase.mjs` can be). Folders: `tools/blender/` (scripts for the 3D files), `tools/models/` (plain masters), `tools/pages/` (texts of the pages), `tools/fixtures/` (saved data of students for the checks), `tools/vendor/` (versions for `vendor.mjs`).
+Used by the tools above, never run by themselves (`mock-supabase.mjs` can be). Folders: `tools/blender/` (scripts for the 3D files; the people and their clothes: `tools/blender/folk/`, kits in `tools/blender/folk/common/`, handbook `tools/blender/folk/README.md`), `tools/models/` (plain masters), `tools/pages/` (texts of the pages), `tools/fixtures/` (saved data of students for the checks), `tools/vendor/` (versions for `vendor.mjs`).
 
 | Tool | What it does |
 |---|---|

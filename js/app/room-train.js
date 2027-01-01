@@ -143,8 +143,8 @@ function trainRoom(site) {
 	/* tables for four at every window */
 	for (const xb of [-6, 0, 6])
 		for (const sd of [-1, 1]) {
-			piece("top", 0.9, 0.07, 1.3, top, xb, 0.735, sd * 1.15);
-			piece("foot", 0.6, 0.7, 0.6, gold, xb, 0.35, sd * 1.15);
+			piece("top", 0.9, 0.07, 1.3, top, xb, 0.745, sd * 1.15);
+			piece("foot", 0.6, 0.71, 0.6, gold, xb, 0.355, sd * 1.15);
 		}
 	thing(
 		[-6, 0, 6].flatMap((x, k) =>
@@ -164,7 +164,7 @@ function trainRoom(site) {
 			)
 		),
 		0,
-		0.77,
+		0.78,
 		0
 	);
 	/* both ends: a door with a round window and a gold star */

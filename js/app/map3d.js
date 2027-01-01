@@ -170,9 +170,9 @@ function glHost(THREE, light) {
 	return (GL3 = h);
 }
 /* ---------- shapes that never move are drawn together ----------
-   Every plain shape of the scenery becomes part of one big shape per material (its colour goes into the corners), so a room needs tens of draw calls instead of
-   hundreds. Walls that hide keep their own group; so does everything below a group marked userData.unit (a building: outside the view it is skipped as a whole)
-   or userData.moves (a train car). Returns the single shapes, now out of the scene: the camera of a seated view still asks them what is in its way. */
+   Every plain shape of the scenery goes into one big shape per material (its colour into the corners): tens of draw calls a room instead of hundreds.
+   Walls that hide keep their own group, and so does everything below userData.unit (a building, skipped as a whole outside the view) or userData.moves (a train car).
+   Returns the single shapes, now out of the scene: the camera of a seated view still asks them what is in its way. */
 const stillKey = m =>
 	[
 		m.type,
@@ -339,24 +339,7 @@ function coarse(THREE, g, cell) {
 	return f;
 }
 /* ---------- the four times of day ----------
-   One table for the town, My Home and every window. The clock is the student's own. Colours as they are seen from the ground:
-     sky    straight up, half-way, low, at the horizon         fog    the far end of the town
-     haze   what the hills behind the town melt into, and how much the very edge of the land does so too, 0 to 1
-     rim    My Home: how much of the light behind them the ridges of the hills catch, how much mist lies at their feet
-     hemi   light from the sky, light from the ground, strength sun    colour, strength, where it stands (at night: the moonlight)
-     fill   how much light the bright square throws back at house fronts that turn away from the sun        shadow  how dark shadows are, 0 to 1
-     land   what lawns and paths are multiplied with; things: everything that stands on them
-     lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
-     stars  0 to 1
-     heap   the clouds under the open sky: light side, side in shade, amount        air  what petals, leaves, snow and birds are multiplied with
-     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right (between two hills in the opening view) and above the horizon in degrees; moon: 1 draws it as a sickle
-   What belongs to the rooms:
-     view   the sky in a window: straight up, half-way, low, at the horizon; its clouds: light, middle, shade
-     hills  far and near hills in a window                      sea    far water, near water, what glitters on it, how much
-     pane   how bright the picture in a window is               paper  light behind paper windows, how strong
-     room   the shade of a room (from above, from below, strength), its main light (sun through the windows, at night the lamps under the ceiling): colour, strength;
-            how much the single lamps give, 0 to 1
-     beam   sun or moonlight falling into a room: colour, strength of the shafts, of the patch on the floor */
+   One table for the town, My Home and every window; the clock is the student's own. What each word means: docs/architecture.md, "The four times of day" */
 const GRADE = {
 	morning: {
 		sky: ["#64a9f0", "#a9d5f6", "#ffe3cf", "#ffd2a6"],

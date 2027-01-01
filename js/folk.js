@@ -1,8 +1,7 @@
 /* Focusfamily — the people who walk through the town. Used by js/app/town.js (plazaCity) and tools/folktest.mjs.
    As many figures as people really study now (24 at the most), and a few 見本 people while the town is empty: those are pale and carry their sign.
    Nobody can be recognised: a figure stands for a number, not for a person. They come out of a door, walk round the square to another house, or read on a bench.
-   Where everybody is follows from the time alone, so the scheduler of the app decides how often it is drawn; nothing here asks for a picture.
-   How they look comes from js/chibi.js (Crowd), like everybody in the rooms. */
+   Where everybody is follows from the time alone; the scheduler of the app decides how often it is drawn. How they look comes from js/chibi.js (Crowd). */
 
 export const MOST = 24;
 /* small random numbers that come out the same for the same seed */
@@ -10,7 +9,7 @@ const dice = seed => () => {
   seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296;
 };
 /* ---------- where they walk. No three.js here: the test runs this part alone ---------- */
-const PACE = 1.45, IN = .9, BENCH = 9.3, SEAT = .36, on = (a, r, side = 0) => [Math.sin(a)*r + Math.cos(a)*side, Math.cos(a)*r - Math.sin(a)*side];
+const PACE = 1.45, IN = .9, BENCH = 9.3, SEAT = .46, on = (a, r, side = 0) => [Math.sin(a)*r + Math.cos(a)*side, Math.cos(a)*r - Math.sin(a)*side];
 /* lay: assets/plaza.json. Doors of the houses on the ring, eight benches round the fountain */
 export function streets(lay) {
   const road = (lay.road[0] + lay.road[1])/2, turn = Math.PI*2;

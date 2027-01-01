@@ -309,13 +309,13 @@ const setP = patch => {
 };
 /* ---------- where the student is ----------
    Six saved fields: city = in the town, mine = in My Home (neither: in the study room map), homeSit = at the desk there, seat = the chair in the room map (-1: none), solo = with a solo card.
-   A chair is kept while the student walks through the town, so seat alone does not say "sitting there": Bar.seated() does. Only setPlace() writes these fields:
+   A chair is kept while the student walks through the town: Bar.seated() says "sitting there", not seat alone. Only setPlace() writes these fields:
      {town: true}, {home: true}, {room: "grand"}    walks there
      {seat: 12}, {seat: -1}                         sits down; gets up, and the solo card goes back with the chair (unless solo is named, too)
      {solo: true}, {desk: true}                     the solo card; the desk at home
-     {map: "grand"}                                 only the room that is remembered, wherever the student is
+     {map: "grand"}                                 only the room that is remembered
      {at: placeNow()}                               all six as they were
-     {home: true, visit: true}                      in the home of a friend (js/app/visit.js). Every other walk ends the visit
+     {home: true, visit: true}                      the home of a friend (js/app/visit.js). Every other walk ends the visit
    {keep: false}: written, but not kept on the device. Every such call stands with its reason in tools/statecheck.mjs */
 function setPlace(
 	{town, home, room, map = room, seat, solo = seat < 0 ? false : undefined, desk, at, visit},

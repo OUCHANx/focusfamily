@@ -10,7 +10,7 @@ export {guests};
 /* ---------- a visit: who stands in the garden (loaded only for one) ----------
    The strip in front of the house always stays free of things, so the two always have room there. */
 function guests(site, my) {
-	const {THREE, CG, HQ, stage, scene, camera, controls, frameOn} = site,
+	const {bin, THREE, CG, HQ, stage, scene, camera, controls, frameOn} = site,
 		{CH, v2} = CG,
 		host = Visit.of,
 		/* like the people in the rooms: with less motion, or on a slow phone, they stand still */
@@ -30,6 +30,7 @@ function guests(site, my) {
 				foot = new THREE.Mesh(round, shade);
 			foot.position.y = 0.045;
 			g.add(A.root, foot);
+			bin.push(() => A.dispose());
 			scene.add(g);
 			return {A, g, x, z, ry: 0, to: 0, busy: 0, top: 1.74};
 		},

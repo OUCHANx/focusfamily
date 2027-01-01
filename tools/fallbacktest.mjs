@@ -7,22 +7,27 @@ import {ready} from "./lib/app.mjs";
 import * as T from "./scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "shots", "fallback"), wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
+/* the near shapes of everything that can be worn, one file each */
+const WORN = fs.readdirSync(path.join(HERE, "../assets/folk"));
 /* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens, what I wear, where the line goes, the browser runs no WebAssembly] */
 const CASES = {
-	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "houses.glb", "library.glb"], ["wardrobe.glb", "town.glb"]],
-	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb"], ["wardrobe.glb"]],
-	"library-fails": [["library.glb"], ["town.glb"], ["wardrobe.glb"]],
-	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["wardrobe.glb", "town.glb"]],
-	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb"], [], []],
-	/* I wear something from the wardrobe and it does not come: then something else stands in */
-	"wardrobe-fails": [["wardrobe.glb"], ["wardrobe.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}],
+	/* I wear hair0: its shape comes, the one of a hair that nobody near has does not */
+	"nothing-fails": [[], ["folk.glb", "hair0.glb", "plaza.glb", "houses.glb", "library.glb"], ["hair1.glb", "town.glb"]],
+	"new-town-and-people-fail": [["plaza.glb", "folk.glb"], ["town.glb"], []],
+	/* the clothes do not come: everybody is drawn as from afar, me too */
+	"clothes-fail": [WORN, ["folk.glb", "hair0.glb"], ["town.glb"]],
+	"library-fails": [["library.glb"], ["town.glb"], []],
+	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["town.glb"]],
+	"everything-fails": [["plaza.glb", "folk.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb", ...WORN], [], []],
+	/* I wear something whose shape is not made yet: then something else stands in */
+	"clothes-not-made": [[], ["folk.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}],
 	/* the line goes while the houses are on their way (the program is here by then), and nothing at all arrives after that: the plain village stands there.
 	   For the way into the room it is back */
 	"the-line-goes": [[], ["houses.glb"], [], null, "houses.glb"],
 	/* the line goes some seconds after the town stands: the first room opens all the same */
 	"the-line-goes-in-town": [[], [], [], null, "town"],
-	/* Chrome 92 to 96 with the policy line of the page: nothing packed can be opened, so nothing of it is loaded (only chibi.glb: a line in the head of the page asks for it) */
-	"no-webassembly": [[], [], ["plaza.glb", "houses.glb", "library.glb", "town.glb", "wardrobe.glb"], null, "", true]
+	/* Chrome 92 to 96 with the policy line of the page: nothing packed can be opened, so nothing of it is loaded (only folk.glb: a line in the head of the page asks for it) */
+	"no-webassembly": [[], [], ["plaza.glb", "houses.glb", "library.glb", "town.glb", ...WORN], null, "", true]
 };
 const plain = () => {
 	const no = function () { throw new WebAssembly.CompileError("Wasm code generation disallowed by embedder"); };

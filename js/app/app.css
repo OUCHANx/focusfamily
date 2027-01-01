@@ -1718,6 +1718,7 @@ dialog.askd{
 }
 .mvfirst{
 	flex:none;
+	min-height:var(--hit);
 	margin-top:var(--space-1);
 	text-align:center
 }
@@ -8280,6 +8281,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 .stg canvas[hidden]{
 	display:none
+}
+/* a picture that goes on upwards (tallOf in js/app/closet.js) fills a tall stage */
+.stg canvas.tall{
+	height:100%
 }
 .stg-b{
 	position:absolute;

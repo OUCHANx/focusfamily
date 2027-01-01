@@ -79,8 +79,17 @@ for (const size of sizes) {
 		await wait(700);
 		const s1 = await seen();
 		T("a: after about 4 s only the block is left", s1 === "#fview" && dt > 3000 && dt < 7500, [s1, dt]);
-		/* whoever sits here without a connection is a sample person, and says so in this view too */
-		const signs = await p.evaluate(() => [[...document.querySelectorAll("#tags .tag:not([hidden])")].filter(e => e.style.visibility !== "hidden").map(e => e.className + e.textContent), getComputedStyle(document.getElementById("tags")).opacity, getComputedStyle(document.getElementById("tags")).visibility]);
+		/* whoever sits here without a connection is a sample person, and says so in this view too. The picture of a session stands near to me: where nobody else is in it, my own eyes look at them */
+		const read = () => p.evaluate(() => [[...document.querySelectorAll("#tags .tag:not([hidden])")].filter(e => e.style.visibility !== "hidden").map(e => e.className + e.textContent), getComputedStyle(document.getElementById("tags")).opacity, getComputedStyle(document.getElementById("tags")).visibility]);
+		let signs = await read();
+		if (!signs[0].length) {
+			await p.evaluate(() => window.__ff.Map3D.setCam("eye"));
+			await wait(1500);
+			signs = await read();
+			await shot("eye");
+			await p.evaluate(() => window.__ff.Map3D.setCam("auto"));
+			await wait(1500);
+		}
 		T("a: sample people keep the sign 見本", signs[0].length > 0 && signs[0].every(x => x === "tag smpl sign見本") && signs[1] === "1" && signs[2] === "visible", JSON.stringify(signs));
 		await wait(2200);
 		await shot("calm");

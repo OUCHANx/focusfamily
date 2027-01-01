@@ -65,7 +65,7 @@ function obsRoom(site) {
 		0,
 		0.475,
 		0
-	);
+	).userData.noCast = 1; /* the near side would throw the saw-tooth edge of its shadow on the far one */
 	/* above the rail begins the sky: the wall has the colour of the lowest line of the painted dome and grows lighter only downwards, so that no edge is seen where they meet */
 	const st = skyPane(skyTex("", 512, 256, 1, 2, true)),
 		up = roundWall(R, 1.47),
@@ -87,7 +87,13 @@ function obsRoom(site) {
 		up.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
 	}
 	mesh(up, upM, 0, 1.685, 0).userData.noCast = 1;
-	mesh(new THREE.TorusGeometry(R - 0.03, 0.05, 8, 72).rotateX(Math.PI / 2), gold, 0, 0.96, 0);
+	mesh(
+		new THREE.TorusGeometry(R - 0.03, 0.05, 8, 72).rotateX(Math.PI / 2),
+		gold,
+		0,
+		0.96,
+		0
+	).userData.noCast = 1;
 	mesh(cyl(R + 0.16, R + 0.2, 0.62, 64), white, 0, -0.33, 0);
 	mesh(cyl(R + 0.19, R + 0.19, 0.16, 64), gold, 0, -0.3, 0);
 	mesh(

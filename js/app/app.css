@@ -9172,7 +9172,7 @@ dialog.cc .acts .quiet{
 .ccintro{
 	margin:0 0 var(--space-2);
 }
-@media (max-width:600px){
+@media (max-width:559.98px),(max-width:600px) and (min-height:500px){
 	dialog.cc[open]{
 		inset:0;
 		width:100vw;
@@ -9188,7 +9188,7 @@ dialog.cc .acts .quiet{
 		display:none;
 	}
 }
-@media (max-width:600px) and (max-height:700px){
+@media (max-width:559.98px) and (max-height:700px),(max-width:600px) and (min-height:500px) and (max-height:700px){
 	.cc .stg{
 		height:36%;
 	}
@@ -9204,7 +9204,7 @@ dialog.cc .acts .quiet{
 	}
 }
 /* a computer, a tablet, a phone on its side: the stage at the left, what is chosen from at the right */
-@media (min-width:600.02px){
+@media (min-width:600.02px),(min-width:560px) and (max-height:499.98px){
 	dialog.cc[open]{
 		display:grid;
 		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
@@ -9293,7 +9293,7 @@ dialog.cc .acts .quiet{
 		}
 	}
 }
-@media (min-width:600.02px) and (max-height:499.98px){
+@media (min-width:560px) and (max-height:499.98px){
 	dialog.cc[open]{
 		height:calc(100dvh - 12px);
 		padding-block:var(--space-2);
@@ -9509,7 +9509,7 @@ dialog.shopd.shopd:has(>.sh){
 		width:100%;
 	}
 }
-@media (min-width:600.02px){
+@media (min-width:600.02px),(min-width:560px) and (max-height:499.98px){
 	:is(.cc,#tabOther) .wd-strip>.wd-i{
 		flex-basis:100px;
 	}
@@ -10517,9 +10517,6 @@ details.list summary::-webkit-details-marker{
 	}
 	#b-cont .ph{
 		display:none;
-	}
-	.stage .mini{
-		bottom:var(--space-3);
 	}
 }
 /* 8. the welcome card of the day: ともる says hello, the week as seven windows, one thing for today, one button */
@@ -11577,13 +11574,16 @@ details.list summary::-webkit-details-marker{
 	width:9px;
 	height:12px;
 }
+/* with large letters what was earned goes to a line of its own */
 .f2 .rtop{
-	grid-template-columns:auto 1fr;
+	display:flex;
+	flex-wrap:wrap;
+	align-content:flex-start;
 	align-items:baseline;
 	gap:0 var(--space-3);
 }
 .f2 .rtop .rt{
-	grid-column:1/-1;
+	width:100%;
 	font-size:var(--fs-5);
 }
 .f2 .rtop .rm b{
@@ -11600,13 +11600,17 @@ details.list summary::-webkit-details-marker{
 	white-space:nowrap;
 }
 .f2 .st .rtop{
-	grid-template-columns:1fr;
+	display:grid;
 	min-height:72px;
 	padding-inline-end:76px;
 }
 @media(max-width:350px){
 	.f2 .rsum .rs{
 		display:none;
+	}
+	.f2 .rhead:not(.st) .rtop{
+		display:grid;
+		grid-template-columns:auto 1fr;
 	}
 	/* three digits of minutes fill the line: the star goes up beside the greeting */
 	.f2 .rhead:not(.st) .rt.rt{
@@ -12170,14 +12174,15 @@ details.list summary::-webkit-details-marker{
 	}
 }
 /* a phone on its side: the minutes at the left, the subject at the right */
-@media(max-height:499.98px) and (min-width:600.02px){
+@media(max-height:499.98px) and (min-width:560px){
 	.stage .hudL.hudL{
 		--top-row:52px;
 		inset:auto var(--space-2) var(--bar-gap) auto;
 		width:min(640px,calc(100% - 2*var(--space-2)));
 		max-height:min(75%,calc(100% - var(--bar-gap) - var(--space-2)));
 	}
-	.stage:has(.hudL:not([hidden],.min)) .hud.tright{
+	/* the sheet names the place itself: the sign of it would lie over the head of the sheet */
+	.stage:has(.hudL:not([hidden],.min)) .hud{
 		visibility:hidden;
 	}
 	.stage .hudL>.acts{
@@ -12421,6 +12426,12 @@ details.list summary::-webkit-details-marker{
 [data-ph=paused] .w-pass .now{
 	outline-color:var(--unlit);
 }
+/* a low screen, in a pause: the words about it need the room of the windows, or the sign lies over my head or under the buttons */
+@media(max-height:619.98px){
+	[data-ph=paused] .fv-bar{
+		display:none;
+	}
+}
 /* what does not belong to the clock stands on a small sign of its own */
 .fv-who,.fv-tip{
 	max-width:min(320px,calc(100vw - 2*var(--space-4)));
@@ -12525,6 +12536,9 @@ body:has(#startD[open]) .stage .fview{
 		z-index:var(--z-panel);
 		max-height:calc(100% - var(--bar-gap) - var(--space-2));
 	}
+}
+/* narrow as well: there the button would take the room of the minutes. A phone on its side has them beside each other, and the button stays in sight */
+@media(max-width:559.98px) and (max-height:339.98px){
 	.stage .hudL.hudL>.acts{
 		position:static;
 	}

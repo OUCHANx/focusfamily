@@ -252,7 +252,8 @@ function band(m) {
 			.sort((a, b) => a - b);
 	return [w[Math.floor(w.length * 0.6)] / 0.178, high / 0.2].map(v => +v.toFixed(3));
 }
-/* Where the star of an earring is seen beside a hair: [times so far out, metres lower, metres to the front (-)] from its place under the ear (pin_earrings). Free ears: nothing changes. Else the nearest place before the locks, a little deeper */
+/* Where the star of an earring is seen beside a hair, for her right and her left side: [times so far out, metres lower, metres to the front (-)] from its place under the ear (pin_earrings). Where the ear is free
+   nothing changes: the star hangs from it. Else the nearest place before the locks, a little deeper */
 function lobe(m) {
 	const near = [];
 	for (let i = 0; i < m.I.length; i += 3) {
@@ -276,22 +277,23 @@ function lobe(m) {
 				return u >= 0 && v >= 0 && u + v <= 1 && dot(f, w) / q > 1e-4;
 			}),
 		/* from the front, from the camera of a session and from 45 degrees */
-		seen = (k, dy, dz) =>
-			[1, -1].every(side =>
-				[[0, 0], [0.013, 0], [-0.013, 0], [0, 0.013], [0, -0.013]].every(([a, b]) => {
-					const o = [side * (0.1335 * k + a * 0.78), 1.237 + dy + b, 0.012 + dz + a * 0.62];
-					return [[0, 0.02, -1], [side * 0.25, 0.25, -0.95], [side * 0.7, 0.05, -0.7]].every(d => !hidden(o, d));
-				})
-			);
-	if (seen(1, 0, 0)) return [1, 0, 0];
-	let best = null;
-	for (const dy of [-0.018, -0.026])
-		for (let dz = 0; dz > -0.125; dz -= 0.0125)
-			for (let k = 1; k < 1.46; k += 0.05) {
-				const far = Math.hypot((k - 1) * 0.1335, dz * 0.8) - dy * 0.2;
-				if ((!best || far < best.far) && seen(k, dy, dz)) best = {far, at: [k, dy, dz]};
-			}
-	return (best ? best.at : [1.35, -0.02, -0.06]).map(v => +v.toFixed(3));
+		seen = (side, k, dy, dz) =>
+			[[0, 0], [0.013, 0], [-0.013, 0], [0, 0.013], [0, -0.013]].every(([a, b]) => {
+				const o = [side * (0.1335 * k + a * 0.78), 1.237 + dy + b, 0.012 + dz + a * 0.62];
+				return [[0, 0.02, -1], [side * 0.25, 0.25, -0.95], [side * 0.7, 0.05, -0.7]].every(d => !hidden(o, d));
+			});
+	return [1, -1].flatMap(side => {
+		if (seen(side, 1, 0, 0)) return [1, 0, 0];
+		let best = null;
+		for (const dy of [-0.018, -0.026])
+			for (let dz = 0; dz > -0.125; dz -= 0.0125)
+				for (let k = 0.85; k < 1.46; k += 0.05) {
+					/* beside the cheek, before the lock that frames the face, it is an earring; on the outside of the hair it looks like a star that lost its way */
+					const far = Math.hypot((k - 1) * 0.1335 * (k > 1 ? 4 : 1), dz * 0.8) - dy * 0.2;
+					if ((!best || far < best.far) && seen(side, k, dy, dz)) best = {far, at: [k, dy, dz]};
+				}
+		return (best ? best.at : [1.35, -0.02, -0.06]).map(v => +v.toFixed(3));
+	});
 }
 /* A long triangle that lies across an elbow or a knee turns inside out when it bends: a dark spot on the sleeve. Two triangles with a common edge take the other diagonal of their four corners
    when less of them turns in the poses that people have most. The corners stay as they are */

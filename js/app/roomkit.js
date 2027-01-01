@@ -1,6 +1,7 @@
 /* What stands in several study rooms: shelves, tables, curtains, cups, plants on the sill, the cat, and the view from the windows. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import {SEATS} from "./seats.js";
+import {roomFloor, walkPlan} from "../floor.js";
 export {roomKit};
 /* ---- end of links ---- */
 /* site: what buildScene gives to every place (scene3d.js) */
@@ -1523,6 +1524,8 @@ function roomKit(site) {
 	};
 	return {
 		WM,
+		/* the floor for whoever walks in this room (js/floor.js) */
+		floorOf: o => roomFloor({...o, walk: () => walkPlan({THREE, scene, ...o})}),
 		discGeo,
 		counterAt,
 		roomAir,

@@ -5,9 +5,9 @@
      makeAvatar   one dressed person with a face of their own (my own figure, creator, closet): a crowd of one
    Rules for everything that can be worn: docs/character/people.md */
 import * as THREE from "three";
-import {readParts as readFile, M, BACK, LAMP, atlas, cellNo, partMat, shadowMat, underHat, flatHood, laidEars, hangs, tones, linesOf, wordsOf, MOODS, WORDS, IRIS, INK, BROW, WHO, HEM, HAT, THINGS, WIDE, OWN, NONE, ROW, HAND, CLIP, ARCH, TAIL, BALL, lower} from "./people/look.js";
+import {readParts as readFile, M, BACK, LAMP, atlas, cellNo, partMat, shadowMat, ghostMat, underHat, flatHood, laidEars, hangs, tones, linesOf, wordsOf, MOODS, WORDS, IRIS, INK, BROW, WHO, HEM, HAT, THINGS, WIDE, OWN, NONE, ROW, HAND, CLIP, ARCH, TAIL, BALL, lower} from "./people/look.js";
 import {EYES} from "./people/face.js";
-import {poseOf, walk, wave, restOf, blend, carry, dangle, POSES, FOOT} from "./people/poses.js";
+import {poseOf, walk, gait, wave, restOf, blend, carry, dangle, POSES, FOOT} from "./people/poses.js";
 import {doing, BOOK, TOP} from "./people/desk.js";
 import {solve, joints, held, NO} from "./people/bones.js";
 import {handMesh, handShape, HAND_GLSL} from "./people/hands.js";
@@ -225,6 +225,8 @@ export function piecesOf(P, look) {
 	/* the round collar of that hood lies over a bow or a tie: they are not drawn at all, or a wing of the bow would look out */
 	const wraps = out.some(x => P[x.name].userData.wraps);
 	if (wraps) for (let i = out.length; i--; ) if (/^neck_(ribbon|tie)/.test(out[i].name)) out.splice(i, 1);
+	/* the ring of the space helmet closes round the neck: headphones would come through it */
+	if (out.some(x => x.name === "hat_helmet")) for (let i = out.length; i--; ) if (/^neck_(head)?phones/.test(out[i].name)) out.splice(i, 1);
 	if (wraps) for (const x of out) if (x.on && x.kind !== "hair") x.wrapped = true;
 	out.things = things;
 	out.pin = pinned(P, out);
@@ -623,6 +625,15 @@ export class Crowd {
 		this.shapes.set(L.form, s);
 		return s;
 	}
+	/* the same shape once more, for what stands before somebody (ghostMat). It is drawn after the houses and before the people, so that nobody is painted over */
+	ghost(L) {
+		const s = new Swarm(this, "ghost", farShape(this.P, L), ghostMat(this.numbers), null),
+			g = new THREE.Group();
+		g.renderOrder = 1;
+		this.group.renderOrder = 2;
+		g.add(s.mesh);
+		return s;
+	}
 	end() {
 		for (const b of this.batches.values()) b.close();
 		for (const s of this.shapes.values()) {
@@ -649,6 +660,8 @@ export class Crowd {
 	}
 }
 let ids = 0;
+/* so far beside the middle hangs the star of an earring (pin_earrings in tools/blender/folk/pins.py) */
+const STAR = 0.1335;
 const V4 = new THREE.Vector4(),
 	/* points of the screen for a metre: from here on somebody gets a line round them */
 	LINED = 130;
@@ -664,9 +677,14 @@ function pinned(P, list) {
 	const pin = list.find(x => x.kind !== "hair" && (P[x.name].userData.clip || P[x.name].userData.ears)),
 		hair = P[list.find(x => x.kind === "hair")?.name]?.userData,
 		all = hair?.clip,
-		lobe = hair?.lobe || [1, 0, 0];
-	/* earrings: how much further out, lower and nearer to the front the star hangs, so that the locks do not hide it */
-	if (pin && P[pin.name].userData.ears) return [lobe[0], 0, 0, 0, 0, 1, 0, lobe[1], 0, 0, 1, lobe[2]];
+		lobe = hair?.lobe || [1, 0, 0, 1, 0, 0];
+	/* earrings: how much further out, lower and nearer to the front the star hangs where locks cover that ear, so that they do not hide it. Each side by itself, in one matrix: half of the difference grows with x */
+	if (pin && P[pin.name].userData.ears) {
+		const [r, l] = [lobe.slice(0, 3), lobe.slice(3)],
+			mid = i => (r[i] + l[i]) / 2,
+			to = i => (r[i] - l[i]) / 2;
+		return [mid(0), 0, 0, to(0) * STAR, to(1) / STAR, 1, 0, mid(1), to(2) / STAR, 0, 1, mid(2)];
+	}
 	if (!pin || !all) return null;
 	const [x, y, z, ...n] = all[P[pin.name].userData.clip[list.hat ? 1 : 0]],
 		at = list.hat ? underHat([x, y, z], list.hat) : [x, y, z],
@@ -831,7 +849,7 @@ function joined(P, list, hem, hat) {
 /* ---------- one dressed person ---------- */
 /* -> {root, headG, pose(p), mood(name), tick(dt, …), wave(sec), mark(kind), setColors, dispose}. root stands on the floor and looks to -z.
    shades: false on a stage without shadows: the simple shape that throws them, and its program for the graphics chip, are not made there */
-export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null, look = null, id = null, rest = null, px = hq ? 512 : 384, shades = hq, ...colours} = {}) {
+export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null, look = null, id = null, rest = null, px = hq ? 512 : 384, shades = hq, ghost = false, ...colours} = {}) {
 	let o = look || lookOf(av, {outfit, ...colours});
 	const f = o.face || {},
 		cheek = f.cheek & 1 ? f.cheek : 0 /* these two are in the drawing itself */,
@@ -840,6 +858,7 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 		headG = new THREE.Group(),
 		J0 = joints();
 	let L = crowd.look(o),
+		veil = null,
 		mood = "open",
 		last = J0,
 		now = null;
@@ -849,7 +868,7 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 	markSp.position.set(-0.27, 0.22, 0);
 	headG.add(markSp);
 	const tall = o.tall ?? 1,
-		S = {t: 0, walk: 0, ph: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: rest || restOf(id ?? 1, wears(o, P))},
+		S = {t: 0, walk: 0, ph: 0, run: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: rest || restOf(id ?? 1, wears(o, P))},
 		how = {mood: "open", near: true, seen: true, hold: null},
 		draw = () => {
 			how.mood = mood;
@@ -904,13 +923,17 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 			}
 			return api;
 		},
-		/* breathing, blinking, looking around, walking (moving 0 … 1), waving. quiet: only blinks; to: the head stays turned there (to whoever looks at the picture). Returns when the next visible change is due */
+		/* breathing, blinking, looking around, walking (moving: metres a second, for somebody of 1.56 m), waving. quiet: only blinks; to: the head stays turned there (to whoever looks at the picture). Returns when the next visible change is due */
 		tick(dt, {moving = 0, mood = null, reduced = false, quiet = false, to = 0} = {}) {
 			const still = reduced || quiet;
 			S.t += dt;
 			const t = S.t;
 			S.walk += ((moving ? 1 : 0) - S.walk) * Math.min(1, dt * 10);
-			if (moving) S.ph += dt * (8 + 5 * moving);
+			if (moving) {
+				const [fast, run] = gait(moving);
+				S.ph += dt * fast;
+				S.run = run;
+			}
 			else if (S.walk < 0.02) S.walk = S.ph = 0;
 			const wv = !reduced && t < S.waveUntil && !moving ? Math.min(1, (S.waveUntil - t) / 0.25, (t - S.waveFrom) / 0.25) : 0,
 				breathe = still ? 0 : Math.sin((t * 2 * Math.PI) / 3.6);
@@ -922,7 +945,7 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 			S.look += ((t < S.lookEnd && !moving && !still ? S.lookDir * (to ? 0.3 : 1) : 0) + Math.max(-0.6, Math.min(0.6, to)) - S.look) * Math.min(1, dt * 4);
 			let p = poseOf(S.rest);
 			if (S.walk > 0.02) {
-				p = blend(p, carry(poseOf(walk(S.ph, 1.1)), S.rest), S.walk);
+				p = blend(p, carry(poseOf(walk(S.ph, 1.1, S.run)), S.rest), S.walk);
 			}
 			if (wv > 0) p = blend(p, carry(poseOf(wave(t)), S.rest, true), wv);
 			p.puff = breathe * 0.006;
@@ -939,6 +962,12 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 			S.waveFrom = S.t;
 			S.waveUntil = S.t + sec;
 		},
+		/* how much of me shows through what stands before me, 0 to 1 (makeAvatar({ghost: true})) */
+		through(k) {
+			if (!veil) return;
+			veil.mesh.material.userData.k.value = k;
+			veil.mesh.visible = k > 0;
+		},
 		/* "sparkle" | "zz" | "bang" | null */
 		mark(kind) {
 			const k = MARKS[kind];
@@ -954,11 +983,20 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 		/* shapes and pictures are shared and stay */
 		dispose() {
 			root.removeFromParent();
+			veil?.mesh.material.dispose();
+			veil?.dispose();
 			crowd.dispose();
 			markSp.material.map.dispose();
 			markSp.material.dispose();
 		}
 	};
+	if (ghost) {
+		veil = crowd.ghost(L);
+		root.add(veil.mesh.parent);
+		veil.put(0, 0, I, true);
+		veil.close();
+		api.through(0);
+	}
 	seated ? api.pose("seat") : api.tick(0);
 	return api;
 }

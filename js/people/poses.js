@@ -195,16 +195,27 @@ const STEP = 0.72,
 	DUTY = 0.6,
 	BALL = 0.168,
 	HEEL = 0.058,
+	/* the part of its round that a foot is on the floor */
+	dutyOf = run => DUTY - 0.25 * run,
 	soft = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
+/* who goes faster takes longer steps and runs: two steps are then up to RUN metres long, both feet are in the air for a moment and the free one swings high behind.
+   v: metres a second of a person of 1.56 m (whoever is drawn larger covers the ground faster: divide by their size) -> [how far ph goes in a second, how much of it is running (0..1)] */
+const RUN = 1.5;
+export const gait = v => {
+	const two = Math.max(STEP, Math.min(RUN, STEP + (v - 1.2) * 0.33));
+	return [(v / two) * 2 * Math.PI, (two - STEP) / (RUN - STEP)];
+};
 /* place of the ankle and tip of the foot at the part u (0..1) of its round: first on the floor, then through the air */
-function foot(u, speed) {
-	const reach = (STEP * DUTY) / 2;
+function foot(u, speed, run = 0) {
+	const DUTY = dutyOf(run),
+		reach = ((STEP + (RUN - STEP) * run) * DUTY) / 2,
+		off = 0.45 + 0.3 * run;
 	let z, y, tip;
 	if (u < DUTY) {
 		const s = u / DUTY;
 		z = -reach + 2 * reach * s;
 		/* the heel comes first, the ball leaves last */
-		tip = 0.2 * (1 - soft(s / 0.2)) - 0.45 * soft((s - 0.62) / 0.38) ** 1.4;
+		tip = 0.2 * (1 - soft(s / 0.2)) - off * soft((s - 0.62) / 0.38) ** 1.4;
 	} else {
 		const s = (u - DUTY) / (1 - DUTY),
 			a = s * s,
@@ -212,7 +223,7 @@ function foot(u, speed) {
 			slope = 2 * reach * ((1 - DUTY) / DUTY);
 		/* leaves and meets the floor as fast as the floor goes by */
 		z = reach * (2 * b - 3 * a + 1) + slope * (b - 2 * a + s) - reach * (3 * a - 2 * b) + slope * (b - a);
-		tip = -0.45 + 0.65 * soft(s * 1.6);
+		tip = -off + (0.2 + off) * soft(s * 1.6);
 	}
 	tip *= speed;
 	z *= speed;
@@ -226,30 +237,31 @@ function foot(u, speed) {
 		y = SOLE * c + HEEL * n;
 		z += HEEL * (1 - c) + SOLE * n;
 	}
-	if (u >= DUTY) y += Math.sin(((u - DUTY) / (1 - DUTY)) * Math.PI) * 0.022 * speed;
+	if (u >= DUTY) y += Math.sin(((u - DUTY) / (1 - DUTY)) * Math.PI) * (0.022 + 0.15 * run) * speed;
 	return [z, y, tip];
 }
-export function walk(ph, speed = 1) {
+export function walk(ph, speed = 1, run = 0) {
 	speed = Math.min(1, speed);
 	const s = Math.sin(ph) * speed,
 		c = Math.cos(ph),
 		/* half way of the time on the floor is ph = π for the right foot */
-		part = x => (((x / (2 * Math.PI) - 0.5 + DUTY / 2) % 1) + 1) % 1,
-		R = foot(part(ph), speed),
-		L = foot(part(ph + Math.PI), speed),
+		part = x => (((x / (2 * Math.PI) - 0.5 + dutyOf(run) / 2) % 1) + 1) % 1,
+		R = foot(part(ph), speed, run),
+		L = foot(part(ph + Math.PI), speed, run),
+		swing = 0.32 + 0.2 * run,
 		p = {
-			/* the body goes over the leg that stands: a little to its side, highest in the middle of the step */
-			at: [-c * 0.012 * speed, (-0.008 + 0.009 * Math.cos(2 * ph)) * speed, 0],
+			/* the body goes over the leg that stands: a little to its side, highest in the middle of the step; whoever runs is highest between two steps */
+			at: [-c * 0.012 * speed, (-0.008 - 0.014 * run + (0.009 - 0.025 * run) * Math.cos(2 * ph)) * speed, 0],
 			hip: [0, s * 0.09, c * -0.035 * speed],
-			torso: [-0.045 * speed, -s * 0.05, 0],
-			head: [0.03 * speed, s * 0.03, c * 0.015 * speed],
+			torso: [(-0.045 - 0.075 * run) * speed, -s * 0.05, 0],
+			head: [(0.03 + 0.06 * run) * speed, s * 0.03, c * 0.015 * speed],
 			curlR: 0.58,
 			curlL: 0.58,
 			toeR: R[2],
 			toeL: L[2],
 			/* arms hang loose and swing against the legs, the elbow gives in front */
-			armR: [-0.08 - s * 0.32, 0.46, 0.17, 0.24 + 0.22 * Math.max(0, -s), -0.15],
-			armL: [-0.08 + s * 0.32, 0.46, 0.17, 0.24 + 0.22 * Math.max(0, s), -0.15]
+			armR: [-0.08 - s * swing, 0.46, 0.17, 0.24 + 0.85 * run + 0.22 * Math.max(0, -s), -0.15],
+			armL: [-0.08 + s * swing, 0.46, 0.17, 0.24 + 0.85 * run + 0.22 * Math.max(0, s), -0.15]
 		};
 	p.legR = legTo(p, "R", [0.066, R[1], R[0] + 0.016], -0.07);
 	p.legL = legTo(p, "L", [-0.066, L[1], L[0] + 0.016], -0.07);
@@ -273,7 +285,7 @@ export function wave(t = 0, side = "L") {
 }
 /* any word or table -> a full pose */
 export function poseOf(p) {
-	if (typeof p === "string") p = p === "walk" ? walk(0.9) : p === "wave" ? wave(0) : p === "waveR" ? wave(0, "R") : POSES[p] || {};
+	if (typeof p === "string") p = p === "walk" ? walk(0.9) : /^run/.test(p) ? walk(+p.slice(3) || 0.9, 1, 1) : p === "wave" ? wave(0) : p === "waveR" ? wave(0, "R") : POSES[p] || {};
 	const base = p?.base ? poseOf(p.base) : REST;
 	return {...base, ...(p?.sit ? SITTING : {}), ...p, ...(p?.armR && !p.toR ? {toR: null} : {}), ...(p?.armL && !p.toL ? {toL: null} : {})};
 }

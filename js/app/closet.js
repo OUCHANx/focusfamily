@@ -9,7 +9,7 @@ import {Faces, lookJob, portrait} from "./friends.js";
 import {Buy} from "./buy.js";
 import {peopleParts, three} from "./files3d.js";
 import {rebuild3D} from "./go.js";
-import {Quality} from "./map3d.js";
+import {Map3D, Quality} from "./map3d.js";
 import {drawFlat} from "./creator.js";
 import * as AVM from "../avatar.js";
 import {colourName} from "../colours.js";
@@ -291,6 +291,8 @@ const rebuildSoon = () => {
 			await wearBusy;
 			return rebuildSoon();
 		}
+		/* in the town one stays before one's own figure: the new clothes are what one wants to see */
+		Map3D.again = Map3D.standing?.() || Map3D.again;
 		wearBusy = rebuild3D().catch(() => {});
 		await wearBusy;
 		wearBusy = null;

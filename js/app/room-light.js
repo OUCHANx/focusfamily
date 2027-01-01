@@ -58,7 +58,8 @@ function lightRoom(site) {
 		0,
 		0
 	);
-	rug(0, 0, 3.05, "#5fb2e4", K.white, K.yellow, 32);
+	/* small enough that no lens of a seat stands over its edge */
+	rug(0, 0, 2.3, "#5fb2e4", K.white, K.yellow, 32);
 	/* the round sill: a thick board with a soft edge towards the students */
 	{
 		const e = R - 0.75;
@@ -88,7 +89,7 @@ function lightRoom(site) {
 				0.2,
 				0.7,
 				0.56,
-				white,
+				top,
 				Math.sin(a) * (R - 0.43),
 				0.35,
 				Math.cos(a) * (R - 0.43),
@@ -137,7 +138,7 @@ function lightRoom(site) {
 		0.49,
 		0
 	);
-	mesh(new THREE.TorusGeometry(R - 0.03, 0.05, 8, 64).rotateX(Math.PI / 2), M(K.coral), 0, 0.98, 0);
+	mesh(new THREE.TorusGeometry(R - 0.03, 0.05, 6, 64).rotateX(Math.PI / 2), M(K.coral), 0, 0.98, 0);
 	mesh(cyl(R + 0.16, R + 0.2, 0.62, 64), white, 0, -0.33, 0);
 	mesh(cyl(R + 0.19, R + 0.19, 0.2, 64), M(K.coral), 0, -0.3, 0);
 	{
@@ -150,6 +151,8 @@ function lightRoom(site) {
 	const far = farHalf(R, 3.4, 16, (a, g) => {
 		box(0.09, 2.42, 0.09, white, Math.sin(a) * (R - 0.05), 2.18, Math.cos(a) * (R - 0.05), g).rotation.y = a;
 		g.children.at(-1).userData.noCast = 1;
+		/* not drawn where it stands between the lens and me */
+		g.children.at(-1).userData.screen = 1;
 	});
 	/* the roof, only in the view from a seat: cream boards between white ribs */
 	const roof = new THREE.Group();
@@ -177,6 +180,15 @@ function lightRoom(site) {
 			);
 		r.rotation.y = a;
 	}
+	/* and the outside of the foot of the wall, for a lens that looks in over the rail */
+	mesh(
+		new THREE.CylinderGeometry(R + 0.04, R + 0.04, 0.96, 32, 1, true),
+		paint("panels", {a: "#7cc4ee", b: "#57a5d8", uv: 1}),
+		0,
+		0.49,
+		0,
+		roof
+	);
 	/* the great lens in the middle */
 	mesh(
 		lathe(
@@ -298,7 +310,7 @@ function lightRoom(site) {
 		[1, 0.66],
 		[2.46, 0.7]
 	])
-		mesh(new THREE.TorusGeometry(r, 0.05, 8, 32).rotateX(Math.PI / 2), gold, 0, y, 0);
+		mesh(new THREE.TorusGeometry(r, 0.05, 6, 32).rotateX(Math.PI / 2), gold, 0, y, 0);
 	for (let k = 0; k < 6; k++) {
 		const a = (k / 6) * Math.PI * 2;
 		mesh(cyl(0.028, 0.028, 1.5, 8), gold, Math.sin(a) * 0.82, 1.73, Math.cos(a) * 0.82);
@@ -327,6 +339,8 @@ function lightRoom(site) {
 			controls.update();
 		},
 		lim: [3, 3],
+		/* the lens of a seat may stand anywhere inside the round wall */
+		round: R,
 		walls: far.turn,
 		pts: pts2,
 		eyeOnly: [roof, far.rest]

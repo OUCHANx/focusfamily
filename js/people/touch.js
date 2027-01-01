@@ -32,6 +32,9 @@ vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+
 float soft(float d,float h,float tall){float s=length(vec2(max(d,0.),h));return .42*exp(-s/.0055)+.44*exp(-s/.021)+(.22+.9*tall)*exp(-s/(.046+.26*tall));}
 /* something that stands there: its foot, and its shade a little to the side away from the light */
 #define STANDS(D,P,T) max(soft(D(P),0.,T),(.30+.9*T)*(1.-smoothstep(-.006,.012+.12*T,D((P)-vWay*T*1.2))))
+/* the same for a small round thing (D: how far beside it, O: its middle): its shade begins at the foot and reaches as far as the light says. Were it only moved, it would lie apart from a foot that is smaller than that way, and the thing would seem to hover */
+#define ROUND(D,P,T,O) max(soft(D(P),0.,T),(.30+.9*T)*(1.-smoothstep(-.006,.012+.12*T,D((P)-trail((P)-(O),vWay*T*.9)))))
+vec2 trail(vec2 p,vec2 w){return w*clamp(dot(p,w)/max(dot(w,w),1e-6),0.,1.);}
 /* a hand or an arm: from a to b, y = its underside, ra and rb = half its width there */
 float limb(vec3 p,vec3 a,vec3 b,float ra,float rb){vec2 q=b.xz-a.xz,w=p.xz-a.xz;float t=clamp(dot(w,q)/max(dot(q,q),1e-6),0.,1.),r=mix(ra,rb,t),h=mix(a.y,b.y,t)-p.y,u=max(h,0.);
 vec2 v=w-vWay*(u*.4+.008);float k=clamp(dot(v,q)/max(dot(q,q),1e-6),0.,1.);
@@ -51,14 +54,14 @@ a=max(limb(p,vD[0].xyz,vD[1].xyz,.023,.024),limb(p,vD[2].xyz,vD[0].xyz+C,.050,.0
 a=max(a,max(limb(p,vD[3].xyz,vD[4].xyz,.023,.022),limb(p,vD[5].xyz,vD[3].xyz+C,.050,.040)));
 if(vD[6].w>.5)b=.7*limb(p,vD[6].xyz,vD[6].xyz+vD[7].xyz*.11,.0008,.0045);
 a=max(a,b);
-if(vD[8].w>.01)a=1.-(1.-a)*(1.-STANDS(dCup,q,.08)*exp(-max(vD[8].y-p.y,0.)/.03));
+if(vD[8].w>.01)a=1.-(1.-a)*(1.-ROUND(dCup,q,.08,vD[8].xz)*exp(-max(vD[8].y-p.y,0.)/.03));
 }
 if(vOn<.5){
 float k=0.;
 if(what<.5)k=STANDS(dBook,q,.02);else if(what<1.5)k=STANDS(dLap,q,.06);
 if(vD[10].z>.01)k=1.-(1.-k)*(1.-STANDS(dPile,q,uPile.z*vD[10].z));
 if(what!=1.)k=1.-(1.-k)*(1.-STANDS(dCase,q,.05));
-if(vD[9].z>.01)k=1.-(1.-k)*(1.-STANDS(dPal,q,.15));
+if(vD[9].z>.01)k=1.-(1.-k)*(1.-ROUND(dPal,q,.11,vD[9].xy));
 a=1.-(1.-a)*(1.-k);
 /* the table ends: towards the person, away from them, right, left */
 a*=smoothstep(0.,.010,vD[3].w-q.y)*smoothstep(0.,.010,q.y-vD[4].w)*smoothstep(0.,.010,vD[5].w-q.x)*smoothstep(0.,.010,q.x-vD[7].w);

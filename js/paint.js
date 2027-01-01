@@ -239,3 +239,16 @@ export function cloud(g, x, y, w, h, [dark, , lit], rr, flat = 1) {
 	g.fill(p);
 	g.restore();
 }
+/* a shine that ends softly above a height (top: {value: metres}): a table would cut it off in a straight line */
+export const fadeAbove = (m, top) => {
+	m.onBeforeCompile = s => {
+		s.uniforms.uTop = top;
+		s.vertexShader = s.vertexShader
+			.replace("#include <common>", "#include <common>\nvarying float vHigh;")
+			.replace("#include <project_vertex>", "#include <project_vertex>\nvHigh=(modelMatrix*vec4(transformed,1.0)).y;");
+		s.fragmentShader = s.fragmentShader
+			.replace("#include <common>", "#include <common>\nvarying float vHigh;\nuniform float uTop;")
+			.replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\ndiffuseColor.a*=smoothstep(uTop,uTop+0.2,vHigh);");
+	};
+	m.customProgramCacheKey = () => "fadeAbove";
+};

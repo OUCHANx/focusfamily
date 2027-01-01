@@ -16,10 +16,13 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/world.js` | the one material of the town: palette, patterns, windows that light up, lamps that warm the walls; the halos and the beams of the lighthouse at night |
 | `js/ground.js` | the ground of the town in one sheet: lawn, square, roads, paths, computed from `assets/plaza.json` |
+| `js/floor.js` | where one can walk in a room: the furniture and the chairs laid on a grid of 10 cm (`walkPlan`), only the largest piece of floor counts; on top of it everybody who sits there now, the way round tables and people, and the step aside when somebody sits down where I stand (`roomFloor`) |
 | `js/meadow.js` | the country around My Home, the greenhouse and the roof terrace: meadow with paths, round hills, colours by the hour |
 | `js/sky.js` | the sky of the town, My Home and the roof terrace: colours of the hour, small clouds with a flat foot, stars, sun and moon |
 | `js/nature.js` | wind, seasons by the date in Japan, petals, leaves, snow, birds, smoke, lights in December |
 | `js/paint.js` | patterns for walls and floors of the rooms and leaves of the plants, computed in the shader (`paint(kind, …)` in `js/app/scene3d.js`): no pictures |
+| `js/lens.js` | where the camera goes when something hides my own figure: over the shelves of a room; which chair or person a finger means (`finger`); the pictures of a seat (`LOOKS`, from which 自動 chooses, and `SHOTS`) |
+| `js/sight.js` | the town: its real roofs and walls as small cubes, taken once; from them the side, height and distance from which the camera sees my figure behind a house, and how strongly my outline shows through while it cannot |
 | `js/chairs.js` | the chairs of all rooms and of My Home, one mesh for each kind, made in code: `chair(THREE, room, {seat, back, legs})` |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |

@@ -235,8 +235,8 @@ const round = (out, n, m, x, rest, w, u) => {
 const CLOTH = {
 	/* on a chair: share of the thigh's turn, how thick across, along and up, how far down (less than 0: up, so that the cloth lies over the thigh) */
 	seat: [0.985, 0.9, 1.07, 0.56, -0.0255],
-	/* standing: how far the cloth goes with a thigh that swings to the front, to the back */
-	swing: [0.55, 0.42],
+	/* standing: how far the cloth goes with a thigh that swings to the front, to the back; the last one: how much more of a thigh that is lifted high (a run), so that it stays covered */
+	swing: [0.55, 0.42, 0.4],
 	/* on a chair: how far the front of the hem turns up over a skirt. Over trousers it stays with the hips: look.js (LAP) lays it down on the thighs */
 	coat: [1.05, 0]
 };
@@ -561,7 +561,7 @@ export function solve(p, wide = 1, out, J) {
 			mm(T.a, Rs, euler(T.e, 0, 0, s * leg[2] * 0.5));
 			put(out, K.skirt, T.a, X[K.skirt], q.leg, tx * wide, ty, tz);
 		} else {
-			mm(Rs, R.hips, euler(T.e, fwd * CLOTH.swing[fwd > 0 ? 0 : 1], 0, s * leg[2] * 0.5));
+			mm(Rs, R.hips, euler(T.e, fwd * (fwd > 0 ? CLOTH.swing[0] + CLOTH.swing[2] * Math.min(1, Math.max(0, (fwd - 0.4) / 0.4)) : CLOTH.swing[1]), 0, s * leg[2] * 0.5));
 			copy(X[K.skirt], xl);
 			put(out, K.skirt, Rs, xl, q.leg, wide, 1, deep);
 		}

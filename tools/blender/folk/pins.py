@@ -54,16 +54,20 @@ def pin_ribbon(folder):
 
 
 def pin_earrings(folder):
-    """A small ball at the ear and a star that hangs from it and looks to the front and to the side. Under hair that covers the ears the star hangs deeper and further out, before the locks: the bone "clip" moves it there (ears: 1; how far, tools/pack-folk.mjs works out for each hair: hangs())."""
+    """A small ball at the ear and a star that hangs from it and looks to the front and to the side. On the side where hair covers the ear the star hangs a little deeper and before the locks: the bone "clip" moves it there (ears: 1; how far, tools/pack-folk.mjs works out for each side of each hair: lobe()). A short thread goes from the star up and inwards: between ball and star where the ear is free, into the hair where it is not."""
     sheets = []
     for side in (1, -1):
         ear = np.array([side * 0.1300, 1.2595, 0.0125])
         n = unit([side * 0.62, 0, -0.78])
         r = np.cross([0, 1, 0], n)
         ball = lambda u, v, ear=ear: ear + np.stack([np.sin(v * math.pi) * np.sin(u * TAU), np.cos(v * math.pi), np.sin(v * math.pi) * np.cos(u * TAU)], -1) * 0.0062
-        sheets.append(Sheet(ball, (8, 4), None, shade=lambda q: 0.86 + 0.18 * st(0.9, 0.2, q.v), name="ball"))
+        sheets.append(Sheet(ball, (7, 4), None, shade=lambda q: 0.86 + 0.18 * st(0.9, 0.2, q.v), name="ball"))
         s = raised_star(0.0160, 0.0084, 0.0042, (0, 0, 0), name="star")
         lay = lambda g, ear=ear, n=n, r=r, side=side: lambda u, v: (lambda p: ear + np.array([side * 0.0035, -0.0225, -0.0005]) + p[..., :1] * r + p[..., 1:2] * np.array([0, 1.0, 0]) + p[..., 2:] * n)(g(u, v))
+        # the thread: from the upper point of the star to the middle of the ball, its end a little inside of the head
+        a, b = ear + np.array([side * 0.0035, -0.0105, -0.0005]), ear + np.array([side * -0.0075, 0.0015, 0.0030])
+        thread = lambda u, v, a=a, b=b: a + (b - a) * v[..., None] + np.stack([np.cos(u * TAU), 0 * u, np.sin(u * TAU)], -1) * 0.0013
+        sheets.append(Sheet(thread, (3, 1), None, shade=0.9, bones=CLIP, name="thread"))
         sheets.append(Sheet(lay(s.f), s.near, s.far, shade=s.shade, steps=s.steps, farf=lay(s.farf), cut=s.cut, bones=CLIP, name="star"))
     save(folder, "pin_earrings", sheets, ["own", "acc", None], rest="acc", size=128, ears=1)
 

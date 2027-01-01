@@ -343,7 +343,7 @@ function guests(site, my) {
 			p.ry = turnTo(p.ry, p.to, Math.min(1, dt * (step === 1 ? 9 : 5)));
 			place(p);
 			p.A.tick(dt, {
-				moving: p === me && step === 1 ? 1 : 0,
+				moving: p === me && step === 1 ? SPEED : 0,
 				mood: p.busy > n || (p === you && step < 2) ? "happy" : null
 			});
 		}
@@ -396,7 +396,7 @@ function guests(site, my) {
 	/* where the two names stand, as plain text: scene3d.js makes them safe for the page */
 	my.tags = () => [
 		{key: "v:you", x: you.x, y: you.top, z: you.z, cls: "friend sign", name: Visit.name(host)},
-		{key: "v:me", x: me.x, y: me.top, z: me.z, cls: "me sign", name: P.nick || t("defName")}
+		{key: "v:me", x: me.x, y: me.top, z: me.z, cls: "me sign", name: P.nick || t("you")}
 	];
 	/* ms until the next picture and its reason ("step": somebody moves over the ground, the shadows with them) */
 	my.beat = quiet => {

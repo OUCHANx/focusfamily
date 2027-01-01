@@ -7,6 +7,7 @@
    base = the address of the site (own domain later). While operator or contact is empty the pages say so and this tool warns.
 
    A page is a file tools/pages/<folder>.mjs with: export const order, title, about (one sentence for search engines), lead (one or two sentences), body(c) => HTML.
+   scene = the house in the middle of the street at the head (js/scene.js), only for a page that shows the app to somebody new; a page with rules or help has none.
    dir = another folder than the name of the file, style = rules for this page only, bare = a sheet to print: no heading, not in the list of pages, not for search engines.
    head = the title for search engines when it says more than the heading, timer = a page about one exam timer (own line at the foot of every page),
    until = the last day on which the page is right (afterwards the tool warns).
@@ -21,13 +22,13 @@ import path from "path";
 import {fileURLToPath, pathToFileURL} from "url";
 import {qrSVG} from "../js/qr.js";
 import {ICONS} from "../js/icons.js";
-import {SCENES, sceneSVG} from "../js/scene.js";
+import {sceneSVG} from "../js/scene.js";
 import {whole} from "./parts.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(TOOLS, ".."),
 	CHECK = process.argv.includes("--check"),
-	/* with the drawn landscape; about 20 KB on the way, because the server packs it */
+	/* with the drawn street; about 20 KB on the way, because the server packs it */
 	MAX = 70 * 1024;
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"),
 	has = f => fs.existsSync(path.join(ROOT, f));
@@ -92,8 +93,8 @@ const ctDay = day => {
 	].map(([name, a, z]) => [name, a, z, z - a]);
 };
 
-/* the star of the round start button of the app */
-const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.500 6.4-.9z"/></svg>`;
+/* the sign of a start button */
+const PLAY = `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS.play}</svg>`;
 const c = {
 	site,
 	esc,
@@ -126,8 +127,8 @@ ${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${
 ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${+r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${+OWN_DEF[kind].brk}分</td></tr>\n`)}
 </tbody></table>`,
 	/* the button that opens the app at this timetable */
-	star: STAR,
-	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">${STAR}このタイマーを開く</a></p>
+	play: PLAY,
+	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">${PLAY}このタイマーを開く</a></p>
 <p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターを作ります。</p>`,
 	/* night = the same picture in the evening, for a device with dark colours */
 	pic: (name, alt, says, cls = "", night = "") => {
@@ -175,9 +176,9 @@ const block = head => {
 /* the drawing at the head of a page: every colour stands once in the rules, the drawing only names it (a third smaller) */
 const shade = new Map(),
 	scene = kind =>
-		sceneSVG(kind).replace(/(fill|stroke)="var\(--sc-([a-z0-9]+)\)"(?: (stroke)="var\(--sc-\2\)")?/g, (_, how, n, both) => {
-			const k = (both ? "b" : how[0]) + "-" + n;
-			shade.set(k, `.${k}{${how}:var(--sc-${n})${both ? `;stroke:var(--sc-${n})` : ""}}`);
+		sceneSVG(kind).replace(/(fill|stroke)="var\(--([a-z0-9-]+)\)"/g, (_, how, n) => {
+			const k = `${how[0]}-${n.replace("-", "")}`;
+			shade.set(k, `.${k}{${how}:var(--${n})}`);
 			return `class="${k}"`;
 		}),
 	icon = n => {
@@ -189,24 +190,26 @@ html{color-scheme:light dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/var(--lh-story) "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:3px;border-radius:var(--r-s)}
-.ic{flex:none;width:var(--pic-m);height:var(--pic-m)}
-.head{position:relative;height:calc(var(--row2) + var(--head) + var(--space-5) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);overflow:hidden;background:linear-gradient(var(--sc-sky1),var(--sc-sky2))}
-.scene-art{position:absolute;left:0;bottom:0;display:block;width:100%;height:var(--head)}
+.ic{flex:none;width:var(--pic-m);height:var(--pic-m);fill:currentColor}
+.head{position:relative;padding-top:env(safe-area-inset-top,0px);border-bottom:1.5px solid var(--line)}
+.head:has(.scene-art){padding-bottom:calc(var(--head) + var(--space-5));border:0;overflow:hidden;color:var(--on-sky);background:linear-gradient(var(--hs-land),var(--hs-land)) bottom/100% var(--space-2) no-repeat,linear-gradient(var(--sky3),var(--sky3)) bottom/100% calc(var(--head)*.62) no-repeat,linear-gradient(var(--sky2),var(--sky2)) bottom/100% var(--head) no-repeat,var(--sky1)}
+.scene-art{position:absolute;left:0;bottom:var(--space-2);display:block;width:100%;height:calc(var(--head) + var(--space-3))}
+.sc-far{opacity:.12}
 .top,main,footer{width:min(100% - 2*var(--space-3),46rem);margin-inline:auto}
 .top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
-.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-size:var(--fs-4);font-weight:var(--fw-title);color:var(--ink);text-decoration:none}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-size:var(--fs-4);font-weight:var(--fw-title);color:inherit;text-decoration:none}
 .name img{border-radius:var(--r-s)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--hit);padding:var(--space-1) var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
-.btn .ic{width:var(--pic-s);height:var(--pic-s)}
-.btn:active{transform:translateY(3px);box-shadow:none}
-.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;background:var(--shine) var(--accent);box-shadow:0 4px 0 var(--accent-ledge);color:var(--on-accent);font-size:var(--fs-4)}
-.btn.main svg{width:var(--pic-s);height:var(--pic-s);fill:var(--sun)}
-main{position:relative;margin-top:calc(-1*var(--space-5))}
-.sec{margin:0 0 var(--space-4);padding:var(--space-4) var(--space-4) var(--space-5);border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card);box-shadow:var(--sh-1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--hit);padding:var(--space-1) var(--space-4);border:1.5px solid var(--edge);border-radius:var(--r-s);background:var(--card);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+.btn .ic{width:24px;height:24px}
+.btn:active{filter:brightness(.93)}
+.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;border-radius:var(--arch-go);background:var(--lit);color:var(--on-lit);font-size:var(--fs-4)}
+.btn.main svg{width:24px;height:24px;fill:currentColor}
+.sec{padding:var(--space-6) 0}
+.sec+.sec{border-top:1.5px solid var(--line)}
 h1,h2,h3{line-height:var(--lh-tight);text-wrap:balance;word-break:auto-phrase}
-h1{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-6);font-weight:var(--fw-title)}
-h1 .ic{width:var(--pic-l);height:var(--pic-l)}
-h2{margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-5);font-weight:var(--fw-title);scroll-margin-top:var(--space-5)}
+.nw{white-space:nowrap}
+h1{margin:0 0 var(--space-3);font-family:var(--title);font-size:var(--fs-7);font-weight:var(--fw-title)}
+h2{margin:0 0 var(--space-3);font-size:var(--fs-5);font-weight:var(--fw-title);scroll-margin-top:var(--space-5)}
 h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
 p{margin:var(--space-2) 0}
 p,li,figcaption,dd{text-wrap:pretty;word-break:auto-phrase}
@@ -214,15 +217,15 @@ p,li,figcaption,dd{text-wrap:pretty;word-break:auto-phrase}
 p:has(>.main){margin:var(--space-4) 0}
 ul,ol{margin:var(--space-3) 0;padding:0;list-style:none}
 li{position:relative;margin:var(--space-2) 0;padding-left:var(--space-5)}
-ul>li::before{content:"";position:absolute;left:var(--space-1);top:calc(1em*var(--lh-story)/2);width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--sun)}
+ul>li::before{content:"";position:absolute;left:var(--space-1);top:calc(1em*var(--lh-story)/2);width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--go)}
 li li{margin:var(--space-1) 0}
 ol{counter-reset:n}
 ol>li{padding-left:calc(var(--space-6) + var(--space-2));min-height:var(--space-6);counter-increment:n}
-ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
+ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--go);color:var(--on-go);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
 .open{font-weight:var(--fw-strong)}
 .calls{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0}
 figure{margin:var(--space-5) 0}
-figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
+figure img{display:block;width:100%;height:auto;border-radius:var(--r-s)}
 figure .tall{width:min(100%,22rem)}
 figcaption{margin-top:var(--space-2);font-size:var(--fs-2);line-height:var(--lh-body);color:var(--soft)}
 table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);line-height:var(--lh-small);font-variant-numeric:tabular-nums}
@@ -235,25 +238,27 @@ tbody tr:last-child>*{border-bottom:0}
 tbody th{word-break:auto-phrase}
 td{white-space:nowrap}
 .rest>*{color:var(--soft)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0;padding:var(--space-3);border-radius:var(--r-m);background:var(--card2);line-height:var(--lh-body)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0;padding:var(--space-3);border-radius:var(--r-s);background:var(--card2);line-height:var(--lh-body)}
 dt{color:var(--soft);font-weight:var(--fw-strong)}
 dd{margin:0}
 footer{padding:var(--space-4) 0 var(--space-7);color:var(--soft)}
-footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--space-2);margin-bottom:var(--space-5)}
-footer nav a{display:flex;align-items:center;gap:var(--space-3);min-height:var(--hit-l);padding:var(--space-1) var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
-footer nav [aria-current]{border-color:var(--pick-edge);background:var(--pick);color:var(--pick-ink)}
+footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));column-gap:var(--space-5);margin-bottom:var(--space-5)}
+footer nav a{display:flex;align-items:center;gap:var(--space-3);min-height:var(--hit-l);padding:var(--space-1) var(--space-2);border-bottom:1.5px solid var(--line);color:var(--ink);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+footer nav [aria-current]{background:var(--pick);color:var(--pick-ink)}
 @media (hover:hover){.btn.main:hover{filter:brightness(1.05)}.btn:not(.main):hover,footer nav a:not([aria-current]):hover{background:var(--card2)}}
 @media (max-width:480px){th,td{padding-inline:var(--space-1)}}
-@media (max-width:359px){h1 .ic{display:none}}
-@media (min-width:640px){.head{--head:132px}.sec{padding:var(--space-5) var(--space-6) var(--space-6)}h1{font-size:var(--fs-7)}h2{font-size:var(--fs-6)}}
-@media print{body{background:none}.head{height:auto;background:none}.scene-art,.top .btn,footer nav{display:none}main{margin-top:0;width:100%}.sec{border:0;box-shadow:none;padding:0}h2,h3{break-after:avoid}figure,table{break-inside:avoid}}`;
+@media (max-width:359px){h1{font-size:var(--fs-6)}}
+@media (min-width:640px){.head{--head:132px}.sec{padding-block:var(--space-7)}h1{font-size:var(--fs-8)}h2{font-size:var(--fs-6)}}
+@media print{body{background:none}.head,.head:has(.scene-art){padding-bottom:0;border:0;background:none}.scene-art,.top .btn,footer nav{display:none}main{width:100%}.sec,.sec+.sec{border:0;padding:0}h2,h3{break-after:avoid}figure,table{break-inside:avoid}}`;
+/* a token and every token that its value names, by day or in the evening */
+const withNames = n => [n, ...((token(n) + (inBlock(evening, n) || "")).match(/--[a-z0-9-]+/g) || []).flatMap(withNames)];
 /* the first bytes of the page: the tokens that this page really uses, and those of them that are different in the evening */
 const styleOf = (html, more) => {
 	const used = [...new Set([...html.matchAll(/class="([fsb]-[a-z0-9]+)"/g)].map(m => m[1]))].map(k => shade.get(k)).join("\n"),
 		rules = RULES + "\n" + used + (more ? "\n" + more : ""),
 		names = [...new Set(rules.match(/--[a-z0-9-]+/g))]
 			.filter(n => n !== "--head")
-			.flatMap(n => [n, ...(token(n).match(/--[a-z0-9-]+/g) || [])])
+			.flatMap(withNames)
 			.filter((n, i, a) => a.indexOf(n) === i),
 		night = names.filter(n => inBlock(evening, n));
 	return `:root{--head:104px;${names.map(n => `${n}:${token(n)}`).join(";")}}
@@ -272,10 +277,10 @@ const foot = (p, up, timer) =>
 		.filter(q => !q.bare && !!q.timer === timer)
 		.map(q => (q === p ? `<a aria-current="page">${icon(q.pic)}${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${icon(q.pic)}${esc(q.title)}</a>`))
 		.join("");
-/* the three files with the most used letters stand in the app's own rules, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
-const letters = [...new Set(app.match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g))].map(r => r.replace(/\s*\n\s*/g, ""));
-if (letters.length !== 3) bad.push("the app does not name its three main letter files any more (js/app/app.css)");
-/* every part of a page that begins with an <h2> is a card of its own, like in the app; what stands before the first one lies in the card with the title */
+/* the three files with the most used letters, and those of the titles, stand in the app's own rules, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = [...new Set(app.match(/@font-face\{[^}]+(?:ff-maru-\d+-a|title-[abc])\.woff2[^}]+\}/g))].map(r => r.replace(/\s*\n\s*/g, ""));
+if (letters.length !== 6) bad.push("the app does not name its three main letter files and the three of the titles any more (js/app/app.css)");
+/* every part of a page that begins with an <h2> is a group of its own with a line above it, like in the app; what stands before the first one belongs to the title */
 const cards = html =>
 	html
 		.trim()
@@ -285,10 +290,9 @@ const cards = html =>
 const print = p => {
 	const up = "../".repeat(p.dir.split("/").length),
 		text = p.body(c).trim().replaceAll("{up}", up);
-	if (!p.bare && !SCENES.includes(p.scene)) throw new Error(`tools/pages/${p.file}: js/scene.js has no "${p.scene}"`);
-	const body = `<header class="head">${p.bare ? "" : scene(p.scene)}<div class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">戻る</a>` : `<a class="btn" href="${up}">町に戻る</a>`}</div></header>
+	const body = `<header class="head">${p.scene ? scene(p.scene) : ""}<div class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">戻る</a>` : `<a class="btn" href="${up}">町に戻る</a>`}</div></header>
 <main>
-${p.bare ? `<section class="sec">\n${text}\n</section>` : cards(`<h1>${icon(p.pic)}<span>${esc(p.title)}</span></h1>\n<p class="lead">${p.lead}</p>\n${text}`)}
+${p.bare ? `<section class="sec">\n${text}\n</section>` : cards(`<h1>${esc(p.title)}</h1>\n<p class="lead">${p.lead}</p>\n${text}`)}
 </main>
 <footer>
 <nav aria-label="ほかのページ">${foot(p, up, false)}</nav>
@@ -310,7 +314,7 @@ ${
 		: `<meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${esc(p.head || p.title)}"><meta property="og:description" content="${esc(p.about)}"><meta property="og:url" content="${esc(address(p.dir + "/"))}"><meta property="og:image" content="${esc(address("assets/og.jpg"))}"><meta name="twitter:card" content="summary_large_image">`
 }
 <link rel="canonical" href="${esc(address(p.dir + "/"))}">
-<link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token("--sc-sky1")}" media="(prefers-color-scheme:light)"><meta name="theme-color" content="${inBlock(evening, "--sc-sky1")}" media="(prefers-color-scheme:dark)">
+<link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token(p.scene ? "--sky1" : "--bg")}" media="(prefers-color-scheme:light)"><meta name="theme-color" content="${inBlock(evening, p.scene ? "--sky1" : "--bg")}" media="(prefers-color-scheme:dark)">
 <link rel="stylesheet" href="${up}assets/fonts/ff-maru.css">
 <style>
 ${letters.map(r => r.replace("url(", "url(" + up)).join("\n")}
@@ -379,17 +383,16 @@ keep(
 		css = was.slice(was.indexOf("/* end of tokens */"), was.indexOf("</style>")),
 		used = [...new Set([...was.matchAll(/href="#i-([a-z]+)"/g)].map(m => m[1]))],
 		head = `<svg hidden aria-hidden="true">${used.map(n => icon(n).replace(/^<svg[^>]*>/, `<symbol id="i-${n}" viewBox="0 0 48 48">`).replace("</svg>", "</symbol>")).join("")}</svg>
-<header class="top">${scene("home")}<h1><img src="assets/icon-48.png" width="32" height="32" alt="">Focusfamily 運営</h1></header>
+<header class="top"><h1><img src="assets/icon-48.png" width="32" height="32" alt="">Focusfamily 運営</h1></header>
 `,
 		cls = [...new Set([...head.matchAll(/class="([fsb]-[a-z0-9]+)"/g)].map(m => m[1]))].map(k => shade.get(k)),
-		names = [...new Set((css + cls.join("")).match(/var\(--[a-z0-9-]+/g).map(n => n.slice(4)))].filter(n => !["--v", "--h", "--w"].includes(n)).flatMap(n => [n, ...(token(n).match(/--[a-z0-9-]+/g) || [])]).filter((n, i, a) => a.indexOf(n) === i),
+		names = [...new Set((css + cls.join("")).match(/var\(--[a-z0-9-]+/g).map(n => n.slice(4)))].filter(n => !["--v", "--h", "--w"].includes(n)).flatMap(withNames).filter((n, i, a) => a.indexOf(n) === i),
 		list = (l, get, d) => l.map(n => `${d}${n}:${get(n)}`).join(";\n"),
 		night = names.filter(n => inBlock(evening, n)),
 		tokens = `:root{\n\tcolor-scheme:light dark;\n${list(names, token, "\t")}}
 @media(prefers-color-scheme:dark){\n\t:root{\n${list(night, n => inBlock(evening, n), "\t\t")}}\n}
-${cls.map(r => r.replace("{", "{\n\t").replace(";", ";\n\t").replace("}", "\n}")).join("\n")}
-`;
-	keep("admin.html", between(between(was, "/* tokens: from index.html, by tools/pages.mjs */", "/* end of tokens */", tokens), "<!-- drawings: from js/icons.js and js/scene.js, by tools/pages.mjs -->", "<!-- end of drawings -->", head));
+${cls.map(r => r.replace("{", "{\n\t").replace(";", ";\n\t").replace("}", "\n}") + "\n").join("")}`;
+	keep("admin.html", between(between(was, "/* tokens: from index.html, by tools/pages.mjs */", "/* end of tokens */", tokens), "<!-- drawings: from js/icons.js, by tools/pages.mjs -->", "<!-- end of drawings -->", head));
 }
 for (const w of warn) console.log("warning:", w);
 for (const w of bad) console.log("WRONG:", w);

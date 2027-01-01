@@ -350,9 +350,8 @@ function grandRoom(site) {
 			mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15, overhead);
 		}
 	}
-	/* palms by the windows, ladders on rails, carts with books */
-	for (const [k, x] of [-13.4, -5.95, 5.7, 9.3].entries())
-		plant(x, -8.7, 2.1, {kind: "fan", leaf: k % 2 ? "fresh" : "deep", pot: k % 2 ? K.coral : K.teal});
+	/* one palm by the windows, where it grows out of nobody's head at a seat; ladders on rails, carts with books */
+	plant(9.3, -8.7, 2.1, {kind: "fan", leaf: "fresh", pot: K.coral});
 	for (const z of [-5.5, 3.2]) {
 		const g = new THREE.Group();
 		g.position.set(-14.2, 0, z);

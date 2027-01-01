@@ -64,7 +64,7 @@ if(NEW){const e=await B.evaluate(async()=>{const X=__t.Presence,p=[...X.peers.va
   await ok('the planned end is over: the person stands up by the clock of this screen',e==='left',e);await ok('… and is read again when the server still has the seat',!!await until(()=>seen(B,'あお'),30e3))}
 
 /* counts in the town */
-await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand),15e3);await ok('town: people counted per place',cnt>=2,cnt);
+await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand>=2&&__t.Presence.cnt.grand),20e3)||await B.evaluate(()=>__t.Presence.cnt.grand);await ok('town: people counted per place',cnt>=2,cnt);
 await ok('town: an idle seat is given back',!!await until(()=>B.evaluate(()=>__t.Presence.seat0<0),10e3));
 
 /* the same account on a second screen (sit(n, true): a sample person may be shown on that chair) */

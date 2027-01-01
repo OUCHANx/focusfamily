@@ -5,7 +5,7 @@ import {$, asset, copyOf, esc, keepFocus} from "./base.js";
 import {AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {MC, PAY, REDUCED, openShop} from "./shop.js";
-import {Faces, lookJob} from "./friends.js";
+import {Faces, lookJob, portrait} from "./friends.js";
 import {Buy} from "./buy.js";
 import {peopleParts, three} from "./files3d.js";
 import {rebuild3D} from "./go.js";
@@ -107,7 +107,10 @@ const wdDots = (list, cur, at) => {
 	};
 };
 /* a look as a small picture; until it is ready, and where there is no 3D, what is given as old: the picture that stood there, the thing on somebody else, or the icon */
-const wdPic = (a, view, icon, old) => Faces.pic(...lookJob(a, view).slice(0, 2), old || ic(icon));
+const wdPic = (a, view, icon, old) => {
+	const [key, job] = lookJob(a, view);
+	return Faces.pic(key, job, old || ic(icon));
+};
 /* cell i of n in a strip of photographs */
 const stripPic = (name, i, n) =>
 	`<i class="wd-s" style="background-image:url(${asset(`assets/wear/${name}.webp`)});background-position:${n > 1 ? (100 * i) / (n - 1) : 0}% 0"></i>`;
@@ -475,7 +478,7 @@ function drawStore() {
 		o.innerHTML = `<div class="stg" data-near="${stageOf()[2] > 0.9}"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", `data-reset="1"${JSON.stringify(oldWear()) === JSON.stringify(ax) ? " disabled" : ""}`, "tl")}<div class="stg-r">${looks
 			.map(
 				(l, i) =>
-					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a)))}</button>`
+					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${portrait(AVM.normalize(l.a))}</button>`
 			)
 			.join("")}${small("heart", "clSave", 'data-save="1"')}</div></div>
 			<div class="wd"><div class="wd-cats" role="tablist" aria-label="${esc(t("clKinds"))}">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${clCat === k}">${ic(WD[k][1])}<span>${esc(n)}</span></button>`).join("")}</div><div class="wd-body" data-of="${clCat}">${dots}<div class="wd-grid">${h}</div></div></div>`;

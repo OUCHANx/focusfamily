@@ -1,6 +1,6 @@
 # The letters in this folder
 
-Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do not edit the files by hand. All sources are free under the **SIL Open Font License 1.1**: commercial use, changing and giving on are allowed, the licence and the copyright lines have to stay beside the files (`OFL.txt` for FF Maru, `OFL-letters.txt` for the others). The licence was read in the package named in the third column or inside the font file. Our files are changed copies (other size, strokes, figures, only some signs), so they carry names of our own that begin with "FF"; no reserved font name is used.
+Made by `tools/fonts.py` (FF Maru), `tools/titlefont.py` (FF Daimei) and `tools/letters.py` (everything else); do not edit the files by hand. All sources are free under the **SIL Open Font License 1.1**: commercial use, changing and giving on are allowed, the licence and the copyright lines have to stay beside the files (`OFL.txt` for FF Maru, `OFL-letters.txt` for the others). The licence was read in the package named in the third column or inside the font file. Our files are changed copies (other size, strokes, figures, only some signs), so they carry names of our own that begin with "FF"; no reserved font name is used.
 
 | Original | Maker | Source (npm) | Our name on the screen (file) |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | Press Start 2P | CodeMan38 | `@fontsource/press-start-2p@5.3.1` | ゲーム機 (`clock/geki`) |
 | Kaisei Decol | Font-Kai | `@expo-google-fonts/kaisei-decol@0.4.2` | 中央図書館 (`sign/grand`) |
 | Zen Antique Soft | Yoshimichi Ohira | `@expo-google-fonts/zen-antique-soft@0.4.2` | カフェ・よあけ (`sign/cafe`) |
-| Kaisei Tokumin | Font-Kai | `@expo-google-fonts/kaisei-tokumin@0.4.2` | 夜行列車ほしぞら号 (`sign/train`) |
+| Kaisei Tokumin | Font-Kai | `@expo-google-fonts/kaisei-tokumin@0.4.2` | 夜行列車ほしぞら号 (`sign/train`), titles of pages and names of places "FF Daimei" (`title-a`, `-b`, `-c`: the ExtraBold, cut to the signs we use, figures of one width; the licence and the copyright line stand in the files themselves, read on 31 December 2026: OFL 1.1, © 2020 The Kaisei Project Authors, no reserved font name) |
 | Kaisei HarunoUmi | Font-Kai | `@expo-google-fonts/kaisei-harunoumi@0.4.2` | 和の自習室 (`sign/wa`) |
 | MRT Marukoias | あまずさ鴒 (RAPTORTYPE) | `@fontpkg/mrt-marukoias-beta@2.10.0` | 天文台 (`sign/obs`) |
 | Yusei Magic | たぬき侍 (Tanukizamurai) | `@expo-google-fonts/yusei-magic@0.4.2` | 屋上テラス (`sign/roof`) |

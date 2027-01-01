@@ -47,7 +47,8 @@ const even = (s, dpr) => { const x = (s.cw * dpr) / s.w, y = (s.ch * dpr) / s.h;
 	await p.evaluate(() => { location.hash = "#room"; }); await wait(2500);
 	const z = await state(p);
 	say(z.retro && z.drawing !== "auto" && even(z, 3) && z.n > a.n, "レトロ on the spot, one block = 3x3 pixels", `${z.w}x${z.h} for ${z.sw}x${z.sh}`);
-	say(z.gl === a.gl && (await p.evaluate(() => window.__same === document.querySelector("#stage canvas:not(#mini):not(#globe)"))), "no reload, no new canvas");
+	/* one more is allowed: the small one that photographs the own face for the settings (js/faces.js) */
+	say(z.gl <= a.gl + 1 && (await p.evaluate(() => window.__same === document.querySelector("#stage canvas:not(#mini):not(#globe)"))), "no reload, no new canvas");
 	await p.screenshot({path: path.join(OUT, "phone-retro.png")});
 	await p.evaluate(() => { location.hash = "#prefs/screen"; }); await wait(500); await tap("clear"); await p.evaluate(() => { location.hash = "#room"; }); await wait(2500);
 	const e = await state(p); say(!e.retro && e.w === a.w && e.ms === 4 && Math.abs(e.cw - e.sw) < 1, "and back again", `${e.w}x${e.h}`);

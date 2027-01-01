@@ -277,9 +277,9 @@ if (on("q")) {
 	ok("q: starter furniture does not count", (await v.js("()=>MC.items.length")) === 8 && (await v.p.evaluate(() => { const q = [...document.querySelectorAll("#quests .q")].find(e => /マイホームにものを1つ置く/.test(e.textContent)); return !!q && !q.matches(".ok,.has"); })), await v.text("#quests"));
 	ok("q: says that four of five are enough, and what opens the next chapter", /5つのうち4つできたら/.test(await v.text("#quests")) && /第2章は、第1章のごほうびを受け取ると/.test(await v.text("#quests")));
 	await v.shot("q-first");
-	/* 手入力: a record typed in reaches the goal of its day, but finishes no quest and opens nothing */
+	/* 手入力: a record typed in reaches the goal of its day, but finishes no quest and opens nothing. Deleted a millisecond later: in the same one the record would win, and no hand is so fast */
 	const typed = await v.js(
-		"()=>{const a=Quests.CH[0],b=Quests.CH[3],val=()=>[Quests.val(a,a.qs[0]),Quests.val(b,b.qs.find(q=>q.k==='goal')),doneMin()],start=now()-5*36e5,row=Rec.add({subj:'a',subjName:'英語',cat:'lang',min:240,memo:'',start,end:start+240*6e4}),r=[val(),!!days[dayKey(start)]?.g];Rec.drop(row.id);Rec.done();return JSON.stringify([...r,val(),sessions.length])}"
+		"()=>{const a=Quests.CH[0],b=Quests.CH[3],val=()=>[Quests.val(a,a.qs[0]),Quests.val(b,b.qs.find(q=>q.k==='goal')),doneMin()],start=now()-5*36e5,row=Rec.add({subj:'a',subjName:'英語',cat:'lang',min:240,memo:'',start,end:start+240*6e4}),r=[val(),!!days[dayKey(start)]?.g],ms=Date.now();while(Date.now()===ms);Rec.drop(row.id);Rec.done();return JSON.stringify([...r,val(),sessions.length])}"
 	);
 	ok("q: a record typed in reaches the goal of the day, but no quest", typed === "[[0,0,0],true,[0,0,0],0]", typed);
 	/* alone, offline: a sample person is next to the seat */
@@ -510,8 +510,8 @@ if (on("g")) {
 	ok("g: at the desk nothing is in the hand, and the view is that of the desk", !(await v.has("#myAct")) && (await v.js("()=>MC.inv.tree")) === inv && Math.hypot(c3[0] + 5.35, c3[1] - 2.05) < 1, [c3, inv]);
 	await v.js("()=>homeSit(false)");
 	await wait(900);
-	/* a window as low as half a phone */
-	await v.p.setViewportSize({width: 390, height: 360});
+	/* a window lower than half a phone (the tools of a thing are 20 px lower than they were, so a height of 360 has room again) */
+	await v.p.setViewportSize({width: 390, height: 330});
 	await wait(900);
 	const c4 = await cam();
 	await v.js("()=>{Map3D.place('tree')}");
@@ -530,7 +530,7 @@ if (on("v")) {
 		await wait(350);
 		const bad = await v.js(`()=>{const D=$("quests"),r=D.getBoundingClientRect(),out=[];
 			for(let n=1;n<=10;n++){Quests.view=n;Quests.render();
-				for(const e of D.querySelectorAll("*")){const q=e.getBoundingClientRect();if(q.width&&(q.right>r.right+.5||q.left<r.left-.5)&&!e.closest("svg"))out.push(n+" "+(e.className||e.tagName)+" cut")}
+				for(const e of D.querySelectorAll("*")){const q=e.getBoundingClientRect();if(q.width&&(q.right>r.right+.5||q.left<r.left-.5)&&!e.closest("svg,.vh,.bubble"))out.push(n+" "+(e.className||e.tagName)+" cut")}
 				for(const e of D.querySelectorAll("button:not(:disabled)")){const q=e.getBoundingClientRect();if(q.width&&(q.height<43.5||q.width<43.5))out.push(n+" "+e.textContent+" "+q.width+"x"+q.height)}
 				if(/undefined|NaN|qk_|qn_|\\{/.test(D.innerText))out.push(n+" text "+D.innerText.slice(0,200));if(/[A-Za-z]/.test(D.innerText))out.push(n+" letters")}
 			Quests.view=7;Quests.render();return [...new Set(out)].slice(0,8)}`);

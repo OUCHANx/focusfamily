@@ -3,7 +3,7 @@
 The person asked on 2026-12-24 to be particular about the letters: the font, the sizes, the distances. This page says what was decided and why. The tokens live in `:root` of `js/app/app.css`; the files are made by `tools/fonts.py`.
 
 ## The family "FF Maru"
-One family for everything, in three weights, built from three free ones:
+One family for everything but the titles, in three weights, built from three free ones:
 
 | Part | From | Why |
 |---|---|---|
@@ -18,18 +18,23 @@ Repaired in the build:
 
 Licence: SIL Open Font License 1.1 for all three, no reserved font name in the files. `assets/fonts/OFL.txt` holds the text and all copyright lines and must stay beside the files.
 
+## The titles "FF Daimei"
+Since 31 December 2026 titles of pages and sheets, chapters and names of places from 24 px up have letters of their own (`--title`): **Kaisei Tokumin** ExtraBold (Font-Kai), a strong Mincho with soft ends that already wrote the sign of the night train. Why: with one round family for everything all screens spoke in one voice; judges named the timid letters as a mark of a machine. Never smaller, never for buttons, rows, labels or numbers. `tools/titlefont.py` cuts three files: `title-a` (names of the places, with the first picture), `title-b` (kana, marks), `title-c` (the other kanji, with the first title that has one). A sign that is in none of them comes from FF Maru: after a new title run it again. Who has chosen other letters (文字のきせかえ) sees the titles in those too.
+
+**Every number of time** is FF Maru, 800, figures of one width, with a small unit (`UI.num`): sheet, clock, records and bar look the same. Only the study clock takes the figures a student has chosen.
+
 ## Roles
 Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 
 | Role | Size | Weight | Line | Distance |
 |---|---|---|---|---|
-| Clock of a session | `--fs-clock` 72–96, phone `--fs-clock-s` 62–80, with hours `--fs-clock-h` 52–72, phone on its side `--fs-clock-w` 62 | `--fw-clock` 800, also in the evening | `--lh-one` 1 | `--ls-num` 0 |
+| Clock of a session | 56 (3.5rem), with hours 48, from 600 px 72; on the dark picture 72 and 56 | `--fw-title` 800, also in the evening | 1.1 | `--ls-num` 0 |
 | Clock on the seat card | `--fs-clock-card` 48, phone `--fs-7` 36 | 800 | 1 | 0 |
 | Key number | `--fs-7` 36, `--fs-6` 26; reward `--fs-8` 44 | `--fw-title` 800, evening 700 | `--lh-num` 1.2 | 0 |
 | Unit beside it | 14–16 | 500–700 | on the same line | 0 |
-| Page title | `--fs-title` 22, from 1024 px 26 | `--fw-title` | `--lh-tight` 1.35 | `--ls-text` |
-| Sheet title | `--fs-5` 20 | `--fw-title` | 1.35 | `--ls-text` |
-| Card heading | `--fs-4` 18 | `--fw-title` | 1.35 | `--ls-text` |
+| Title of a page or sheet, name of a place, chapter | `--fs-title` 30, `--fs-6` 26 | "FF Daimei" | `--lh-tight` 1.35 | .01 em |
+| Heading in a page | `--fs-5` 20 | `--fw-title` | 1.35 | `--ls-text` |
+| Heading of a small group | `--fs-4` 18 | `--fw-title` | 1.35 | `--ls-text` |
 | Text, rows, fields | `--fs-3` 16 | `--fw-text` 500 | `--lh-body` 1.7 | `--ls-text` .02 em, evening .03 em |
 | Small text | `--fs-2` 14 | 500, one word 700 | 1.7, notes in a card `--lh-small` 1.5 | `--ls-text` |
 | Button | `--fs-3` 16, big `--fs-4` 18 | `--fw-strong` 700 | 1.2–1.35 | `--ls-text` |
@@ -80,10 +85,9 @@ Rule for a look: sentences must be readable for an hour. Letters with much chara
 
 | Mark | Letters | Where |
 |---|---|---|
-| `data-place="<key of the map>"` | twelve sign letters: 中央図書館 Kaisei Decol, 放課後の教室 Klee One, カフェ・よあけ Zen Antique Soft, カフェ・ブルーム Mochiy Pop One, 夜行列車 Kaisei Tokumin, 和の自習室 Kaisei HarunoUmi, 大灯台 RocknRoll One, 天文台 MRT Marukoias, 温室 Kiwi Maru, 屋上テラス Yusei Magic, 深夜の自習室 Shippori Mincho, マイホーム Tsukimi Rounded | the name on a card, in a list, on the sign in the picture |
+| kind `Place` in `wordTex` | twelve sign letters: 中央図書館 Kaisei Decol, 放課後の教室 Klee One, カフェ・よあけ Zen Antique Soft, カフェ・ブルーム Mochiy Pop One, 夜行列車 Kaisei Tokumin, 和の自習室 Kaisei HarunoUmi, 大灯台 RocknRoll One, 天文台 MRT Marukoias, 温室 Kiwi Maru, 屋上テラス Yusei Magic, 深夜の自習室 Shippori Mincho, マイホーム Tsukimi Rounded | only on signs inside the 3D picture. On cards, lists and tags a name of a place has the letters of the app, as a title "FF Daimei" (31 December) |
 | `data-voice="story"` | Zen Old Mincho | the story book |
-| `data-voice="note"` | Zen Kurenaido | the quest book, notes of ともる, papers on a pin board |
-| `data-voice="joy"` | Mochiy Pop One | the title of a reward |
+| kind `Voice`, `note` | Zen Kurenaido | papers on a pin board |
 | `data-voice="board"` | Chalk JP | blackboard, menu of a café |
 
 These files hold only the signs they need. After new words in the story, the quests, a place name or on a board: `python3 tools/letters.py small`, then `check` (words that stand nowhere else: `tools/fonts/joy.txt`, `note.txt`, `board.txt`). On a canvas use `wordTex` (inside the 3D part) or `Letters.paint`: it draws at once with FF Maru and again when the letters have come.

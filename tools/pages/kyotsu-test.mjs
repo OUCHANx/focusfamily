@@ -2,7 +2,7 @@
    quotes from 「受験上の注意」 of 令和9年度 (www.dnc.ac.jp, abm00017931.pdf); the file itself could not be opened from the place of work. New year: check the times, then change the dates here. */
 export const order = 70,
 	pic = "exam",
-	scene = "exam",
+	scene = "night",
 	timer = true,
 	until = "2027-01-17",
 	title = "共通テストの本番タイマー",

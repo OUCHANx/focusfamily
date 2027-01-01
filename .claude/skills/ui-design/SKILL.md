@@ -12,7 +12,7 @@ Any change people will see: a new panel, a button, a layout tweak, colours, text
 1. Read `DESIGN.md`, then `docs/design/design-system.md` (tokens) and `docs/design/component-guidelines.md` for the component you need.
 2. Write down in 3 lines: the screen's one job, the one primary action, what can be removed. (`docs/design/ux-guidelines.md` review questions.)
 3. Reuse an existing component and tokens. New values → add a token in `:root` and `design-system.md` in the same change.
-4. Check your plan against `docs/design/anti-ai-patterns.md` (card-in-card, pills everywhere, emoji icons, glow, several primaries).
+4. Check your plan against `docs/design/anti-ai-patterns.md` (icons on tiles, one recipe for everything, decoration that tells nothing, several yellow buttons).
 5. Build it. Japanese only on screen (Focusfamily is the only English), including `aria-label`s, placeholders, toasts and canvas `fillText`.
 6. Cover every state: empty, loading, error, disabled-with-reason, long text, 320px.
 7. Run `node tools/audit.mjs` and look at the screenshots at 320, 390, 768 and 1280.
@@ -22,7 +22,7 @@ Any change people will see: a new panel, a button, a layout tweak, colours, text
 DESIGN.md · docs/design/{design-system,ui-guidelines,ux-guidelines,component-guidelines,accessibility,responsive-design,anti-ai-patterns}.md
 
 ## Checklist
-- [ ] One `--accent` primary per view
+- [ ] Built from the parts in `docs/design/component-guidelines.md`; one yellow `.btn.main` per view
 - [ ] Only tokens (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`)
 - [ ] Text ≥ 12px, contrast ≥ 4.5:1
 - [ ] Targets ≥ 44px on touch

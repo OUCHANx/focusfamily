@@ -2,7 +2,24 @@
 
 Patterns that make an interface look generated rather than designed. Each entry: what it is, a bad and a good example (from this codebase where possible), how to fix it, and when it is allowed here. Sources in brackets; see "Sources" at the end.
 
-Focusfamily's own exceptions in one line: the storybook town is the brand, so **round toy-like shapes, a solid ledge under what can be pressed, a white rim with a ledge on cards, icons on soft squares in rows and warm glow on lit windows are chosen, not defaults**. Everything else below applies normally.
+## What it was here (experiment of 31 December 2026)
+The person said that the screens looked as if a machine had designed them. We photographed four screens of the real app (その他, timer, 記録, quests; phone, day and evening) in eleven versions: as they were, nine with **one** thing changed, one with all nine changed. Three judges (language models) saw only the pictures under letters without a meaning and said how generated each looks, from 0 to 10.
+
+| Version | Looks generated (0 to 10) |
+|---|---|
+| as it was | 8 to 8.5 |
+| one thing changed: icons as lines without tiles · no rims and ledges · small corners · no landscape · one colour · no boxes · larger, stronger type · other letters · no mascot | 5.5 to 9 |
+| all nine together | 3.5 to 4 |
+
+So there is no single culprit: one repair alone may even look worse, the sum of habits is what one sees. In the order of their weight:
+1. **Glossy little pictures on pastel tiles**, one before every row.
+2. **One recipe for everything**: rounded box, rim, ledge below, box in the box, all of one size, one margin and one distance.
+3. **The same decoration everywhere**: the mascot with its bubble, the same strip of landscape over every sheet.
+4. **Many colours without a meaning**, and type that is timid: a title hardly larger than the text, everything in one round voice.
+
+What helped is not "plainer": with everything taken away the screens would belong to nobody. Of three new directions the one won that has **an idea of its own that carries information** (a window lights up for every five minutes). Before a new screen ask: what does this picture, colour or shape tell? If nothing, leave it out. Does it stand on the neighbouring screens in the same way? Then change the layout, not the decoration.
+
+Chosen, not a default: round, toy-like shapes in the **3D** town, the arched main button, dark walls with lit windows. Everything below applies normally.
 
 ---
 
@@ -18,18 +35,18 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 ### 2. Everything in a card
 - **Problem:** single numbers or one-line facts get their own box. [ralabs "containers standing in for hierarchy"]
 - **Bad:** three equal stat cards (今日 / 連続日数 / 合計) each a full card.
-- **Good:** one stat strip: three figures in a row on the page background, label above, number in `--fs-7`.
+- **Good:** one large number, and the week as a street whose windows are its minutes.
 - **Fix:** remove the container, rely on size and weight.
 - **Allowed when:** the content is a tool or repeated item.
 
 ### 3. Identical grids regardless of content
 - **Problem:** every list is a 2- or 3-column grid of equal tiles. [Impeccable; avoid-ai-design L2]
-- **Fix:** choose the layout from the content: places = photo grid (visual choice), quests = list with progress, friends = list, store = grid.
+- **Fix:** choose the layout from the content: places = photographs, the open ones first and large; quests = a lighthouse and a list; friends = list; store = shelves; その他 = two pictures and two columns of words.
 - **Allowed when:** items are truly equivalent and visual (place photos, store items).
 
 ### 4. Equal sizes for unequal importance
 - **Problem:** primary and secondary actions look the same size and weight. [Refactoring UI; adhamdannaway #12]
-- **Fix:** one blue `.btn.main` per view; `.btn` second; `.btn.quiet` third.
+- **Fix:** one yellow `.btn.main` per view; `.btn` second; `.btn.quiet` third.
 
 ### 5. Center everything
 - **Problem:** long text and lists centred. [adhamdannaway #9]
@@ -47,7 +64,7 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 
 ### 8. Purple-blue gradient accents
 - **Problem:** indigo→violet gradients on buttons, headers, text. [avoid-ai-design C1; OpenAI]
-- **Fix:** solid colours; the only gradients are `--shine` (two blues of the main button), the sky of the drawn world and the pale ground behind the figure. Never blue into violet.
+- **Fix:** solid colours. The sky has bands with hard edges, not a gradient.
 
 ### 9. Gradient text
 - **Bad:** `background-clip:text` on headings. [avoid-ai-design C6]
@@ -55,12 +72,12 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 
 ### 10. Decorative glow
 - **Problem:** coloured glows and blur blobs on UI that isn't a light. [developersdigest #8; avoid-ai-design C11]
-- **Fix:** glow only on things that are lights in the world (street lights, lanterns, lit windows, the reward glow moment). UI shadows are neutral and layered.
+- **Fix:** glow only on lights in the 3D world and on the character of the reward card. A lit window in the interface is flat yellow on a dark wall.
 - **Allowed when:** the element represents light (Focusfamily brand).
 
 ### 11. Several accents fighting
 - **Problem:** blue, yellow, purple, pink and green all used for emphasis. [ralabs #3; adhamdannaway #13]
-- **Fix:** blue = act, pale blue = chosen, `--sun` = joy, `--mint` = break or done, `--purple` = solo card, `--pink` = cosmetics. The colourful things are the town, the icons and the people; words and frames stay navy and white.
+- **Fix:** yellow = light (window, star, the one main button), ink = everything else, `--stamp` = はなまる, a subject has its own colour. The colourful things are the town and the people.
 
 ### 12. Colour as the only signal
 - **Bad:** a green dot alone meaning "open". [Vercel; WCAG 1.4.1]
@@ -88,7 +105,7 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 - **Fix:** use the scale of `typography.md` only; at most two sizes per card (title + body); numbers that matter use `--fs-7`.
 
 ### 18. Too many weights / fonts
-- **Fix:** "FF Maru" only (other letters are the choice of the student, never of a screen); weights 500 (body), 700 (emphasis), 800 (titles and numbers from 18px).
+- **Fix:** two voices: "FF Daimei" for titles, "FF Maru" for the rest (other letters are the choice of the student, never of a screen); weights 500 (body), 700 (emphasis), 800 (titles and numbers from 18px).
 
 ### 19. Unbalanced line breaks
 - **Fix:** `text-wrap: balance` on headings, `pretty` on paragraphs; avoid single-character orphans in Japanese (e.g. "ム" alone on a line).
@@ -100,7 +117,7 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 
 ### 21. Icon on every item
 - **Problem:** decorative icon tiles above every heading. [Impeccable; developersdigest #12]
-- **Fix:** icons where they speed recognition (bottom bar, more sheet, room badges); not on headings or body text.
+- **Fix:** icons where they speed recognition (bottom bar, rows of a menu, signs in the town), one solid shape in the colour of the words, no tile behind it; not on headings or body text.
 
 ### 22. Emoji as interface icons
 - **Problem:** emoji render differently per OS and read as unfinished. [UI UX Pro Max; developersdigest #15]
@@ -108,13 +125,13 @@ Focusfamily's own exceptions in one line: the storybook town is the brand, so **
 
 ### 23. Pills everywhere
 - **Problem:** every control a 999px pill. [avoid-ai-design K2]
-- **Fix:** pill only for tags, dots and the round start button; buttons, chips and fields `--r-m`; cards and sheets `--r-l`.
+- **Fix:** no pills. Small corners (`--r-s`) for what can be pressed, `--r-l` for sheets; an arch only for windows, the main button and pictures of places and people.
 
 ### 24. Ghost cards (hairline border + big soft shadow)
-- **Fix:** here a card has a rim and a solid ledge (`--sh-1`); a hairline with a wide soft shadow and nothing under it does not exist. [avoid-ai-design K9]
+- **Fix:** no card at all: a heading, rows, a line. A shadow only under a sheet and under a sign over the 3D picture. [avoid-ai-design K9]
 
 ### 25. Several primary buttons in one view
-- **Fix:** exactly one `.btn.main` visible per panel. [Refactoring UI]
+- **Fix:** exactly one `.btn.main` visible per view, the bar included: `Bar.quiet()` turns はじめる into an outline. In a list only the first 受け取る is yellow. [Refactoring UI]
 
 ### 26. Non-interactive things that look clickable / clickable things that don't
 - **Fix:** hover/active state on every interactive element; nothing else gets a pointer cursor or hover lift. [Vercel "no dead zones"]

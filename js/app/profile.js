@@ -1,7 +1,7 @@
 /* The card of a person, the people of the room, and changed(), which draws everything anew. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./reward.js";
-import {$, esc, keepFocus} from "./base.js";
+import {$, asset, esc, keepFocus} from "./base.js";
 import {P, indoors, now, placeId, subjOf, t, visiting} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {Day, timed} from "./records.js";
@@ -15,7 +15,7 @@ import {Music} from "./music.js";
 import {profFor, renderPanel, select} from "./panel.js";
 import {REDUCED, openInv, openShop} from "./shop.js";
 import {Chat} from "./chat.js";
-import {Friends, faceOf, myFace} from "./friends.js";
+import {Friends, faceOf, myFace, myPortrait, portraitOf} from "./friends.js";
 import {wayPic} from "./groups.js";
 import {Circle} from "./circle.js";
 import {Safe} from "./safe.js";
@@ -86,7 +86,7 @@ function renderProf() {
 	/* a sample person: who it is not, and why it is here. No numbers, no buttons that cannot work */
 	if (p.kind === "sample") {
 		profDraw(
-			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face">${faceOf(p.id, p.color, true)}</span><div><b>${esc(p.name)}</b>${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
+			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face">${portraitOf(p.id, p.color, true)}</span><div><b>${esc(p.name)}</b>${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
 		);
 		return;
 	}
@@ -96,7 +96,8 @@ function renderProf() {
 	const sum = me || (p.friend && st.hours > 0);
 	/* the own sentence of somebody is for friends and members of the same invitation-code group: schema13.sql sends it to nobody else, an older database sends it to all */
 	const dream = (me ? P.dream : Safe.on || p.friend ? p.dream : "") || "";
-	const v = x => esc(String(x));
+	const v = x => esc(String(x)),
+		unit = k => `<small>${esc(t(k))}</small>`;
 	const real = p.kind === "tab" && Presence.online,
 		h = me ? Friends.handle : real ? p.handle || "" : "";
 	const mu = me ? Music.station(Music.here()) : p.music || "";
@@ -128,16 +129,16 @@ function renderProf() {
 		row = (i, k, x, cls = "") =>
 			`<p class="box${cls}">${ic(i)}<span><span class="vh">${esc(t(k))}：</span>${x}</span></p>`,
 		num = [
-			me && [v(st.streak) + t("unitDay"), "pfStreak"],
-			sum && [v(st.hours) + t("unitH"), "pfHours"],
-			sum && st.sess != null && [v(st.sess) + t("unitN"), "pfSess"]
+			me && [v(st.streak) + unit("unitDay"), "pfStreak"],
+			sum && [v(st.hours) + unit("unitH"), "pfHours"],
+			sum && st.sess != null && [v(st.sess) + unit("unitN"), "pfSess"]
 		].filter(Boolean);
 	profDraw(
-		`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face" data-state="${{focus: "focus", break: "break"}[p.phase] || "on"}">${me ? myFace() : faceOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b><small>${[me ? t("you") : fst === "friend" ? t("pfIsFriend") : fst === "pending" ? t("frSent") : "", statusOf(p), p.solo ? t("lbSolo") : ""].filter(Boolean).map(esc).join("・")}</small>${h ? `<small>@${esc(h)}</small>` : ""}</div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="btn" data-pa="name">${ic("pencil")}${esc(t("pfName"))}</button></div>` : ""}<div class="boxes">${
+		`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face" data-state="${{focus: "focus", break: "break"}[p.phase] || "on"}">${me ? myPortrait() : portraitOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b><small>${[me ? t("you") : fst === "friend" ? t("pfIsFriend") : fst === "pending" ? t("frSent") : "", statusOf(p), p.solo ? t("lbSolo") : ""].filter(Boolean).map(esc).join("・")}</small>${h ? `<small>@${esc(h)}</small>` : ""}</div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="btn" data-pa="name">${ic("pencil")}${esc(t("pfName"))}</button></div>` : ""}<div class="boxes">${
 			p.task ? row("book", "pfTask", v(p.task)) : ""
-		}${mu && mu !== "off" ? row("music", "pfMusic", esc(t("st_" + mu))) : ""}${me && P.goal ? row("exam", "ccGoal", esc(t("goal_" + P.goal))) : ""}${me || dream ? row("spark", "pfDream", dream ? esc(quote(dream)) : esc(t("pfMyDream")), " dream") : ""}</div>${
+		}${mu && mu !== "off" ? row("music", "pfMusic", esc(t("st_" + mu))) : ""}${me && P.goal ? row("exam", "ccGoal", esc(t("goal_" + P.goal))) : ""}${me || dream ? row("flag", "pfDream", dream ? esc(quote(dream)) : esc(t("pfMyDream")), " dream") : ""}</div>${
 			num.length
-				? `<div class="stats">${num.map(([x, k]) => `<div><b>${x}</b><span>${esc(t(k))}</span></div>`).join("")}</div>`
+				? `<div class="stats">${num.map(([x, k]) => `<div><b class="num">${x}</b><span>${esc(t(k))}</span></div>`).join("")}</div>`
 				: ""
 		}${acts}${me ? `<div class="pacts"><button type="button" class="btn" data-pa="stand">${ic("stand")}${esc(t("leave"))}</button></div>` : ""}`
 	);
@@ -189,7 +190,7 @@ function renderPeople() {
 				name: p.kind === "me" ? p.name + "（" + t("you") + "）" : p.name,
 				state: ["focus", "break"].includes(p.phase) ? p.phase : "on",
 				say: smp ? "" : p.task || "",
-				color: p.color,
+				pic: p.kind === "me" ? myFace() : faceOf(p.id, p.color, smp),
 				right: `<em>${smp ? smpMark() : esc(p.solo ? t("lbSolo") : statusOf(p))}</em>`,
 				at: `data-s="${i}" aria-pressed="${sel === i}"`
 			});
@@ -301,9 +302,19 @@ const Travel = {
 	/* say: other words than the name of the place */
 	start(id, say = t("travelT", {name: t(MAPS[id]?.name)})) {
 		const n = whoTown().r;
-		this.n++;
+		const me = ++this.n;
 		this.at = now();
 		wayPic($("travel"), id);
+		/* the photograph of the place, through a window. While it is on its way, and where there is none, the drawn way stands there */
+		const el = $("travel"),
+			im = new Image();
+		el.querySelector(".tv-p")?.remove();
+		if (MAPS[id]) {
+			im.className = "tv-p";
+			im.alt = "";
+			im.onload = () => this.n === me && el.prepend(im);
+			im.src = asset(`places/s/${id}.webp`);
+		}
 		$("travelT").textContent = say;
 		$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
 		$("travel").classList.remove("out");

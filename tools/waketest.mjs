@@ -138,7 +138,10 @@ async function ended(how, end) {
 		await wait(Math.max(0, 11e3 - (Date.now() - t)));
 		if (how === "stopped") process.kill(+pid, "SIGCONT");
 		else await runs;
-		await wait(3e3);
+		/* It looks first and decides later (store.wait): a third of a second on a free machine, but eleven seconds and more where eight programs share four processors. So not after so many seconds, but as soon as
+		   that moment is over; a page that keeps the session keeps it for the whole minute, too. Then some more seconds, in which it could still write something */
+		await until(() => js(a, () => !store.rouse && S.phase !== "focus"), 60e3);
+		await wait(2e3);
 		const then = [(await get(c, "sessions")).length, (await get(c, "mycity")).akari],
 			self = await js(a, () => [S.phase, $("twin").open]);
 		ok(`${how}, ${end}: the session is recorded once, あかり are paid once, and what was written meanwhile stays`, once[0] === 2 && String(then) === String(once), {once, then});
@@ -201,6 +204,9 @@ async function press(key) {
 		/* the program holds a press back before it comes here, so only what it does later is counted */
 		window.__t = [];
 		addEventListener("click", e => __t.push(e.isTrusted), true);
+		/* when that moment was over: on a machine with much to do it lasts some seconds, and the press waits as long */
+		const woke = store.woke;
+		store.woke = () => ((__t.free = performance.now()), woke());
 		const f = () => {
 			if (S.phase === "paused" && !__t.paused) __t.paused = performance.now();
 			requestAnimationFrame(f);
@@ -221,16 +227,17 @@ async function press(key) {
 	if (key) await p.keyboard.press("Space");
 	else await p.mouse.click(...at);
 	const runs = await still;
-	await wait(1500);
-	const x = await js(p, runs => ({phase: S.phase, n: S.pauses, wait: Math.round(__t.paused - runs), presses: String(__t)}), runs);
-	ok(`${key ? "the space bar" : "a press"} while the page stands still: the pause begins, once, a third of a second later`, x.phase === "paused" && x.n === 1 && x.presses === "false" && x.wait > 250 && x.wait < 1200, x);
+	await until(() => js(p, () => __t.paused > 0), 60e3);
+	await wait(500);
+	const x = await js(p, runs => ({phase: S.phase, n: S.pauses, wait: Math.round(__t.paused - runs), held: Math.round(__t.free - runs), presses: String(__t)}), runs);
+	ok(`${key ? "the space bar" : "a press"} while the page stands still: the pause begins, once, a third of a second later`, x.phase === "paused" && x.n === 1 && x.presses === "false" && x.wait > 250 && x.held > 250 && x.wait - x.held < 900, x);
 	await js(p, () => {
 		__t.length = 0;
 		__t.paused = 0;
 	});
 	/* 再開する, in the middle of the bar */
 	await p.mouse.click(...(await middle("#m-go")));
-	await wait(200);
+	await until(() => js(p, () => S.phase === "focus"));
 	const y = await js(p, () => ({phase: S.phase, n: S.pauses, presses: String(__t)}));
 	ok("the next press is done at once", y.phase === "focus" && y.n === 1 && y.presses.startsWith("true"), y);
 	await ctx.close();

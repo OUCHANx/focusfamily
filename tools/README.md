@@ -116,6 +116,7 @@ They write files of the app. Look at `git diff` afterwards.
 | `ui/look_cards.mjs` | pictures of the two looks, `assets/ui/` |
 | `ui/app-icon.mjs` | the icon of the app |
 | `fonts.py` | the letters of the app, FF Maru |
+| `titlefont.py` | the letters of the titles, FF Daimei |
 | `letters.py` | the letters and clock faces of 文字のきせかえ, the signs of the places |
 
 ## Helpers

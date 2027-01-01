@@ -2758,7 +2758,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		MX = x => 150 + x * MS,
 		MZ = z => (cityLay ? 150 : 180) + z * MS;
 	let miniBase = null;
-	/* a round disc in the colours of the drawn world (js/scene.js), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
+	/* a round disc in the colours of the land (--sc-…), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
 	const miniDraw = () => {
 		const c = document.createElement("canvas"),
 			css = getComputedStyle(document.documentElement),
@@ -3341,7 +3341,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(far ? " far" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ic("home", "lk")}${sp.map ? signOf(sp.map) : ""}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? "" : ic("home", "lk")}${sp.map ? signOf(sp.map) : ""}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
 							(x => (far || !x ? "" : `<small>${esc(x)}</small>`))(
 								sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) : people) : t(sp.sub, sp.v)
 							)

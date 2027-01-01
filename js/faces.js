@@ -1,22 +1,10 @@
 /* Small pictures of people and of what can be worn, made on the device from the real 3D character (js/chibi.js): the faces of friends, the strips of the creator, the grid of the closet.
    One small stage draws them one after the other, each only while something on the page waits for it; then the picture stays (as an <img>) until the page is closed, and the stage is given back.
-   Where there is no 3D, and until a picture is ready, a drawn face stands in its place (faceSVG). js/app/friends.js (`Faces`) gives in what it knows: three.js, the parts of the characters, whether 3D works. */
+   Where there is no 3D, and until a picture is ready, a photograph of a first look stands in its place (nearPhoto in js/app/friends.js). js/app/friends.js (`Faces`) gives in what it knows: three.js, the parts of the characters, whether 3D works. */
 
 import {EYES, FACE, drawFace, paintFace} from "./people/face.js";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-/* the drawn face: four forms of hair (short, bob, long, bun), everything else by colour. FORM: which of them stands for the hair of js/avatar.js */
-const FORM = [0, 1, 2, 3, 0, 2, 2, 2, 1, 0, 3, 3, 0, 0, 1, 2];
-const BACK = ["", "M9.500 24c0-11 5.500-17 14.500-17s14.500 6 14.500 17c0 5-.5 8-2 10.500h-25c-1.500-2.500-2-5.500-2-10.500z", "M9 24c0-11 6-17 15-17s15 6 15 17c0 7 1 13 1.500 18h-33c.5-5 1.500-11 1.500-18z", ""],
-	TOP = "M10.500 25C9 13.500 14.500 7 24 7s15 6.500 13.500 18c-1.500-4.500-3.500-7-6-8.500-5 1.700-11 1.700-15 0-2.500 1.500-4.500 4-6 8.500z";
-export function faceSVG({hair = 0, skin = "#f9d3b4", hairC = "#3d2a28", cloth = "#c3b0f0"} = {}) {
-	const k = FORM[hair] ?? 0,
-		c = x => (/^#[\da-f]{3,8}$/i.test(x) ? x : "#888888"),
-		eye = x => `<ellipse cx="${x}" cy="25" rx="1.900" ry="2.600" fill="#43302f"/><circle cx="${x - 0.6}" cy="24" r=".8" fill="#fff"/>`,
-		blush = x => `<ellipse cx="${x}" cy="29" rx="2.300" ry="1.400" fill="#ff8f7a" opacity=".5"/>`;
-	return `<svg viewBox="0 0 48 48" aria-hidden="true">${k === 3 ? `<circle cx="24" cy="7" r="5.500" fill="${c(hairC)}"/>` : ""}${BACK[k] ? `<path d="${BACK[k]}" fill="${c(hairC)}"/><path d="${BACK[k]}" fill="#2b1d3a" opacity=".16"/>` : ""}<path d="M7 48c0-8.500 7-12.500 17-12.500S41 39.500 41 48z" fill="${c(cloth)}"/><path d="M20 32h8v3.500a4 4 0 0 1-8 0z" fill="${c(skin)}"/><ellipse cx="24" cy="23.500" rx="12.700" ry="11.700" fill="${c(skin)}"/>${eye(18.6)}${eye(29.4)}${blush(15.5)}${blush(32.5)}<path d="M22 29.500q2 1.700 4 0" fill="none" stroke="#a24a4a" stroke-width="1.300" stroke-linecap="round"/><path d="${TOP}" fill="${c(hairC)}"/></svg>`;
-}
-
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
 	mix = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k);
 const dotOn = g => (x, y, rx, ry, col, a = 1) => {
@@ -192,11 +180,14 @@ const VIEW = {
 	feet: [0.1, 0.36, 0.62],
 	back: [0.98, 1.24, 2.6],
 	hand: [0.96, 0.6, 0.3, -0.02],
-	full: [0.8, 1.72, 0.28]
+	full: [0.8, 1.72, 0.28],
+	/* a portrait for the arched windows: head and shoulders, higher than broad (SHAPE) */
+	me: [1.26, 0.82, 0.24]
 };
 /* a tail behind the head is seen when the head is turned to the other side */
 const TAIL = {part: "hair11", head: -0.62, bust: -0.45};
 const SIZE = 176,
+	SHAPE = {me: [300, 360]},
 	FOV = 24;
 
 /* the light on a figure in a picture or on a stage: soft from the front, a warm key a little from above, the shade is lilac (the materials of js/toon.js) */
@@ -221,7 +212,7 @@ export const standOn = (T, sc) => {
 	sc.add(m);
 };
 
-/* three: () => three.js, parts: look => {CH, v2} with everything that look wears (without look: that I wear), off: () => true where 3D does not work, wait: () => true while more pictures are likely */
+/* three: () => three.js, parts: look => {CH, v2} with everything that look wears (without look: that I wear), off: own => true where 3D does not work, wait: () => true while more pictures are likely */
 export function studio({three, parts, off, wait = () => false}) {
 	const done = new Map(),
 		jobs = new Map();
@@ -255,8 +246,9 @@ export function studio({three, parts, off, wait = () => false}) {
 	async function shoot({look, view = "bust"}) {
 		const {T, C, r, sc, cam} = stage,
 			o = look(C.CH),
-			[mid, high, turn, x = 0] = VIEW[view];
-		/* without all the clothes (no connection) the drawn picture stays, and the next drawing of the page asks again */
+			[mid, high, turn, x = 0] = VIEW[view],
+			[w, h] = SHAPE[view] || [SIZE, SIZE];
+		/* without all the clothes (no connection) the photograph stays, and the next drawing of the page asks again */
 		if (C.CH.lacks(C.v2, o).length) {
 			await parts(() => o);
 			if (C.CH.lacks(C.v2, o).length) return null;
@@ -268,6 +260,9 @@ export function studio({three, parts, off, wait = () => false}) {
 		a.root.rotation.y = (o.hairPart === TAIL.part && TAIL[view]) || turn;
 		cam.position.set(x, mid + d * 0.05, -d);
 		cam.lookAt(new T.Vector3(x, mid, 0));
+		if (r.domElement.width !== w || r.domElement.height !== h) r.setSize(w, h, false);
+		cam.aspect = w / h;
+		cam.updateProjectionMatrix();
 		r.render(sc, cam);
 		const url = r.domElement.toDataURL("image/webp", 0.9);
 		/* the telephone took the graphics away: the picture is empty. The drawn one stays, nothing is kept, the next job opens a new stage */
@@ -291,8 +286,10 @@ export function studio({three, parts, off, wait = () => false}) {
 		try {
 			/* the words of the page come first */
 			await new Promise(z => requestAnimationFrame(() => setTimeout(z)));
-			while (jobs.size && !off()) {
-				const [key, job] = jobs.entries().next().value;
+			for (;;) {
+				const next = [...jobs].find(([, [, own]]) => !off(own));
+				if (!next) break;
+				const [key, [job]] = next;
 				jobs.delete(key);
 				if (done.has(key) || !at(key).length) continue;
 				if (!stage) await open();
@@ -344,15 +341,16 @@ export function studio({three, parts, off, wait = () => false}) {
 				if (jobs.size) run();
 			}
 		},
-		/* the picture as text for innerHTML. key: the same look, the same key; job: () => {look, view} for shoot; draft: what stands there until it is ready */
-		pic(key, job, draft = "") {
+		/* the picture as text for innerHTML. key: the same look, the same key; job: () => {look, view} for shoot; draft: what stands there until it is ready. own: one portrait, not a list, which off() may allow where it refuses many */
+		pic(key, job, draft = "", own = false) {
 			const url = done.get(key);
 			if (url) return img(url);
-			if (!off()) {
-				jobs.set(key, job);
+			const soon = !off(own);
+			if (soon) {
+				jobs.set(key, [job, own]);
 				run();
 			}
-			return `<span class="fp" data-fp="${esc(key)}">${draft}</span>`;
+			return `<span class="fp${soon ? " soon" : ""}" data-fp="${esc(key)}">${draft}</span>`;
 		}
 	};
 }

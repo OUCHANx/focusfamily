@@ -2,17 +2,17 @@
    tools/parts.html shows them all, docs/design/component-guidelines.md has a snippet of each. Words are made safe here (names of people come from outside);
    what is called html, pic or go is put in as it is. at: attributes of the element, already safe, like 'data-a="open" id="x"'. */
 import {icon} from "./icons.js";
-import {sceneSVG} from "./scene.js";
 import {tomoruSVG} from "./tomoru.js";
+import {seal} from "./marks.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
 	hex = c => /^#[\da-f]{3,8}$/i.test(c || ""),
 	pct = v => Math.round(Math.min(1, Math.max(0, +v || 0)) * 100);
 
-/* the head of a sheet whose inside is written anew: icon, title, ✕ (data-shut closes the sheet it stands in). tag: h2 or h3; more: a small number; scene: the drawn world above it */
-export const sheetHead = (title, ic, {id, tag = "h2", more = "", scene, close = true} = {}) =>
-	`${scene ? `<div class="scene">${sceneSVG(scene)}</div>` : ""}<div class="sh">${ic ? `<span class="sh-ic">${icon(ic)}</span>` : ""}<${tag}${id ? ` id="${id}"` : ""} tabindex="-1">${esc(title)}</${tag}>${more}${close ? `<button type="button" class="close" data-shut aria-label="閉じる">✕</button>` : ""}</div>`;
+/* the head of a sheet whose inside is written anew: icon, title, ✕ (data-shut closes the sheet it stands in). tag: h2 or h3; more: a small number */
+export const sheetHead = (title, ic, {id, tag = "h2", more = "", close = true} = {}) =>
+	`<div class="sh">${ic ? `<span class="sh-ic">${icon(ic)}</span>` : ""}<${tag}${id ? ` id="${id}"` : ""} tabindex="-1">${esc(title)}</${tag}>${more}${close ? `<button type="button" class="close" data-shut aria-label="閉じる">✕</button>` : ""}</div>`;
 
-/* the coloured square of a row. tone: sky, sun, mint, coral, rose, lilac */
+/* the small icon at the left of a row; tone says something only where a colour has a meaning (sun, mint, coral in a bar) */
 export const tile = (ic, tone = "sky") => `<span class="u-tile" data-tone="${tone}">${icon(ic)}</span>`;
 
 /* one row: the whole row is the button (or the link, or the label of its switch). sw: true or false makes a switch, val a value at the right, go: false takes the arrow away */
@@ -29,7 +29,7 @@ export const group = (title, rows, ic) => `<section class="u-group">${title ? `<
 export const person = ({name, state = "off", say, pic, color, right = "", at, tag = at ? "button" : "div"}) =>
 	`<${tag} class="u-row u-person"${tag === "button" ? ' type="button"' : ""} ${at || ""}><span class="u-face" data-state="${esc(state)}"${hex(color) ? ` style="--c:${color}"` : ""}>${pic || icon("person")}</span><span class="u-txt"><b>${esc(name)}</b>${say ? `<small>${esc(say)}</small>` : ""}</span>${right}</${tag}>`;
 
-/* ともる says something: praise, a hint, an empty list. At most one on a screen, at most one button */
+/* an empty list, the first visit, praise: ともる beside a title and a sentence, no bubble. At most one on a screen, at most one button. Everything else is said in plain text */
 export const say = (text, {mood = "happy", title, btn, at = "", main} = {}) =>
 	`<div class="u-say"><span class="u-tm">${tomoruSVG(mood)}</span><div class="u-bub">${title ? `<b>${esc(title)}</b>` : ""}<p>${esc(text)}</p>${btn ? `<button type="button" class="btn${main ? " main" : ""}" ${at}>${esc(btn)}</button>` : ""}</div></div>`;
 
@@ -59,9 +59,12 @@ export function onStep(el, done) {
 		done(v);
 	});
 }
-/* two or three tabs, or chips in one row that scrolls. items: [key, words, icon?]; on: the chosen key; the key comes back in data-k */
+/* two or three tabs, chips in one row that scrolls, or a joined row of a few short choices (minutes, 日・週・月). items: [key, words, icon?]; on: the chosen key; the key comes back in data-k */
 export const tabs = (items, on, name) => `<div class="u-tabs" role="tablist" aria-label="${esc(name)}">${items.map(([k, x, ic]) => `<button type="button" role="tab" data-k="${esc(k)}" aria-selected="${k === on}">${ic ? icon(ic) : ""}${esc(x)}</button>`).join("")}</div>`;
 export const chips = (items, on, name) => `<div class="u-chips" role="group" aria-label="${esc(name)}">${items.map(([k, x, ic]) => `<button type="button" class="u-chip" data-k="${esc(k)}" aria-pressed="${k === on}">${ic ? icon(ic) : ""}${esc(x)}</button>`).join("")}</div>`;
-/* the red stamp for what is done, and a price in あかり */
-export const stamp = (word = "達成") => `<span class="u-stamp">${esc(word)}</span>`;
+export const seg = (items, on, name) => `<div class="u-seg" role="group" aria-label="${esc(name)}">${items.map(([k, x]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${k === on}">${esc(x)}</button>`).join("")}</div>`;
+/* a number of time with its small unit: 25分. Every number of time in the app has this one style (.num) */
+export const num = (n, unit = "分") => `<span class="num">${esc(n)}<small>${esc(unit)}</small></span>`;
+/* the red stamp できた on what is done (i: which of the four prints, so that rows differ), and a price in あかり (the star) */
+export const stamp = (word = "できた", i = 0) => `<span class="u-stamp">${seal(esc(word), i)}<span class="vh">${esc(word)}</span></span>`;
 export const price = n => `<span class="u-price">${icon("spark")}${esc((+n).toLocaleString("ja"))}<span class="vh">あかり</span></span>`;

@@ -104,9 +104,9 @@ function timerVis() {
 		day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
 	const chip =
 		(day
-			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
+			? `<span class="pc-r">${dayRing(day)}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
+		`<span class="pc-t"><b>${esc(hereName())}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
 	/* every second of a session comes by here, and a mouse click is lost when what it was pressed on is written anew before it is let go */
 	if (chip !== chipWas) $("placeChip").innerHTML = chipWas = chip;
@@ -122,7 +122,9 @@ function timerVis() {
 		$("b-sess").innerHTML =
 			(idle && !testOn() ? `<i style="--c:${catCol(curSubj().cat)}" aria-hidden="true"></i>` : "") +
 			`<b>${esc(what)}</b>` +
-			(Calm.on ? "" : `<span>${idle ? ic("pencil") : ""}${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
+			(Calm.on
+				? ""
+				: `<span class="bs-go">${idle ? ic("pencil") : ""}${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
 	}
 	$("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */

@@ -13,6 +13,7 @@ import {hmFmt, phrases} from "./places.js";
 import {exLeft, renderCountdown} from "./panel.js";
 import {Ask} from "./safe.js";
 import {goExam} from "./people.js";
+import {Bar} from "./bar.js";
 import {subjRow, wdOf} from "./log.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
@@ -158,15 +159,16 @@ function renderExam() {
 				? UI.row({ic: "calendar", tone: "sun", title: t("exNew"), at: 'data-ex=""'})
 				: "";
 	$("exams").innerHTML = e0
-		? `<div class="u-hero exhero">${leaf(e0.date)}<div class="u-txt"><small>${esc(t("exNext"))}</small><h2>${esc(e0.name)}</h2>${exLeft(e0) ? `<p class="u-big"><span>${esc(t("exLeftA"))}</span>${exLeft(e0)}<span>${esc(t("exLeftU"))}</span></p>` : `<p class="u-big exnow">${esc(t("exNow"))}</p>`}<p>${esc(exSpan(e0, true))}</p></div><button type="button" class="u-round" data-ex="${esc(e0.id)}" aria-label="${esc(t("exEditA", {x: e0.name}))}">${ic("pencil")}</button>${min0 >= 30 ? `<p class="exroad">${ic("spark")}<span>${phrases(t("exRoad", {h: hmFmt(min0)}))}</span></p>` : ""}</div><div class="u-rows exlist">${up
+		? `<div class="exhero"><div class="u-txt"><small>${esc(t("exNext"))}</small><h2>${esc(e0.name)}</h2>${exLeft(e0) ? `<p class="u-big"><span>${esc(t("exLeftA"))}</span>${exLeft(e0)}<span>${esc(t("exLeftU"))}</span></p>` : `<p class="u-big exnow">${esc(t("exNow"))}</p>`}<p>${esc(exSpan(e0, true))}</p></div><button type="button" class="u-round" data-ex="${esc(e0.id)}" aria-label="${esc(t("exEditA", {x: e0.name}))}">${ic("pencil")}</button>${min0 >= 30 ? `<p class="exroad"><span>${phrases(t("exRoad", {h: hmFmt(min0)}))}</span></p>` : ""}</div><div class="u-rows exlist">${up
 				.slice(1)
 				.map(
 					e =>
 						`<button type="button" class="u-row" data-ex="${esc(e.id)}" aria-label="${esc([e.name, exSpan(e), exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("exNow"), t("exEditA", {x: e.name})].join(" "))}">${leaf(e.date)}<span class="u-txt"><b>${esc(e.name)}</b><small>${esc(exSpan(e))}</small></span><span class="u-val">${esc(exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("exNow"))}</span></button>`
 				)
 				.join("")}${add}</div>`
-		: `<div class="card exnone">${UI.say(t("exSay0"), {mood: "wave"})}<button type="button" class="btn main" data-ex="">${esc(t("exNewT"))}</button></div>`;
+		: `<div class="exnone">${UI.say(t("exSay0"), {mood: "wave"})}<button type="button" class="btn main" data-ex="">${esc(t("exNewT"))}</button></div>`;
 	$("b-honban").classList.toggle("main", !!e0);
+	Bar.quiet();
 	$("exPast").hidden = !over.length;
 	$("examsOver").innerHTML = over
 		.map(

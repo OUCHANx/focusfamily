@@ -95,10 +95,8 @@ export async function drawWeek(w, {css, catColor, subjects = true, style = "maru
 	ask.getBoundingClientRect();
 	await Promise.race([document.fonts.ready.catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 	ask.remove();
-	g.fillStyle = css("--ledge");
+	g.fillStyle = css("--card");
 	g.fillRect(0, 0, W, H);
-	box(24, 24, W - 48, H - 60, 44, css("--edge"));
-	box(30, 30, W - 60, H - 72, 38, css("--card"));
 	g.textBaseline = "alphabetic";
 	font(68, 800);
 	text("1週間のまとめ", PAD, 142, ink);
@@ -138,8 +136,8 @@ export async function drawWeek(w, {css, catColor, subjects = true, style = "maru
 	w.days.forEach((d, i) => {
 		const x = PAD + col * i + col / 2,
 			bh = d.min ? Math.max(12, (d.min / mx) * tall) : 0;
-		box(x - 38, top + tall - 6, 76, 6, 3, css("--line"));
-		if (bh) box(x - 38, top + tall - bh, 76, bh, 12, css("--accent2"));
+		box(x - 38, top + tall - 6, 76, 6, 0, css("--line"));
+		if (bh) box(x - 38, top + tall - bh, 76, bh, 4, css("--go"));
 		font(42, 700);
 		text(String(d.min), x, top + tall - bh - 16, d.min ? ink : soft, "center");
 		font(44);

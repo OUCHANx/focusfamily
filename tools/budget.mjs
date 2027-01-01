@@ -36,7 +36,9 @@ function programSizes() {
 	line("program at the start", [...start].reduce((s, f) => s + kB(f), 0), `kB, ${start.size} files`);
 	for (const f of [DIR + "/app.css", DIR + "/words.js", DIR + "/scene3d.js", DIR + "/roomkit.js"]) line(f, kB(f), "kB gzipped");
 	line("largest place", places[0][1], "kB, " + path.basename(places[0][0]));
-	line("all of js/", js.reduce((s, f) => s + kB(f), 0), `kB, ${js.length} files`);
+	/* the limit is what the offline copy may grow to: the dictionary that nobody loads is not in it (REST in tools/files.mjs) */
+	const kept = js.filter(f => f !== DIR + "/words-en.js");
+	line("all of js/", kept.reduce((s, f) => s + kB(f), 0), `kB, ${kept.length} files`);
 }
 if (all || what === "files") {
 	programSizes();

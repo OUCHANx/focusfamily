@@ -159,7 +159,7 @@ for (const w of [320, 390]) {
 				e.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;font-family:var(--fig)";
 				document.body.append(e);
 				const wide = (t, px) => ((e.style.fontSize = px), (e.textContent = t), e.getBoundingClientRect().width);
-				const out = [Math.max(...l) - Math.min(...l), wide("88:88", "var(--fs-clock-s)"), wide("8:88:88", "var(--fs-clock-h)"), wide("11:11", "var(--fs-clock-s)")];
+				const out = [Math.max(...l) - Math.min(...l), wide("88:88", "clamp(62px,17vw,72px)"), wide("8:88:88", "clamp(52px,16vw,72px)"), wide("11:11", "clamp(62px,17vw,72px)")];
 				e.remove();
 				return out;
 			}, key);

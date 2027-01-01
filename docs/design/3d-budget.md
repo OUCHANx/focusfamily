@@ -32,11 +32,11 @@ What a phone has to read before it can show anything, and what each place costs 
 
 | Part | Limit (kB) | Measured 2026-12-25 | Why this limit |
 |---|---|---|---|
-| `index.html` | 29 | 26 kB | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
-| `program at the start` | 450 | 410 kB, 69 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
-| `js/app/app.css` | 67 | 60 kB | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
+| `index.html` | 29 | 26 kB; 31 December 28 | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
+| `program at the start` | 450 | 410 kB, 69 files; 31 December 442, 72 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
+| `js/app/app.css` | 67 | 60 kB; 31 December 65 | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
 | `js/app/words.js` | 13 | 12 kB | the words every screen needs; a newer part brings its own along |
-| `js/app/scene3d.js` | 82 | 75 kB | comes with the first picture, in every place |
+| `js/app/scene3d.js` | 82 | 75 kB; 31 December 81 | comes with the first picture, in every place |
 | `js/app/roomkit.js` | 18 | 16 kB | comes with every room: only what several rooms share |
 | `largest place` | 21 | 19 kB, myhome.js | one place is loaded at a time, so the heaviest one counts. The older village counts too |
 | `all of js/` | 830 | 820 kB, 111 files (31 December) | what the offline copy may grow to; no student loads all of it at once. The people four heads tall brought 50 kB (cloth on the lap, straps on any top, drawn faces, hands, poses, photographs in the creator). Looked through for code nobody uses: nothing worth a kilobyte. Whatever comes next needs room first |
@@ -59,15 +59,16 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
 | `all 3D files` | 2500 | without `assets/folk/` |
-| `assets/ui/*.webp` | 130 | with the panels |
+| `assets/ui/*.webp` | 75 | with the panels: the home by day and in the evening (その他), the two looks (設定). It was 130 while glossy pictures stood in the sheets |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
-| `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator |
+| `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator; `me_1` to `me_8` (10 each): the portrait in その他 and 設定 where 3D cannot be drawn |
 | `assets/wear/*.webp` | 400 | in the closet, one strip of pictures when its category is opened; `face.webp` (68) in the creator |
 | `places/s/*.webp` | 205 | lists of rooms, only the cards in view (about 17 kB each) |
 | `places/*.webp` | 560 | the big room card, one at a time, about 48 kB (without a connection the small one takes its place). Photographs of the real rooms since 24 December 2026 (`node tools/ui/room_cards.mjs`): they have more small things in them than the drawn cards, so the limits went up by 90 and 45 kB |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
 | `assets/fonts/ff-maru.css` | 67 | which piece holds which letters |
+| `assets/fonts/title-*.woff2` | 150 | letters of the titles and names (tools/titlefont.py) in three files: names of the places (15 kB, with the first picture), kana and marks, the other kanji (with the first title that has one) |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/fonts/letters.css` | 14 | after the first picture: where the letters of places, moments and clocks are (not the letters themselves) |
 | `assets/fonts/sign/*.woff2` | 355 | letters of the twelve places (1–4 kB each) and of four moments (story, notes, rewards, blackboard), only while such words are on the screen |
@@ -76,9 +77,9 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/fonts/look/*.css` | 470 | which piece holds which letters, only the chosen one |
 | `assets/fonts/README.md` | 10 | never in the app (makers, licences) |
 | `assets/fonts/OFL-letters.txt` | 16 | never in the app (licence) |
-| `assets/icon-*.png` | 145 | app icon |
-| `assets/og.jpg` | 165 | link previews, never in the app |
-| `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app; a device loads only one of the two towns (day, evening) |
+| `assets/icon-*.png` | 35 | app icon |
+| `assets/og.jpg` | 145 | link previews, never in the app |
+| `assets/pages/*.webp` | 180 | pictures of the page about/, never in the app; a device loads only one of the two towns (day, evening) |
 
 ## One frame (triangles, draw calls)
 

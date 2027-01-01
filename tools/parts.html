@@ -11,8 +11,9 @@
 <body>
 <script type="module">
 import * as UI from "./js/parts.js";
-import {SCENES, sceneSVG} from "./js/scene.js";
+import {sceneSVG} from "./js/scene.js";
 import {icon, iconSheet, ICONS} from "./js/icons.js";
+const SCENES = ["town", "my", "light", "wa"];
 const q = new URLSearchParams(location.search);
 if (!q.has("one")) {
 	document.body.style.cssText = "margin:0;display:flex;gap:16px;background:#999;align-items:flex-start";
@@ -34,22 +35,23 @@ if (!q.has("one")) {
 		{row, group, tile} = UI,
 		btn = (cls, x, at = "") => `<button type="button" class="btn ${cls}" ${at}>${x}</button>`;
 	document.body.innerHTML = `<style>body{overflow-x:clip}main.p{padding:0 14px 40px;position:relative!important}.pt{margin:32px 0 8px;font-size:var(--fs-2);color:var(--soft)}.ptf{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.box{position:relative;overflow:auto;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card)}#hd{position:relative}.ics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:12px;text-align:center}.ics .ic{width:40px;height:40px}</style>
-<div class="scene" id="hdScene">${sceneSVG("record")}</div>
 <header id="hd"><button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span>${icon("back")}</span></button><h1>記録</h1></header>
 <main class="p">
 ${UI.hero({v: 0.7, mid: icon("day"), k: "今日", big: 42, unit: "分", text: "あと18分で、今日の目標です。"})}
-${h("絵の世界（ページの上・背の高いシート）")}
-${SCENES.map(k => `<p class="pt" style="margin:12px 0 4px">${k}</p><div class="scene" style="border-radius:var(--r-m)">${sceneSVG(k)}</div>`).join("")}
+${h("絵の世界（読みこみ・外のページだけ）")}
+${SCENES.map(k => `<p class="pt" style="margin:12px 0 4px">${k}</p><div class="scene" style="border-radius:var(--r-s)">${sceneSVG(k)}</div>`).join("")}
 <p class="pt">高いところに置く（--scene-h）</p><div class="scene" style="height:240px;--scene-h:150px;border-radius:var(--r-l)">${sceneSVG("offline")}</div>
 ${h("シートの頭")}
 <section class="box places" style="position:relative!important;inset:auto!important;width:auto;height:150px">${UI.sheetHead("今日の目標", "day", {id: "a1"})}<p>中身がここから始まります。動かしても、題と ✕ はここに残ります。</p><p>中身</p><p>中身</p><p>中身</p></section><br>
-<section class="box places" style="position:relative!important;inset:auto!important;width:auto;height:230px">${UI.sheetHead("友だち", "friends", {id: "a2", scene: "friends"})}<p>背の高いシートには、絵の世界があります。</p><p>中身</p><p>中身</p><p>中身</p><p>中身</p></section>
+<section class="box places" style="position:relative!important;inset:auto!important;width:auto;height:230px">${UI.sheetHead("友だち", "friends", {id: "a2"})}<p>背の高いシートも、同じ頭です。</p><p>中身</p><p>中身</p><p>中身</p><p>中身</p></section>
 ${h("行")}
 ${group("プロフィール", [row({ic: "person", title: "名前と顔", val: "はる"}), row({ic: "exam", tone: "lilac", title: "学年・目標", sub: "友だちに見せるか、選べます"}), row({ic: "bell", tone: "coral", title: "終わりの音", sub: "休憩の終わりにも鳴ります", sw: true}), row({ic: "timer", tone: "mint", title: "小さなタイマー", sw: false}), row({ic: "lock", tone: "sun", title: "動かない行", sub: "つながっているときに変えられます", at: "disabled"}), row({ic: "heart", tone: "rose", title: "矢印のない行", go: false})], "gear")}
 ${h("タブと、1列のチップ")}
 ${UI.tabs([["w", "今週"], ["a", "これまで"]], "w", "期間")}
 ${UI.tabs([["f", "友だち", "friends"], ["g", "グループ", "home"], ["r", "約束", "calendar"]], "g", "見るもの")}
 ${UI.chips([["", "すべて"], ["n", "自然"], ["k", "家具"], ["t", "町のもの"], ["b", "建物"], ["x", "あかり", "spark"]], "", "種類")}
+${h("つながった列")}
+${UI.seg([["15", "15分"], ["25", "25分"], ["45", "45分"], ["", "ほか"]], "25", "時間")}
 ${h("− 数 ＋")}
 <div class="ptf">${UI.stepper({v: 25, min: 5, max: 120, name: "集中する時間", id: "stp"})}${UI.stepper({v: 5, min: 5, max: 120, name: "いちばん短い"})}</div>
 ${h("人の行")}
@@ -59,9 +61,9 @@ ${UI.say("友だちと同じ部屋で集中すると、あかりが2倍になり
 ${h("棒")}
 <div style="display:grid;gap:12px">${UI.bar(0.8, "英語 80%")}${UI.bar(0.45, "あかり", {tone: "sun"})}${UI.bar(0.6, "数学", {color: "#5cb8e6"})}${UI.bar(0.03, "すこし", {tone: "mint"})}${UI.bar(0, "まだ")}</div>
 ${h("スタンプ・値段")}
-<div class="ptf">${UI.stamp()}${UI.stamp("済み")}${UI.price(120)}${UI.price(1280)}</div>
+<div class="ptf">${UI.stamp()}${UI.stamp("済み", 1)}${UI.price(120)}${UI.price(1280)}</div>
 ${h("ボタン")}
-<div class="ptf">${btn("main", "はじめる")}${btn("", "あとで")}${btn("quiet", icon("music") + "音楽")}${btn("danger", "消す")}${btn("danger last", "本当に消す")}<button type="button" class="u-round" aria-label="さがす">${icon("search")}</button></div>
+<div class="ptf">${btn("main", "はじめる")}${btn("", "あとで")}${btn("soft", "あとで")}${btn("quiet", icon("music") + "音楽")}${btn("danger", "消す")}${btn("danger last", "本当に消す")}<button type="button" class="u-round" aria-label="さがす">${icon("search")}</button></div>
 <p class="pt">押せないとき</p><div class="ptf">${btn("main", "はじめる", "disabled")}${btn("", "あとで", "disabled")}${btn("quiet", "音楽", "disabled")}<button type="button" class="u-round" aria-label="増やす" disabled>＋</button></div>
 ${h("質問")}
 <section class="box" style="padding:0 16px 20px"><div class="sh" style="display:flex;align-items:center;height:56px"><h2 style="flex:1;margin:0;font-size:var(--fs-5)">この記録を消しますか？</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><p style="margin:0">25分の英語の記録が消えます。</p><div class="u-ask">${btn("", "やめる")}${btn("danger last", "消す")}</div></section>

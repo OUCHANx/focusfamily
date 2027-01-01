@@ -69,7 +69,7 @@ const count = (a, f) => ["hands", ...parts(words(a))].reduce((s, n) => s + ((n =
 }
 const hairs = Object.keys(near).filter(n => /^hair\d+$/.test(n));
 say(hairs.length === L.kinds_of_hair && A.HAIRS.length === hairs.length, `${hairs.length} kinds of hair, one for every name in the catalogue`);
-const pics = [...Object.keys(A.PRESETS), "none", ...A.STARTS.map((_, i) => "start_" + (i + 1))].filter(n => !fs.existsSync(at(`../assets/skins/${n}.webp`)));
+const pics = [...Object.keys(A.PRESETS), "none", ...A.STARTS.flatMap((_, i) => ["start_" + (i + 1), "me_" + (i + 1)])].filter(n => !fs.existsSync(at(`../assets/skins/${n}.webp`)));
 say(!pics.length, "every ready-made look and every first choice has its picture (tools/skinshots.mjs)", pics.join(", "));
 const strips = [...new Set(A.CATALOG.map(x => x.slot)), "face"].filter(s => {
 	const f = at(`../assets/wear/${s}.webp`);

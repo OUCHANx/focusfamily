@@ -187,7 +187,7 @@ const Road = {
 							: x.k === "stone"
 								? t("hmH0", {h: x.id})
 								: WAY.TITLE[x.id];
-		return `<p class="ru">${UI.tile({place: "door", look: "store", chap: "book", ep: "book", step: "heart", stone: "places"}[x.k], "mint")}<span><small>${esc(t(label))}</small><b${x.k === "place" ? ` data-place="${x.id}"` : ""}>${esc(what)}</b>${also.length ? `<span class="also">${esc(t("wyAlso", {x: also.map(a => this.name(a)).join("、")}))}</span>` : ""}</span></p>`;
+		return `<p class="ru">${UI.tile({place: "door", look: "store", chap: "book", ep: "book", step: "heart", stone: "places"}[x.k], "mint")}<span><small>${esc(t(label))}</small><b>${esc(what)}</b>${also.length ? `<span class="also">${esc(t("wyAlso", {x: also.map(a => this.name(a)).join("、")}))}</span>` : ""}</span></p>`;
 	},
 	/* on the reward card: the next station, with a bar */
 	line(tot) {
@@ -225,7 +225,7 @@ const Road = {
 			});
 		rows.push({
 			cls: "next ahead",
-			html: `<div class="row">${this.stone(n.items[0], true)}<span class="tx"><b${this.at(n.items[0])}>${esc(this.name(n.items[0], false))}</b>${
+			html: `<div class="row">${this.stone(n.items[0], true)}<span class="tx"><b>${esc(this.name(n.items[0], false))}</b>${
 				n.items.length > 1
 					? `<small>${esc(
 							t("wyAlso", {
@@ -246,7 +246,7 @@ const Road = {
 			const read = s.items.find(x => x.k === "chap" || x.k === "ep"),
 				x = read || s.items[0],
 				rest = s.items.filter(y => y !== x),
-				text = `<span class="tx"><b${this.at(x)}>${esc(this.name(x))}</b><small>${read && !P.read?.[read.id] ? `<span class="newtag">${esc(t("wyNew"))}</span>` : ""}${s.at > 1 && x.k !== "stone" ? esc(hmFmt(s.at)) : ""}</small>${rest.length ? `<small class="also">${esc(t("wyAlso", {x: rest.map(y => this.name(y)).join("、")}))}</small>` : ""}</span>`;
+				text = `<span class="tx"><b>${esc(this.name(x))}</b><small>${read && !P.read?.[read.id] ? `<span class="newtag">${esc(t("wyNew"))}</span>` : ""}${s.at > 1 && x.k !== "stone" ? esc(hmFmt(s.at)) : ""}</small>${rest.length ? `<small class="also">${esc(t("wyAlso", {x: rest.map(y => this.name(y)).join("、")}))}</small>` : ""}</span>`;
 			rows.push({
 				cls: read ? "story-row" : "",
 				html: read
@@ -266,8 +266,6 @@ const Road = {
 		$("roadMore").hidden = shown.length === done.length;
 		$("roadMore").textContent = t("wyMore", {n: done.length - shown.length});
 	},
-	/* the name of a place carries its key: the letters of its own sign may be put there */
-	at: x => (x.k === "place" ? ` data-place="${esc(x.id)}"` : ""),
 	/* the picture on a stone. The pictures of the story come when its pages are there */
 	stone(x, next) {
 		if (x.k === "place")
@@ -407,8 +405,10 @@ function renderStory() {
 		g = WAY.growOf(m),
 		mood = spiritMood(),
 		v = Day.now();
-	$("sprite").innerHTML =
-		`<svg class="rg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/>${m > 0 && g.pct > 0 ? `<circle class="on" cx="100" cy="100" r="96" pathLength="100" stroke-dasharray="${g.pct.toFixed(1)} 100"/>` : ""}</svg><span class="sky">${mySpirit({mood, near: true, still: false})}</span>`;
+	$("sprite").innerHTML = `<span class="sky">${mySpirit({mood, near: true, still: false})}</span>`;
+	/* how far it is to its next form; the sentence above says it in words */
+	$("spriteBar").hidden = !m || !g.left;
+	$("spriteBar").innerHTML = `<i style="width:${Math.max(2, g.pct).toFixed(0)}%"></i>`;
 	$("spriteName").innerHTML =
 		m > 0
 			? P.spName

@@ -197,7 +197,7 @@ const PARTS = {
 		}));
 		await v.tap("#spkP .close,#spkP .x");
 		await wait(1500);
-		ok("e: closed, the big clock is there and the bar shows its sign", (await v.shows("#fview")) && (await v.p.evaluate(() => document.getElementById("goT").getBoundingClientRect().width < 20)));
+		ok("e: closed, the big clock is there and the bar shows its sign", (await v.shows("#fview")) && (await v.p.evaluate(() => document.getElementById("goT").textContent === "タイマー" && /\d\d:\d\d$/.test(document.getElementById("goS").textContent) && document.getElementById("goS").getBoundingClientRect().width < 20)));
 		ok("e: no script errors", !v.errs.length, v.errs);
 		await v.ctx.close();
 	},

@@ -13,7 +13,7 @@ import {careStop, careTalk} from "./calm.js";
 import {Presence} from "./presence.js";
 import {hmFmt} from "./places.js";
 import {Music} from "./music.js";
-import {Friends} from "./friends.js";
+import {Friends, myPortrait} from "./friends.js";
 import {Ask, Safe} from "./safe.js";
 import {changed, renderMaps, renderSubjSelect} from "./profile.js";
 import {Map3D} from "./map3d.js";
@@ -70,7 +70,8 @@ function renderPrefs() {
 		.map(k => `<button type="button" class="u-chip" data-tpl="${k}">${esc(t(k))}</button>`)
 		.join("");
 	$("setMe").innerHTML =
-		`<span class="u-face"${/^#[\da-f]{3,8}$/i.test(P.color) ? ` style="--c:${P.color}"` : ""}>${ic("person")}</span><span class="u-txt"><b>${esc(P.nick || t("defName"))}</b><small>${esc(P.dream || t("setMeS"))}</small></span><i class="u-go"></i>`;
+		`<span class="u-face">${myPortrait()}</span><span class="u-txt"><b>${esc(P.nick || t("defName"))}</b><small>${esc(P.dream || t("setMeS"))}</small></span><i class="u-go"></i>`;
+	$("meFace").innerHTML = myPortrait();
 	$("letBox").hidden = !window.openLetters;
 	planWords();
 	Backup.card();

@@ -16,9 +16,9 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 
 ## Design
 - Follow DESIGN.md for colour, type, shape, motion and layout. Detailed rules live in `docs/design/`:
-  - `design-system.md` (all tokens), `ui-guidelines.md`, `ux-guidelines.md`, `component-guidelines.md`
+  - `component-guidelines.md` (every part of the look, its class and when to use it: read it first), `design-system.md` (all tokens), `ui-guidelines.md`, `ux-guidelines.md`, `typography.md`
   - `accessibility.md` (WCAG 2.2 AA), `responsive-design.md` (test widths 320–1920)
-  - `anti-ai-patterns.md` (what makes a screen look generated), `ui-audit-checklist.md` (200+ checks)
+  - `anti-ai-patterns.md` (what makes a screen look generated, with the causes we found here by experiment), `ui-audit-checklist.md` (200+ checks)
 - Characters: always use the `focusfamily-character-production` skill (how a part is made, checked and photographed, free tools only) together with `focusfamily-character-design` (how the people must look) when adding or changing hairstyles, clothes, hats, faces, avatar options, poses or character materials (numbers `docs/character/model-sheet.json`, gate `sh tools/char-gate.sh`).
 - Skills: `ui-design` before building UI, `ui-audit` to find and score problems (`node tools/audit.mjs`), `ui-polish` to fix them, `ux-review` for flows.
 - Use tokens only (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`); add a token rather than a one-off value.
@@ -42,7 +42,7 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 - **Town:** `assets/houses.glb` (ten houses), `assets/plaza.glb` + `assets/plaza.json` (square, fountain, railway, train) and `assets/home.glb` (the student's house and garden) come from `tools/blender/town/houses/`, one script a house, palette in `js/world.js`, light and ground in `js/toon.js`, `js/ground.js`, `js/sky.js`, `js/nature.js`. The older village (`js/app/village.js`) with `assets/town.glb` stays as the fallback and is only loaded when a town file fails; `assets/kit.glb` (roof, window, spire) and `town.glb` both come from `tools/blender/town.py`.
 - `assets/bld/library.glb` is the Central Library in its first look (cream hall, columns, teal dome, three books), built by `tools/blender/library.py`. The person asked for exactly this look (「図書館は最初の見た目に戻してください」): do not change it without asking.
 - **Rooms:** drawn in `js/app/room-*.js` and `js/app/roomkit.js` with the patterns of `js/paint.js`, furniture from `assets/props.glb` (`tools/blender/props.py`). No lamps on the desks.
-- **Icons** are drawn by our own code in `js/icons.js`, the landscapes on top of the pages in `js/scene.js`. No emoji, no picture files for icons.
+- **Icons** are drawn by our own code in `js/icons.js`, lit windows and houses in `js/windows.js`, the street for loading in `js/scene.js`, the red marks in `js/marks.js`. No emoji, no picture files for icons.
 - **Photographs of our own 3D**, taken by script and never drawn by hand: room cards `places/*.webp` and `places/s/` (`tools/ui/room_cards.mjs`), clothes `assets/skins/`, `assets/wear/` (`tools/skinshots.mjs`), things for the garden `assets/items/` (`tools/itemshots.mjs`), the two looks of the app `assets/ui/look-*.webp` (`tools/ui/look_cards.mjs`), pictures of the public pages `assets/pages/` (`tools/pageshots.mjs`, then `node tools/pages.mjs`), the app icon (`tools/ui/app-icon.mjs`). Take them again after a change that is seen in them.
 
 ## Third-party assets

@@ -238,7 +238,7 @@ const Shared = {
 		let h = "";
 		if (S.due)
 			h = seen
-				? `${UI.tile("timer", "sun")}<p class="shw"><small>${esc(t("shTo"))}</small><b><time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit" aria-label="${esc(t("shQuit"))}"><span class="lg">${esc(t("shQuit"))}</span><span class="sm">${esc(t("shQuitS"))}</span></button>`
+				? `${UI.tile("timer", "sun")}<p class="shw sho-t"><small>${esc(t("shTo"))}</small><b><time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit" aria-label="${esc(t("shQuit"))}"><span class="lg">${esc(t("shQuit"))}</span><span class="sm">${esc(t("shQuitS"))}</span></button>`
 				: "";
 		else if (this.cheering() && seen && $("reward").hidden) {
 			const got = Chat.list.filter(r => !r.mine && r.id > S.tog.id && ["s2", "s10"].includes(r.body)).length;
@@ -249,7 +249,7 @@ const Shared = {
 					: `<button type="button" class="btn" data-sh="cheer">${esc(t("shCheer"))}</button>`);
 		} else if (this.offered()) {
 			const x = P.city ? t("shAt", {m: t(MAPS[liveRoom()?.map || this.ALONE].name)}) : t("shHere");
-			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}">${UI.tile("friends", "coral")}<span class="sho-t"><b>${esc(t("shNext"))} <time></time></b><small>${esc(n > 1 ? t(P.city ? "shWaitsT" : "shWaits", {n}) : t("sh25"))}</small></span><em>${esc(x)}</em></button>`;
+			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}">${UI.tile("friends", "coral")}<span class="sho-t"><small>${esc(t("shNext"))}</small> <b><time></time></b> <small>${esc(n > 1 ? t(P.city ? "shWaitsT" : "shWaits", {n}) : t("sh25"))}</small></span><em>${esc(x)}</em></button>`;
 		}
 		if (h !== this.html) {
 			this.html = h;

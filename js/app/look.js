@@ -49,7 +49,7 @@ const applyTheme = () => {
 	if (tp)
 		tp.innerHTML = THEMES.map(
 			([k, c]) =>
-				`<button type="button" data-theme="${k}" aria-pressed="${(P.theme || "cream") === k}"><i style="background:${c}"></i>${esc(t("theme_" + k))}</button>`
+				`<button type="button" data-theme="${k}" aria-pressed="${(P.theme || "cream") === k}"><i style="--c:${c}"></i>${esc(t("theme_" + k))}</button>`
 		).join("");
 };
 $("tone").onclick = e => {

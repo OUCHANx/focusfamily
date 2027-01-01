@@ -260,7 +260,7 @@ const EN = {
 	shopCat_light: "Lights",
 	shopCat_build: "Buildings",
 	shopNew: "New",
-	shopOwn: "You have {n}",
+	shopOwn: "× {n}",
 	stcloset: "Closet",
 	stcoins: "Coins",
 	stpremium: "Premium",

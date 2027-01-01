@@ -521,7 +521,7 @@ def small():
     for key, (text, name, part, fat) in PLACES.items():
         w = Face(name, part, fat)
         size = write(f"sign/{key}.woff2", w.file(f"FF Place {key}", sorted(set(text))))
-        css += [face(f"FF Place {key}", f"sign/{key}.woff2", "1 1000", sorted(set(text))), f'[data-place="{key}"]{{font-family:"FF Place {key}",var(--font)}}']
+        css += [face(f"FF Place {key}", f"sign/{key}.woff2", "1 1000", sorted(set(text)))]
         print(f"place {key:6} {size:.1f} kB")
     for key, (name, part, fat, text) in VOICES.items():
         w = Face(name, part, fat)

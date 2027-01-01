@@ -425,10 +425,10 @@ const Circle = {
 	/* the invitation with its three steps. few: friends are here already, so it is a smaller card */
 	invHtml(few) {
 		const n = invitedN(),
-			step = (at, i) =>
-				`<li class="${n >= at ? "ok" : ""}"><span class="iv-ic">${ic(i)}${n >= at ? `<i>${ic("check")}</i>` : ""}</span><b>${at}人</b><span>${esc(t("iv" + at))}</span>${n >= at ? `<small>${esc(t("ivDone"))}</small>` : ""}</li>`,
+			step = at =>
+				`<li><b>${at}人</b><span>${esc(t("iv" + at))}</span>${n >= at ? `<small>${ic("check")}${esc(t("ivDone"))}</small>` : ""}</li>`,
 			wait = this.inv ? this.inv.came - this.inv.done : 0;
-		return `<section class="fr-inv iv">${few ? `<h3>${esc(t("ivH"))}</h3>` : `<div class="fr-two" aria-hidden="true"><span class="u-face">${myFace()}</span><span class="fr-x2">${ic("spark")}×2</span><span class="u-face fr-new">？</span></div><p>${esc(t("frInvT"))}</p>`}<button type="button" class="btn main" data-a="copy">${ic("share")}${esc(t("frCopy"))}</button><p class="note">${esc(t("ivP"))}</p><ol class="ivs">${step(1, "places")}${step(3, "shirt")}${step(5, "home")}</ol>${n ? `<small>${esc(t("ivN", {n}))}</small>` : ""}${wait > 0 ? `<small>${esc(t("ivWait", {n: wait}))}</small>` : ""}${Invite.box(Friends.link())}</section>`;
+		return `<section class="fr-inv iv">${few ? `<h3>${esc(t("ivH"))}</h3>` : `<div class="fr-two" aria-hidden="true"><span class="u-face">${myFace()}</span><span class="fr-x2">${ic("spark")}×2</span><span class="u-face fr-new">？</span></div><p>${esc(t("frInvT"))}</p><p class="note">${esc(t("frNone"))}</p>`}<button type="button" class="btn main" data-a="copy">${ic("share")}${esc(t("frCopy"))}</button><p class="note">${esc(t("ivP"))}</p><ol class="ivs">${step(1)}${step(3)}${step(5)}</ol>${n ? `<small>${esc(t("ivN", {n}))}</small>` : ""}${wait > 0 ? `<small>${esc(t("ivWait", {n: wait}))}</small>` : ""}${Invite.box(Friends.link())}</section>`;
 	},
 	/* ---- promises: two people, one time. The words are fixed, nothing can be written ---- */
 	at0: 0,
@@ -489,12 +489,12 @@ const Circle = {
 	/* time and length are chosen already: one tap on a friend is the whole proposal */
 	pmForm(friends) {
 		const chip = (k, v, on, x) =>
-				`<button type="button" class="u-chip" data-a="cset" data-k="${k}" data-v="${v}" aria-pressed="${on}">${esc(x)}</button>`,
+				`<button type="button" data-a="cset" data-k="${k}" data-v="${v}" aria-pressed="${on}">${esc(x)}</button>`,
 			who = f =>
 				`<button type="button" class="btn pm-b" data-a="cask" data-h="${esc(f.handle)}" aria-label="${esc(t("pmAskAria", {n: this.name(f), w: FR.when(this.at0, now()), m: this.len}))}"><span class="u-face">${faceOf(f.handle, f.color)}</span><span>${esc(t("pmAsk", {n: this.name(f)}))}</span></button>`,
 			times = this.slots(),
 			l = [...friends].sort((a, b) => !!b.map_id - !!a.map_id);
-		return `<div class="pmf"><p id="pmL1">${esc(t("pmWhen"))}</p><div class="u-chips" role="group" aria-labelledby="pmL1">${times.map(x => chip("at0", x, x === this.at0, FR.when(x, now()))).join("")}</div><p id="pmL2">${esc(t("pmLen"))}</p><div class="u-chips" role="group" aria-labelledby="pmL2">${[25, 50].map(m => chip("len", m, m === this.len, t("pmMin", {n: m}))).join("")}</div><p id="pmL3">${esc(t("pmWho"))}</p><div class="pmw" role="group" aria-labelledby="pmL3">${l.slice(0, 6).map(who).join("")}</div>${l.length > 6 ? `<details class="pl-new"><summary class="btn">${esc(t("pmMore"))}</summary><div class="pmw">${l.slice(6).map(who).join("")}</div></details>` : ""}</div>`;
+		return `<div class="pmf"><p id="pmL1">${esc(t("pmWhen"))}</p><div class="u-seg" role="group" aria-labelledby="pmL1">${times.map(x => chip("at0", x, x === this.at0, FR.when(x, now()))).join("")}</div><p id="pmL2">${esc(t("pmLen"))}</p><div class="u-seg" role="group" aria-labelledby="pmL2">${[25, 50].map(m => chip("len", m, m === this.len, t("pmMin", {n: m}))).join("")}</div><p id="pmL3">${esc(t("pmWho"))}</p><div class="pmw" role="group" aria-labelledby="pmL3">${l.slice(0, 6).map(who).join("")}</div>${l.length > 6 ? `<details class="pl-new"><summary class="btn">${esc(t("pmMore"))}</summary><div class="pmw">${l.slice(6).map(who).join("")}</div></details>` : ""}</div>`;
 	},
 	async ask(h, at, len = this.len) {
 		const r = await this.rpc("propose_plan", {

@@ -40,30 +40,32 @@ const CSS = `
 #letters>*{flex:none}
 #letters .lt-roll{flex:1 1 auto;min-height:0;margin-inline:calc(-1*var(--space-2));padding:2px var(--space-2) var(--space-1);overflow-y:auto;overscroll-behavior:contain}
 #letters .u-tabs{margin-bottom:var(--space-3)}
-#letters .lt-pre{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:var(--space-3);margin:0 0 var(--space-3);padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card2)}
+#letters .lt-pre{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:var(--space-3);margin:0 0 var(--space-3)}
 #letters .lt-txt{display:grid;gap:var(--space-1);justify-items:start;min-width:0}
 #letters .lt-txt b{font-size:var(--fs-4);font-weight:var(--fw-title);line-height:var(--lh-tight)}
 #letters .lt-txt p{margin:0;font-size:var(--fs-2);line-height:var(--lh-small)}
 #letters .lt-txt .btn{display:inline-flex;align-items:center;min-height:36px;margin-top:var(--space-1);padding:0 var(--space-3);font-size:var(--fs-2);white-space:nowrap;pointer-events:none}
-#letters .lt-clk{display:grid;place-content:center;justify-items:center;gap:var(--space-1);align-self:stretch;min-height:92px;border-radius:var(--r-m);background:var(--clock-wall);color:var(--fv-soft);font-size:var(--fs-1);font-weight:var(--fw-strong)}
+#letters .lt-clk{display:grid;place-content:center;justify-items:center;gap:var(--space-1);align-self:stretch;min-height:104px;border-radius:var(--arch);background:var(--clock-wall);color:var(--fv-soft);font-size:var(--fs-1);font-weight:var(--fw-strong)}
 #letters .lt-clk b{font:var(--fw-clock) clamp(1.75rem,9vw,2.625rem)/1 var(--fig);color:var(--fv-ck,var(--fv-ink));white-space:nowrap}
 #letters .lt-say{min-height:1.5em;margin:0;font-size:var(--fs-2);text-align:center}
 #letters .lt-say:empty{display:none}
 #letters h3{margin:var(--space-4) 0 var(--space-2);font-size:var(--fs-3);font-weight:var(--fw-strong)}
-#letters .lt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:var(--space-3);padding-bottom:var(--space-1)}
-#letters .lt-g button{position:relative;display:grid;gap:2px;min-width:0;padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);box-shadow:var(--sh-key);font:inherit;text-align:start;cursor:pointer;transition:transform var(--t-fast)}
-#letters .lt-g button:active{transform:translateY(3px);box-shadow:none}
-#letters .lt-g button[aria-pressed=true]{border-color:var(--pick-edge);background:var(--pick);color:var(--pick-ink)}
+#letters .lt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:0 var(--space-5);padding-bottom:var(--space-1)}
+#letters .lt-g button{position:relative;display:grid;gap:2px;min-width:0;padding:var(--space-3) 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+#letters .lt-g button:active{filter:brightness(.93)}
+/* a row is as in the rest of 設定: a line above it, the chosen one has the tick */
 #letters .lt-t b{padding-right:32px;font-size:var(--fs-5);font-weight:800;line-height:var(--lh-tight)}
 #letters .lt-t span{font-size:var(--fs-3);line-height:var(--lh-small)}
 #letters .lt-g small{font-size:var(--fs-1);color:var(--soft)}
-#letters .lt-g [aria-pressed=true] small{color:inherit}
-#letters .lt-n{grid-template-columns:repeat(auto-fill,minmax(min(132px,100%),1fr))}
-#letters .lt-n button{justify-items:center;padding:var(--space-3) var(--space-2);text-align:center}
-#letters .lt-f b{font-size:2rem;font-weight:800;line-height:1.1;white-space:nowrap}
-#letters .lt-on{position:absolute;top:var(--space-2);right:var(--space-2);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pick-ink);color:var(--pick)}
+#letters .lt-n{grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr));gap:var(--space-3)}
+/* the figures as they stand on the wall of the clock */
+#letters .lt-n button{justify-items:center;gap:var(--space-1);padding:0;border:0;text-align:center}
+#letters .lt-f b{display:block;width:100%;padding:14px 0;border-radius:var(--arch);background:var(--clock-wall);color:var(--fv-ink);font-size:2rem;font-weight:800;line-height:1.1;white-space:nowrap}
+#letters .lt-f[aria-pressed=true] b{outline:3px solid var(--ink);outline-offset:2px}
+#letters .lt-f[aria-pressed=true] small{font-weight:var(--fw-strong);color:var(--ink)}
+#letters .lt-on{position:absolute;top:var(--space-3);right:0;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card)}
 #letters .lt-on svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#letters .lt-n .lt-on{top:-6px;right:-4px}
+#letters .lt-n .lt-on{top:-9px;right:-7px;box-shadow:0 0 0 2px var(--card)}
 #letters .lt-pick>div{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 #letters .lt-ink{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--fv-ink)}
 ${["sakura", "mint", "lavender", "lemon", "sora"].map(k => `#letters .lt-ink[data-ink=${k}]{background:var(--fv-${k})}`).join("\n")}
@@ -159,7 +161,7 @@ export function open(x, first = "let") {
 		box.id = "letters";
 		box.className = "sheet";
 		box.setAttribute("aria-labelledby", "ltT");
-		box.innerHTML = `<style>${CSS}</style><div class="sh"><span class="sh-ic">${icon("pencil")}</span><h2 id="ltT" tabindex="-1" autofocus>文字のきせかえ</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${UI.tabs([["let", "文字"], ["fig", "時計の数字"]], tab, "文字のきせかえ")}<div class="lt-pre" role="img" aria-label="いまの文字の見本"><div class="lt-txt"><b>今日もいっしょに</b><p>数学の二次関数を30分。あと少し！</p><span class="btn main">25分 集中する</span></div><div class="lt-clk"><small>集中中</small><b>24:58</b></div></div><p class="lt-say" role="status"></p><div class="lt-roll"><div class="lt-list" role="tabpanel"></div><div class="lt-end"><p class="note">いつでも変えられます。どれも、ずっと無料です。</p><button type="button" class="btn quiet lt-back">${icon("back")}もとに戻す</button></div></div>`;
+		box.innerHTML = `<style>${CSS}</style><div class="sh"><span class="sh-ic">${icon("pencil")}</span><h2 id="ltT" tabindex="-1" autofocus>文字のきせかえ</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${UI.tabs([["let", "文字"], ["fig", "時計の数字"]], tab, "文字のきせかえ")}<div class="lt-pre" role="img" aria-label="いまの文字の見本"><div class="lt-txt"><b>今日もいっしょに</b><p>数学の二次関数を30分。あと少し！</p><span class="btn">25分 集中する</span></div><div class="lt-clk"><small>集中中</small><b>24:58</b></div></div><p class="lt-say" role="status"></p><div class="lt-roll"><div class="lt-list" role="tabpanel"></div><div class="lt-end"><p class="note">いつでも変えられます。どれも、ずっと無料です。</p><button type="button" class="btn quiet lt-back">${icon("back")}もとに戻す</button></div></div>`;
 		document.body.append(box);
 		box.addEventListener("click", e => {
 			const b = e.target.closest("button");

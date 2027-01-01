@@ -51,7 +51,7 @@ const part={
 async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await ready(v.p);await shot(v.p,'own-first');
   ok('own: no request to another address',!v.out.length,v.out);ok('own: nothing refused by the policy',!v.bad.length,v.bad);ok('own: no page error',!v.errs.length,v.errs);
   ok('own: no server set, so its client is not loaded',!v.own.some(u=>u.includes('supabase')));
-  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=7&&font.every(x=>/^\d00-(a|b|[cd]\d+)$|\/sign\/grand$/.test(x)),[f,font]);
+  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=7&&font.every(x=>/^\d00-(a|b|[cd]\d+)$|\/title-a$/.test(x)),[f,font]);
   /* the letters of the first view: all files together at most 220 kB (docs/design/3d-budget.md) */
   const kB=v.own.filter(u=>u.endsWith('.woff2')).reduce((a,u)=>a+fs.statSync(path.join(ROOT,new URL(u,'http://x').pathname)).size,0)/1e3;ok('own: at most 220 kB of letters',kB>0&&kB<=220,Math.round(kB));
   console.log('     letters:',font.join(' '));await v.ctx.close()},

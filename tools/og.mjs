@@ -30,20 +30,19 @@ await p.evaluate(([x, y, z, tx, ty, tz, fov]) => {
 await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas:not(.mini){visibility:visible!important}"});
 for (let k = 0; k < 3; k++) { await p.waitForTimeout(900); await p.evaluate(() => window.__app.Map3D.update()); }
 const town = "data:image/png;base64," + (await p.screenshot()).toString("base64"); await p.close();
-/* 2. the card on top (colours and shapes from DESIGN.md) */
+/* 2. the card on top (a sign like those over the town, DESIGN.md) */
 const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <style>
 ${[700, 800].flatMap(w => ["a", "b"].map(k => `@font-face{font-family:"FF Maru";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, `assets/fonts/ff-maru-${w}-${k}.woff2`)).toString("base64")}) format("woff2");unicode-range:U+0-FFFF}`)).join("\n")}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;font-family:"FF Maru",sans-serif;color:#26305f;background:#e6f0ff}
+body{width:1200px;height:630px;overflow:hidden;font-family:"FF Maru",sans-serif;color:#1a2148;background:#fff}
 .bg{position:absolute;inset:0;background:url(${town}) center/cover}
-.card{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:640px;padding:14px 28px 18px;background:#fff;border:3px solid #cfdcf5;border-radius:34px;box-shadow:0 7px 0 #b9cbee,0 18px 36px rgba(38,48,95,.18);text-align:center}
-h1{font-size:56px;font-weight:800;line-height:1.1;letter-spacing:.01em}
-p{margin-top:2px;font-size:29px;font-weight:700;line-height:1.3}
-ul{display:flex;gap:12px;justify-content:center;list-style:none;margin-top:10px;padding:0}
-li{font-size:20px;font-weight:700;line-height:1;color:#26305f;background:#e6f0ff;border-radius:999px;padding:8px 16px}
+.card{position:absolute;left:44px;bottom:40px;padding:22px 36px 24px;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(20,27,74,.28)}
+h1{font-size:68px;font-weight:800;line-height:1.1;letter-spacing:.01em}
+p{margin-top:4px;font-size:32px;font-weight:700;line-height:1.35}
+p+p{margin-top:12px;padding-top:12px;border-top:2px solid #d9deee;font-size:23px}
 </style></head><body><div class="bg"></div>
-<div class="card"><h1>Focusfamily</h1><p>みんなで集中する、勉強の町</p><ul><li>カメラなし</li><li>マイクなし</li><li>登録なし</li></ul></div>
+<div class="card"><h1>Focusfamily</h1><p>みんなで集中する、勉強の町</p><p>カメラ・マイク・登録なしで、すぐ使えます</p></div>
 </body></html>`;
 const c = await ctx.newPage();
 await c.setContent(html, {waitUntil: "networkidle"}); await c.evaluate(() => document.fonts.ready);

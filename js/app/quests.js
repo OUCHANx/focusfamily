@@ -7,16 +7,16 @@ import {P, now, saveP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, timed} from "./records.js";
 import {msg} from "./toast.js";
-import {doneMin, hmFmt} from "./places.js";
+import {doneMin, hmFmt, phrases} from "./places.js";
 import {MC, REDUCED_UI, renderAkari, saveMC} from "./shop.js";
 import {Friends} from "./friends.js";
 import {updateMenu} from "./bar.js";
 import * as DAY from "../day.js";
 import {burst} from "../fx.js";
-import {icon as ic} from "../icons.js";
 import * as WAY from "../journey.js";
 import * as UI from "../parts.js";
 import * as QUEST from "../quests.js";
+import {lighthouse} from "../windows.js";
 export {Quests, openQuests};
 /* ---- end of links ---- */
 /* ---------- Tomoru's quest book: ten chapters of five tasks, any four finish a chapter. The tasks and what counts stand in js/quests.js; here they meet what is saved.
@@ -51,25 +51,6 @@ Object.assign(I18N.ja, {
 	qLockPrev: "第{n}章は、第{p}章のごほうびを受け取ると開きます。",
 	qLockHour: "第{n}章は、あと{x}勉強すると、物語の第{n}章といっしょに開きます。"
 });
-/* the picture of each kind of task */
-const Q_LOOK = {
-	first: ["timer", "coral"],
-	home: ["home", "coral"],
-	aim: ["exam", "sky"],
-	min: ["timer", "coral"],
-	long: ["flame", "coral"],
-	days: ["calendar", "sky"],
-	week: ["calendar", "sky"],
-	rooms: ["door", "sun"],
-	subj: ["book", "mint"],
-	goal: ["medal", "sun"],
-	side: ["friends", "rose"],
-	friend: ["friends", "rose"],
-	put: ["gift", "rose"],
-	wear: ["shirt", "lilac"],
-	todo: ["pencil", "sun"],
-	read: ["quest", "lilac"]
-};
 const Quests = {
 	CH: QUEST.CH,
 	view: null,
@@ -195,31 +176,31 @@ const Quests = {
 					: d === 0 && c.id === 1
 						? t("qSayHi")
 						: t("qSayLeft", {n: left}),
-			slot = i => (i < d ? UI.stamp(t("qDone")) : `<span class="q-hole"></span>`);
-		const html =
-			UI.say(say, {mood: got || full || !left ? "wow" : "happy"}) +
-			`<section class="q-card"><div class="q-nav">${step(c.id - 1, "qPrev", "back")}<h3><small>${esc(t("qChNo", {n: c.id}))}</small><span data-voice="note">${esc(WAY.TITLE[c.id])}</span></h3>${step(c.id + 1, "qNext", "")}</div>
-			<div class="q-line"><span class="vh">${esc(t("qCount", {n: d, a: QUEST.NEED}))}</span><div aria-hidden="true">${[0, 1, 2, 3].map(slot).join("")}</div>${
+			title = WAY.TITLE[c.id],
+			rank = q => (this.got(c, q) ? 2 : this.done(c, q) ? 0 : 1);
+		const html = `<section class="q-card"><div class="q-t"><small>${esc(t("qChNo", {n: c.id}))}</small><h3>${esc(title)}</h3></div><span class="vh">${esc(t("qCount", {n: d, a: QUEST.NEED}))}</span>${lighthouse(d, QUEST.NEED, got, full && !got ? "wow" : d ? "happy" : "wave")}<div class="q-nav">${step(c.id - 1, "qPrev", "back")}${step(c.id + 1, "qNext", "")}</div></section>
+			<div class="q-say"><p>${phrases(say)}</p>${
 				got
 					? UI.stamp(t("qDone"))
 					: full
-						? `<button type="button" class="btn main" data-bonus="1">${ic("gift")}${esc(t("qClaim"))}</button>`
-						: `<span class="q-gift" title="${esc(t("qBonus"))}">${ic("gift")}${UI.price(c.bonus)}</span>`
-			}</div></section>
-			<div class="u-rows">${c.qs
-				.map(q => {
+						? `<button type="button" class="btn main" data-bonus="1">${esc(t("qClaim"))}</button>`
+						: `<span class="q-gift">${esc(t("qBonus"))}${UI.price(c.bonus)}</span>`
+			}</div>
+			<div class="u-rows">${[...c.qs]
+				/* what can be taken stands first, what is done last */
+				.sort((a, b) => rank(a) - rank(b))
+				.map((q, i) => {
 					const v = this.val(c, q),
 						ok = v >= q.goal,
 						has = this.got(c, q),
 						far = has ? "" : this.far(q, v),
 						note = [far, !ok && !has && q.note ? t(q.note) : ""].filter(Boolean),
-						name = this.text(c, q),
-						[i, tone] = q.map ? ["places", "mint"] : Q_LOOK[q.k];
-					return `<div class="q u-row${has ? " has" : ok ? " ok" : ""}">${UI.tile(i, tone)}<span class="u-txt"><b data-voice="note">${esc(name)}</b>${far ? UI.bar(v / q.goal, name, {tone: ok ? "mint" : ""}) : ""}${note.map(x => `<small>${esc(x)}</small>`).join("")}</span>${
+						name = this.text(c, q);
+					return `<div class="q u-row${has ? " has" : ok ? " ok" : ""}"><span class="u-txt"><b>${esc(name)}</b>${far ? UI.bar(v / q.goal, name, {tone: ok ? "mint" : ""}) : ""}${note.map(x => `<small>${esc(x)}</small>`).join("")}</span>${
 						has
-							? UI.stamp(t("qDone"))
+							? UI.stamp(t("qDone"), i)
 							: ok
-								? `<button type="button" class="btn q-get" data-claim="${q.id}" aria-label="${esc(t("qClaimA", {x: name, n: q.pay}))}">${esc(t("qClaim"))}</button>`
+								? `<button type="button" class="btn${i || (full && !got) ? "" : " main"} q-get" data-claim="${q.id}" aria-label="${esc(t("qClaimA", {x: name, n: q.pay}))}">${esc(t("qClaim"))}</button>`
 								: UI.price(q.pay)
 					}</div>`;
 				})

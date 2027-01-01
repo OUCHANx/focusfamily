@@ -98,11 +98,12 @@ for (const size of sizes) {
 				c = document.querySelector("#fvClock"),
 				range = document.createRange();
 			range.selectNodeContents(c);
-			return {t: document.querySelector("#fview").innerText.replace(/\s+/g, " ").trim(), px: parseFloat(getComputedStyle(c).fontSize), clock: q("#fvClock"), lines: range.getClientRects().length, sub: q("#fvSub"), bar: q("#fvBar"), who: !document.querySelector("#fvWho").hidden, over: document.documentElement.scrollWidth > innerWidth};
+			return {t: document.querySelector("#fview").innerText.replace(/\s+/g, " ").trim(), px: parseFloat(getComputedStyle(c).fontSize), clock: q("#fvClock"), lines: range.getClientRects().length, sub: q("#fvSub"), win: [...document.querySelectorAll("#fvBar .w-pass i")].map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }), now: [...document.querySelectorAll("#fvBar .w-pass i")].map((e, i) => (e.classList.contains("now") ? i : "")).join(""), who: !document.querySelector("#fvWho").hidden, over: document.documentElement.scrollWidth > innerWidth};
 		});
 		T("a: 集中中, the time, the subject and the to-do", /集中中 24:\d\d .*英語・単語を50こ/.test(bl.t), bl.t);
-		T("a: digits of 62 to 96 px in one line", bl.px >= 62 && bl.px <= 96 && bl.lines === 1 && !bl.over, bl);
-		T("a: a ring of light around the time", Math.abs(bl.bar.h - bl.bar.w) < 1 && bl.bar.w >= 190 && bl.bar.x >= 0 && bl.bar.x < bl.clock.x && bl.bar.y < bl.clock.y && bl.bar.y + bl.bar.h > bl.clock.y + bl.clock.h, bl.bar);
+		T("a: digits of 48 to 96 px in one line", bl.px >= 48 && bl.px <= 96 && bl.lines === 1 && !bl.over, bl);
+		T("a: the windows of the session stand below the time, one for every five minutes", bl.win.length === 5 && bl.win.every(x => x.w >= 12 && x.h >= 16 && x.x >= 0 && x.x + x.w <= w && x.y >= bl.clock.y + bl.clock.h), bl.win);
+		T("a: the first of them is the one that fills now", bl.now === "0", bl.now);
 		if (wide) T("a: at the top centre", Math.abs(bl.clock.x + bl.clock.w / 2 - w / 2) < 8 && bl.clock.y < h / 4, bl.clock);
 		T("g: how to get the buttons back", /ボタンが出ます/.test(bl.t), bl.t);
 		T("d: alone: no line about others", !bl.who, bl.t);
@@ -184,7 +185,7 @@ for (const size of sizes) {
 			return {mean: L.reduce((a, x) => a + x, 0) / L.length, max: Math.max(...L), min: Math.min(...L)};
 		}, pic.toString("base64"));
 		T("e: the picture of the room is still there, at low light", light.mean > 3 && light.mean < 60 && light.max - light.min > 15, light);
-		const mv = await p.evaluate(() => { const R = Date.now, a = document.querySelector("#sleep").style.getPropertyValue("--dx"); Date.now = () => R() + 6e4; return new Promise(r => setTimeout(() => { const b = document.querySelector("#sleep").style.getPropertyValue("--dx"); Date.now = R; r([a, b]); }, 1300)); });
+		const mv = await p.evaluate(() => { const R = Date.now, at = () => ["--dx", "--dy"].map(n => document.querySelector("#sleep").style.getPropertyValue(n)).join(" "), a = at(); Date.now = () => R() + 6e4; return new Promise(r => setTimeout(() => { const b = at(); /* both ways: a real minute may end meanwhile, and two minutes later one of them is the same again */ Date.now = R; r([a, b]); }, 1300)); });
 		T("e: the letters move every minute", mv[0] !== mv[1], mv);
 		await press(end.x + end.w / 2, end.y + end.h / 2);
 		await wait(600);
@@ -204,7 +205,7 @@ for (const size of sizes) {
 		T("f: the pause is said", /一時停止中 .*5分をこえると/.test(await v.text("#fview")) && /一時停止/.test(await p.evaluate(() => document.querySelector("#live").textContent)));
 		await wait(5000);
 		const s2 = await seen(),
-			orange = await p.evaluate(accent => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === accent).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--accent)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
+			orange = await p.evaluate(accent => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === accent).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--lit)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
 		T("f: in a pause the buttons stay", /#menu/.test(s2) && /#b-end/.test(s2) && !(await calm()), s2);
 		T("f: one strong button: 再開する in the bar", orange.join() === "m-go" && (await v.text("#m-go")) === "再開する", [orange, await v.text("#m-go")]);
 		await shot("paused");

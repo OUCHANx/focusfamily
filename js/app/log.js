@@ -10,7 +10,7 @@ import {curSubj} from "./timer.js";
 import {careStop} from "./calm.js";
 import {Presence} from "./presence.js";
 import {hmFmt, phrases} from "./places.js";
-import {bestText, dayStamp, drawDayRow, weekN} from "./today.js";
+import {bestText, drawDayRow, weekN} from "./today.js";
 import {feelChips, feelTap} from "./reward.js";
 import {changed} from "./profile.js";
 import {planBars, planWords, renderScores} from "./plans.js";
@@ -19,7 +19,10 @@ import {sumMin} from "./backup.js";
 import * as DAY from "../day.js";
 import {icon as ic} from "../icons.js";
 import * as LOG from "../log.js";
+import {hanamaru} from "../marks.js";
 import * as UI from "../parts.js";
+import {tomoruSVG} from "../tomoru.js";
+import {dayWindow, house} from "../windows.js";
 export {catCol, logGo, setLogM, setLogD, setLogT, setLogGo, wdOf, dayName, subjCol, weekStamps, drawLogTop, renderLog,
 	subjRow};
 /* ---- end of links ---- */
@@ -166,14 +169,14 @@ function logSay(v, wk, total) {
 	if (wk.n) return ["wave", t("lgSayWeek", {n: wk.n})];
 	return ["wave", t("lgSayAll", {n: n(total)})];
 }
-/* the week, Monday to Sunday: the red stamp for a day that reached its goal, a blue tick for a day with some work */
+/* the week, Monday to Sunday, a house a day: a small はなまる over a day that reached its goal. ともる stands on the roof of today before the first record and once the goal is reached */
 function weekStamps(id = "") {
 	const today = dayKey(now()),
 		T = Day.tally(),
 		mon = DAY.monday(today),
 		wd = t("calWeek").split("|"),
 		done = Day.now().done;
-	return `<ul class="lgstamps"${id ? ` id="${id}"` : ""}>${[...Array(7)]
+	return `<ul class="lgstamps street"${id ? ` id="${id}"` : ""}>${[...Array(7)]
 		.map((_, i) => {
 			const k = LOG.addDays(mon, i),
 				m = T.get(k)?.min || 0,
@@ -181,11 +184,11 @@ function weekStamps(id = "") {
 				hit = !!(days[k]?.g || (now0 && done)),
 				st = hit ? "hit" : m ? "on" : now0 ? "now" : k < today ? "none" : "next",
 				say = {hit: "lgWkHit", on: "lgWkOn", now: "lgWkNow", none: "lgWkNone", next: "lgWkNext"}[st];
-			return `<li class="${st}${now0 ? " today" : ""}"><small aria-hidden="true">${wd[(i + 1) % 7]}</small><i aria-hidden="true">${hit ? dayStamp() : ""}</i><span class="vh">${esc(t("lgWkA", {d: wd[(i + 1) % 7], x: t(say)}))}</span></li>`;
+			const guest = now0 && (done || !sessions.length);
+			return `<li class="${st}${now0 ? " today" : ""}">${guest ? `<span class="st-tm" aria-hidden="true">${tomoruSVG(done ? "happy" : "wave")}</span>` : ""}${house(i, m, guest && hit ? "on" : st)}<small aria-hidden="true">${wd[(i + 1) % 7]}</small><span class="vh">${esc(t("lgWkA", {d: wd[(i + 1) % 7], x: t(say) + (m ? "、" + hmFmt(m) : "")}))}</span></li>`;
 		})
 		.join("")}</ul>`;
 }
-/* the card on top: today in a ring, the week as seven stamps, a word from ともる */
 function drawLogTop() {
 	const today = dayKey(now()),
 		v = Day.now(),
@@ -197,15 +200,15 @@ function drawLogTop() {
 			$(id).innerHTML = $(id).dataset.h = html;
 		};
 	put("s-today", bigMin(min));
+	$("s-today").classList.toggle("long", min >= 600);
+	put("lgHana", v.done ? hanamaru() : "");
 	put("lgLeft", phrases(v.done ? t("lgDone") : t("lgLeft", {n: hmFmt(v.left)})));
-	put("lgRing", UI.ring(v.done ? 1 : v.ratio, v.done ? dayStamp() : ic("book")));
-	$("lgRing").setAttribute("aria-label", t("lgRingA", {m: v.min, g: v.goal}));
 	/* a new week starts with a word, not with a counter at 0 */
 	put("s-week", wk.n ? weekN(wk) + esc(t("unitDay")) : esc(t("dyFresh")));
 	put("s-best", esc(bestText(wk)));
 	put("lgStamps", weekStamps());
 	const [mood, words] = logSay(v, wk, sumMin(sessions));
-	put("lgSay", UI.say(words, {mood}));
+	put("lgSay", `<p>${phrases(words)}</p>`);
 }
 /* one of the two tabs */
 function logTab(k) {
@@ -214,8 +217,8 @@ function logTab(k) {
 		const had = $("lgTabs").contains(document.activeElement);
 		$("lgTabs").innerHTML = UI.tabs(
 			[
-				["week", t("lgTabWeek"), "chart"],
-				["all", t("lgTabAll"), "calendar"]
+				["week", t("lgTabWeek")],
+				["all", t("lgTabAll")]
 			],
 			k,
 			t("lgTabs")
@@ -327,9 +330,9 @@ function renderMonth(T, today) {
 		if (hit) got++;
 		const lv = !v ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4,
 			tag = v ? "button" : "span",
-			inner = `<span>${d}</span>${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}`;
+			inner = `<span>${d}</span>${dayWindow(lv)}${hit ? hanamaru("", true) : ""}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}`;
 		cells.push(
-			`<${tag} class="d l${lv}${hit ? " hit" : ""}${k === today ? " today" : ""}" data-k="${k}"${v ? ` type="button" aria-pressed="${k === logD}" aria-label="${esc([dayName(k, true), hmFmt(v), hit ? t("dyGot") : ""].filter(Boolean).join(" "))}"` : ""}>${inner}</${tag}>`
+			`<${tag} class="d l${lv}${hit ? " hit" : ""}${k === today ? " today" : k > today ? " next" : ""}" data-k="${k}"${v ? ` type="button" aria-pressed="${k === logD}" aria-label="${esc([dayName(k, true), hmFmt(v), hit ? t("dyGot") : ""].filter(Boolean).join(" "))}"` : ""}>${inner}</${tag}>`
 		);
 	}
 	$("calMon").textContent = t("calMon", {y: m.slice(0, 4), m: +m.slice(5)});

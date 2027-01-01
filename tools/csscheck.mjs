@@ -25,27 +25,22 @@ const MAY = [
 	["dialog::backdrop", "background", "an older browser does not know the tokens there: the second value is for it"],
 	["dialog.sheet::backdrop", "background", "the same"],
 	[".stamp text", "font", "letters inside a drawing: the px are points of its own viewBox and grow with it"],
-	[".fv-bar i::before", "box-shadow", "the light at the head of the ring follows --sun, which changes in the break: a token of :root would not see that"],
-	[".sw::after", "box-shadow", "the older switch (two of them are left); .u-sw takes its place"]
 ];
 
 /* colours that are the same by day and in the evening, name by name, and why. A new one is added by hand: is what lies behind it the same at night? A name that needs no line is WRONG */
 const SAME = [
 	["--sky", "the first moment, before a picture is there"],
 	["--stick --stick-rim --stick-knob", "the stick for walking lies on the 3D picture"],
-	["--swatch-rim", "the rim of a dot that shows a colour"],
 	["--any-colour", "the ring of all colours"],
 	["--code-paper", "a camera reads the code: dark on white"],
 	["--sleep-ink --dark --dark-full", "the black page for the night"],
-	["--fv-ink --fv-soft --fv-line --fv-shade --fv-plate --fv-rest --fv-halt --fv-glow", "the plate over the picture of a running session is dark by day, too"],
+	["--fv-ink --fv-soft --fv-line --fv-shade --fv-rest --fv-halt --fv-glow", "the plate over the picture of a running session is dark by day, too"],
 	["--fv-sakura --fv-mint --fv-lavender --fv-lemon --fv-sora", "the figures on that plate"],
 	["--clock-wall", "behind the clock figures, which are light"],
-	["--sun --sun-ledge", "joy is the same gold; words on it in --on-sun"],
-	["--on-sun", "words on --sun"],
-	["--knob", "the knob of a switch"],
+	["--sun", "joy is the same gold"],
 	["--st-focus --st-on", "the dots of a person"],
-	["--red --red-ledge", "the last question before deleting"],
-	["--tick --tick-s", "on --st-on and on --accent, which stay as they are"]
+	["--red --on-red", "the last question before deleting"],
+	["--tick", "on --st-on, which stays as it is"]
 ];
 
 const bad = [],
@@ -510,15 +505,15 @@ else {
 			if (a === b) same++;
 			else wrong("index.html", line, `the first picture has ${n}:${a} for ${set[0]}${set[1] ? " in the evening" : ""}, ${SHEET} has ${b}`);
 		}
-	for (const m of new Set(first.match(/var\(--[\w-]+/g))) if (!names.includes(m.slice(4)) && m !== "var(--land") wrong("index.html", line, `the first picture uses ${m.slice(4)}, which it does not know before the sheet is there`);
+	for (const m of new Set(first.match(/var\(--[\w-]+/g))) if (!names.includes(m.slice(4)) && !["var(--land", "var(--street"].includes(m)) wrong("index.html", line, `the first picture uses ${m.slice(4)}, which it does not know before the sheet is there`);
 	/* the line with 開き直す stands there without tokens: white paper, navy words, the blue button by day */
 	const day = ["cream", false],
-		fixed = new Set(["--card", "--ink", "--accent", "--on-accent"].map(n => value(rules, n, day)));
+		fixed = new Set(["--card", "--ink", "--go", "--on-go"].map(n => value(rules, n, day)));
 	for (const r of picture)
 		if (!/^:root/.test(r.head)) {
 			for (const d of r.has) {
 				const c = colour(d.name, d.value);
-				if (c && !fixed.has(c)) wrong("index.html", line, `the first picture: ${r.head} { ${d.name}:${d.value} } is not --card, --ink, --accent or --on-accent of ${SHEET}`);
+				if (c && !fixed.has(c)) wrong("index.html", line, `the first picture: ${r.head} { ${d.name}:${d.value} } is not --card, --ink, --go or --on-go of ${SHEET}`);
 			}
 			if (/^@media/.test(r.head)) borders(r.head, "index.html", line);
 		}

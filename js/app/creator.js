@@ -305,6 +305,8 @@ async function ccPreview3D(av, cloth) {
 				}
 			);
 		}
+		/* how much a hat stands above the hair: the near picture begins at the same place below and grows by that */
+		cc3.hat = Math.max(0, C.CH.tallOf(C.v2, AVM.lookOf(C.CH, ccV2())) - 0.01);
 		cc3.sc.add(cc3.a.root);
 		if (!cc3.raf) {
 			let lt = performance.now();
@@ -327,9 +329,10 @@ async function ccPreview3D(av, cloth) {
 				{
 					const near = ["face", "skin", "hair"].includes(ccTab),
 						k = Math.min(1, dt * 6),
-						tz = near ? -1.74 : -4.05,
-						ty = near ? 1.29 : 0.92,
-						ly = near ? 1.2 : 0.707;
+						more = near ? cc3.hat / 2 : 0,
+						tz = near ? -1.74 - more / Math.tan((13 * Math.PI) / 180) : -4.05,
+						ty = near ? 1.29 + more : 0.92,
+						ly = near ? 1.2 + more : 0.707;
 					cc3.cam.position.z += (tz - cc3.cam.position.z) * (REDUCED ? 1 : k);
 					cc3.cam.position.y += (ty - cc3.cam.position.y) * (REDUCED ? 1 : k);
 					cc3.ly = (cc3.ly ?? 0.707) + (ly - (cc3.ly ?? 0.707)) * (REDUCED ? 1 : k);

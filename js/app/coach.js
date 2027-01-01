@@ -359,6 +359,8 @@ const Hint = {
 		$("hint").textContent = t(k + "Hint", {tap: tapWord()});
 		$("hint").hidden = false;
 		Slot.put($("hint"));
+		/* the first call can come while the bar is still away behind the picture of the way: once more when it stands */
+		setTimeout(() => $("hint").hidden || Slot.put($("hint")), 600);
 		this.tm = setTimeout(() => this.hide(), 6000);
 	},
 	hide() {

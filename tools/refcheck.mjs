@@ -22,6 +22,8 @@ const FILES = {
 	"assets/wear/*.webp": () => null,
 	/* the first choice of the creator, start_1 to start_8; tools/peoplecheck.mjs counts them */
 	"assets/skins/start_*1.webp": () => null,
+	/* the same eight as portraits */
+	"assets/skins/me_*1.webp": () => null,
 	/* one thing that can be worn, from near: only names that stand in the list of files (NEAR_FILES in js/app/files3d.js) or in assets/folk.glb are asked for */
 	"assets/folk/*.glb": () => null
 };

@@ -15,7 +15,6 @@ import {Age, JA, Safe} from "./safe.js";
 import {Lock} from "./lock.js";
 import {openCare} from "./look.js";
 import * as FR from "../friends.js";
-import {icon as ic} from "../icons.js";
 import {GROUPS as STAMP_GROUPS, stampPic} from "../stamps.js";
 export {STAMPS, Chat};
 /* ---- end of links ---- */
@@ -352,7 +351,7 @@ const Chat = {
 			return;
 		}
 		this.view = view;
-		const head = `<div class="ch-h">${ic("chat")}<b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
+		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
 		if (view === "lock") el.innerHTML = head + Lock.box("lkChat");
 		else if (!Presence.online)
 			el.innerHTML =

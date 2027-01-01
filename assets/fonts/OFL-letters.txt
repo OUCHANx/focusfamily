@@ -1,4 +1,4 @@
-The files in look/, clock/ and sign/ are changed and cut copies of the fonts named below; tools/letters.py says how, README.md which file comes from which.
+The files in look/, clock/ and sign/ and title-a, title-b, title-c ("FF Daimei", from Kaisei Tokumin) are changed and cut copies of the fonts named below; tools/letters.py and tools/titlefont.py say how, README.md which file comes from which.
 
 LINE Seed JP: © LY Corporation
 Zen Kaku Gothic New: Copyright 2022 The Zen Kaku Gothic Project Authors (https://github.com/googlefonts/zen-kakugothic)

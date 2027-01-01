@@ -196,7 +196,7 @@ WAY = [(0.0530, 0.926, -0.120), (0.0650, 0.985, -0.112), (0.0850, 1.050, -0.085)
 
 
 def strap(side):
-    c = S.strap([(x * side, y, z) for x, y, z in WAY], 0.0265, 0.0042, near=(3, 14), far=(1, 9), col=lambda q: 0, stitch=0.0, name="strap")
+    c = S.strap([(x * side, y, z) for x, y, z in WAY], 0.0265, 0.0042, near=(3, 14), far=np.linspace(0, 1, 10), col=lambda q: 0, stitch=0.0, name="strap")
     f = c.f
 
     def g(u, v, more=0.0):

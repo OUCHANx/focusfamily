@@ -146,13 +146,14 @@ function trainRoom(site) {
 			piece("top", 0.9, 0.07, 1.3, top, xb, 0.745, sd * 1.15);
 			piece("foot", 0.6, 0.71, 0.6, gold, xb, 0.355, sd * 1.15);
 		}
-	thing(
-		[-6, 0, 6].flatMap((x, k) =>
-			[-1, 1].flatMap(s =>
+	/* each vase by itself: between the lens and the hands of whoever studies there it steps out of the picture */
+	for (const [k, x] of [-6, 0, 6].entries())
+		for (const s of [-1, 1])
+			thing(
 				vaseP(
-					x,
 					0,
-					s * 1.7,
+					0,
+					0,
 					[K.white, K.coral, K.white][k],
 					[
 						[K.coral, K.yellow],
@@ -160,13 +161,11 @@ function trainRoom(site) {
 						[K.pink, K.white]
 					][k],
 					1.05
-				)
-			)
-		),
-		0,
-		0.78,
-		0
-	);
+				),
+				x,
+				0.78,
+				s * 1.7
+			).userData.yields = true;
 	/* both ends: a door with a round window and a gold star */
 	for (const [g, s, x] of [
 		[sh.left, 1, -W / 2],

@@ -3,15 +3,15 @@
 What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.js` and `js/quests.js` (no screen, no storage: it is handed the records and answers), the screen in `js/app/records.js` (`Day`) and `js/app/today.js`. `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
 
 ## The three rules behind it
-1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the blue one, no next station is named, and the break ends with ここまでにしますか？.
+1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the yellow one, no next station is named, and the break ends with ここまでにしますか？.
 2. **Nothing is taken away.** No counter jumps back to 0, no list of what was missed, no points lost, no word like 途切れた or 失敗. The best record is always shown.
-3. **While a session runs there is nothing but the time.** No ring, no tasks, no points.
+3. **While a session runs there is nothing but the time.** No house of the goal, no tasks, no points.
 
 ## The day
 - The study day begins at 04:00 (`dayKey`). A session belongs to the day in which it began.
 - **Goal in minutes**, proposed from いちばんの目標: 受験 60, 定期テスト 30, 資格 45, 読書 20, そのほか and no answer 30. The student changes it any time, 15 to 480 in steps of 5.
 - Reached: the reward card shows the stamp 「今日の目標、達成！」 and that today is enough; the day has the stamp in the calendar. The stamp stays with the goal of that moment: a goal changed afterwards counts from the next day.
-- The ring stands in the place chip (town and rooms) and in the timer sheet, only before a session. It is the way to the sheet 今日の目標.
+- A small house whose four windows light with the share of the goal stands in the place chip (town and rooms) and in the timer sheet, only before a session. It is the way to the sheet 今日の目標.
 
 ## Three small tasks a day
 | Task | Done when | あかり |
@@ -22,7 +22,7 @@ What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.
 
 The one that changes: ten minutes of the subject that was marked 難しかった yesterday, if there is one; otherwise by turns a second subject and one to-do of 今日やること. The ten minutes also stand as the first line of 今日やること; one tap sets subject and length. With only one subject it is always the to-do.
 
-Records typed in (手入力) fill the ring and give the stamp, but no task is paid for them: 「手入力を含むので、あかりはつきません」 stands beside the goal until the timer alone gets there (`E` in `js/day.js` holds the measured records).
+Records typed in (手入力) light the windows and give the stamp, but no task is paid for them: 「手入力を含むので、あかりはつきません」 stands beside the goal until the timer alone gets there (`E` in `js/day.js` holds the measured records).
 
 They are paid by themselves with the reward card. What was done but not paid yet (a to-do ticked after the last session, a session in strict mode) comes with the next card within 7 days. A task that was not done is never mentioned again.
 

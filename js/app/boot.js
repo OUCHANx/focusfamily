@@ -33,7 +33,6 @@ import {Install} from "./install.js";
 import {renderStory} from "./road.js";
 import {renderAsk} from "./coach.js";
 import {ccPainted, openCC} from "./creator.js";
-import {sceneSVG} from "../scene.js";
 export {curView, show, pickUp, started3D};
 /* ---- end of links ---- */
 /* ================= routing & boot ================= */
@@ -46,11 +45,6 @@ function show() {
 	document.body.classList.toggle("inroom", curView === "room");
 	for (const k of VIEWS) $("v-" + k).hidden = k !== curView;
 	if (curView !== "room") {
-		const sc = {log: "record", exam: "exam", story: "story", prefs: "settings"}[curView];
-		if ($("hdScene").dataset.on !== sc) {
-			$("hdScene").dataset.on = sc;
-			$("hdScene").innerHTML = sceneSVG(sc);
-		}
 		$("hdT").textContent = t({log: "navLog", exam: "navExam", story: "navStory", prefs: "navPrefs"}[curView]);
 		$("hdT").classList.remove("long");
 		$("hdBack").setAttribute("aria-label", t(P.city ? "nvBackTown" : "nvBackRoom"));

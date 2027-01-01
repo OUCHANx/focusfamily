@@ -14,7 +14,7 @@ import {memoHint} from "./timerview.js";
 import {careStop} from "./calm.js";
 import {hmFmt} from "./places.js";
 import {daysTo, exLeft, nextExam, renderCountdown, timerVis} from "./panel.js";
-import {dayStamp, drawDayRow} from "./today.js";
+import {drawDayRow} from "./today.js";
 import {spirit} from "./reward.js";
 import {renderSubjSelect} from "./profile.js";
 import {renderExam} from "./exam.js";
@@ -22,6 +22,7 @@ import {renderPrefs} from "./settings.js";
 import {Hello} from "./hello.js";
 import {curView} from "./boot.js";
 import * as DAY from "../day.js";
+import * as UI from "../parts.js";
 import * as PLAN from "../plan.js";
 export {exSpan, dayOpts, planBars, planWords, drawPlanWeek, PlanSheet, ExamDay, scSay, scTitle, renderScores,
 	ScoreSheet};
@@ -136,7 +137,10 @@ const exSpan = (e, near) => {
 		}),
 		to = PLAN.lastDay(e);
 	/* a line may break before 〜, never before the day of the week */
-	return (df.format(new Date(e.date + "T00:00:00")) + (to > e.date ? "\u200b〜" + dayName(to) : ""))
+	return (
+		df.format(new Date(e.date + "T00:00:00")) +
+		(to > e.date ? "\u200b〜" + dayName(to, to.slice(0, 7) !== e.date.slice(0, 7)) : "")
+	)
 		.replace(/\((.)\)/, "（$1）")
 		.replace(/日（/g, "日\u2060（");
 };
@@ -250,7 +254,7 @@ const PlanSheet = {
 		$("plRows").innerHTML = this.rows
 			.map(
 				(r, i) =>
-					`<li><span class="nm"><i style="background:${subjCol(r.cat, r.name)}"></i>${esc(r.name)}</span><button type="button" class="btn" data-pl="${i}" data-d="-1" aria-label="${esc(t("wpLess", {s: r.name}))}"${r.min ? "" : " disabled"}>−</button><output${r.min ? "" : ' class="no"'}>${esc(r.min ? hmFmt(r.min) : t("wpNone"))}</output><button type="button" class="btn" data-pl="${i}" data-d="1" aria-label="${esc(t("wpMore", {s: r.name}))}">＋</button></li>`
+					`<li><span class="nm"><i style="background:${subjCol(r.cat, r.name)}"></i>${esc(r.name)}</span><button type="button" class="u-round" data-pl="${i}" data-d="-1" aria-label="${esc(t("wpLess", {s: r.name}))}"${r.min ? "" : " disabled"}>−</button><output${r.min ? "" : ' class="no"'}>${esc(r.min ? hmFmt(r.min) : t("wpNone"))}</output><button type="button" class="u-round" data-pl="${i}" data-d="1" aria-label="${esc(t("wpMore", {s: r.name}))}">＋</button></li>`
 			)
 			.join("");
 		if (back)
@@ -401,7 +405,7 @@ const ExamDay = {
 	keep(e, ...more) {
 		const r = this.road(e, ...more),
 			h = Math.floor(r.min / 60);
-		return `<div class="keep">${dayStamp(true, "完走")}${spirit()}${[e, ...more].map(x => `<p class="kn">${esc(x.name)}</p>`).join("")}<p class="kd">${esc(dayFull(e.date))}</p>${r.min >= 1 ? `<p class="kd">${esc(t("xaRoad", {d: dayFull(r.from)}))}</p><p class="kh">${h ? `<b>${h}</b>${esc(t("unitH"))}` : ""}${r.min % 60 || !h ? `<b>${r.min % 60}</b>${esc(t("unitMin"))}` : ""}</p><p class="kd">${esc(t("xaDays", {n: r.days}))}</p>` : ""}</div>`;
+		return `<div class="keep">${UI.stamp("完走", 1)}${spirit()}${[e, ...more].map(x => `<p class="kn">${esc(x.name)}</p>`).join("")}<p class="kd">${esc(dayFull(e.date))}</p>${r.min >= 1 ? `<p class="kd">${esc(t("xaRoad", {d: dayFull(r.from)}))}</p><p class="kh">${h ? `<b>${h}</b>${esc(t("unitH"))}` : ""}${r.min % 60 || !h ? `<b>${r.min % 60}</b>${esc(t("unitMin"))}` : ""}</p><p class="kd">${esc(t("xaDays", {n: r.days}))}</p>` : ""}</div>`;
 	},
 	show() {
 		if (!P.exams.length || !Hello.free()) return false;

@@ -383,7 +383,7 @@ const I18N = {
 		shopCat_light: "町のもの",
 		shopCat_build: "建物",
 		shopNew: "新作",
-		shopOwn: "いま{n}こ",
+		shopOwn: "もちもの{n}こ",
 		stcloset: "クローゼット",
 		stcoins: "コイン",
 		stpremium: "プレミアム",

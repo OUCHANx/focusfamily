@@ -277,6 +277,7 @@ export function town(THREE, {lite = false} = {}) {
 			const m = new THREE.MeshLambertMaterial();
 			m.name = "world";
 			m.userData.glow = glow;
+			m.userData.melts = fade || !!whole;
 			m.onBeforeCompile = s => {
 				Object.assign(s.uniforms, {uPal: pal, uGlow: glow, uTime: time, uGreen: green, uWarm: warm, uNear: near, uMe: me, ...gone});
 				s.vertexShader =
@@ -308,7 +309,7 @@ wEm+=diffuseColor.rgb*vec3(1.,.72,.42)*(smoothstep(.10,.45,diffuseColor.r-diffus
 						s.fragmentShader.replace(
 							"#include <clipping_planes_fragment>",
 							`{float nd=length(vViewPosition),seen=1.-vGone;if(vOwn<.5)seen=min(seen,smoothstep(uNear*.6,uNear*.95,nd));
-if(uMe.w>0.&&vOwn<.5){float k=dot(-vViewPosition,uMe.xyz)/dot(uMe.xyz,uMe.xyz);if(k>.02&&k<.94){vec3 off=(-vViewPosition/k-uMe.xyz)*vec3(2.1,1.,1.);seen=min(seen,smoothstep(uMe.w*.82,uMe.w,length(off)));}}
+if(uMe.w>0.&&vOwn<.5){float k=dot(-vViewPosition,uMe.xyz)/dot(uMe.xyz,uMe.xyz);if(k>.02&&k<1.+.45/length(uMe.xyz)){vec3 off=(-vViewPosition/k-uMe.xyz)*vec3(2.1,1.,1.);seen=min(seen,smoothstep(uMe.w*.82,uMe.w,length(off)));}}
 if(seen<1.){ivec2 px=ivec2(mod(gl_FragCoord.xy,4.));int i=px.x+px.y*4;
 float net[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if((net[i]+.5)/16.>seen)discard;}}`
 						);

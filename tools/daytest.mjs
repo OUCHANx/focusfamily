@@ -172,7 +172,7 @@ if (on("c")) {
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
 	r = await v.study("2026-12-13T23:50", 25, "2026-12-14T00:15", "b");
 	await v.shot("goal-reached");
-	ok("c: the stamp and, at a quarter past midnight, the word to rest", /今日の目標、達成！/.test(r) && /きりのいいところで休みましょう/.test(r) && (await v.has("#reward .stamp")), r);
+	ok("c: the red はなまる and, at a quarter past midnight, the word to rest", /今日の目標、達成！/.test(r) && /きりのいいところで休みましょう/.test(r) && (await v.has("#reward .hana")), r);
 	ok("c: the task is paid with the card", !/1回集中する \+5/.test(r) && /今日の目標まで集中する \+10/.test(r), r);
 	const more = (await v.get("days"))["2026-12-13"].m === "subject" ? 5 : 0;
 	ok("c: and stand in the points", (await ak()) === 140 + 35 + 10 + more, await ak());
@@ -323,7 +323,7 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
 				const x = document.createElement("i");
-				x.style.color = "var(--accent)";
+				x.style.color = "var(--lit)";
 				document.body.append(x);
 				const lamp = getComputedStyle(x).color;
 				x.remove();
@@ -778,7 +778,7 @@ if (on("l")) {
 	ok("l: rests on a free day once the week has its five days", (await mood()) === "rest");
 	await v.study("2026-12-27T15:00", 50, "2026-12-27T15:50");
 	await v.study("2026-12-27T16:00", 15, "2026-12-27T16:15");
-	ok("l: glad when today's goal is reached", (await mood()) === "bright" && (await v.has("#reward .rglow.st .spirit svg")) && (await v.has("#reward .stamp.big")));
+	ok("l: glad when today's goal is reached", (await mood()) === "bright" && (await v.has("#reward .rglow .spirit svg")) && (await v.has("#reward .st .hana")));
 	await v.shot("road-goal");
 	await end(v, "l");
 	/* a new visitor: the character still sleeps */

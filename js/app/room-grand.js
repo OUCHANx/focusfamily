@@ -126,7 +126,8 @@ function grandRoom(site) {
 								ang,
 								lean: 0,
 								c: kinds[(q + 2 * (r >> 1)) % 3],
-								tone: tone + rnd() * 0.05
+								tone: tone + rnd() * 0.05,
+								wall: parent
 							});
 						d += w + 0.004;
 					}
@@ -236,23 +237,27 @@ function grandRoom(site) {
 	shelf(10.1, -9.6, 10.1, -0.2, 0, 2.2, -1, 0, scene);
 	shelf(10.1, 1.6, 10.1, 10, 0, 2.2, -1, 0, scene);
 	{
-		const im = new THREE.InstancedMesh(
-				new THREE.BoxGeometry(1, 1, 0.2),
-				new THREE.MeshLambertMaterial(),
-				bookSpots.length
-			),
+		const shape = new THREE.BoxGeometry(1, 1, 0.2),
+			paper = new THREE.MeshLambertMaterial(),
 			o = new THREE.Object3D(),
 			col = new THREE.Color(),
 			shade = new THREE.Color("#e3b684");
-		bookSpots.forEach((b, i) => {
-			o.position.set(b.x, b.y, b.z);
-			o.rotation.set(0, b.ang, b.lean);
-			o.scale.set(b.w, b.h, 1);
-			o.updateMatrix();
-			im.setMatrixAt(i, o.matrix);
-			im.setColorAt(i, col.set(b.c).lerp(shade, 0.12).multiplyScalar(b.tone));
-		});
-		scene.add(im);
+		/* the books of a side wall go away with it, when the camera stands behind it */
+		for (const wall of [leftWall, rightWall, scene]) {
+			const list = bookSpots.filter(
+					b => (b.wall === leftWall || b.wall === rightWall ? b.wall : scene) === wall
+				),
+				im = new THREE.InstancedMesh(shape, paper, list.length);
+			list.forEach((b, i) => {
+				o.position.set(b.x, b.y, b.z);
+				o.rotation.set(0, b.ang, b.lean);
+				o.scale.set(b.w, b.h, 1);
+				o.updateMatrix();
+				im.setMatrixAt(i, o.matrix);
+				im.setColorAt(i, col.set(b.c).lerp(shade, 0.12).multiplyScalar(b.tone));
+			});
+			wall.add(im);
+		}
 	}
 	/* the gallery on both sides */
 	for (const [s, par] of [
@@ -300,8 +305,12 @@ function grandRoom(site) {
 	const felt = M("#6fc7c3");
 	for (let k = 0; k <= 8; k++) {
 		const z = (120 + k * 80 - 400) / 40;
-		piece("board", 3.6, 1.6, 0.09, woodL, 12.5, 0.8, z);
-		piece("board", 3.36, 0.68, 0.11, felt, 12.5, 1.14, z);
+		/* the one between the lens and whoever studies there steps out of the picture (solids in scene3d.js) */
+		for (const m of [
+			piece("board", 3.6, 1.6, 0.09, woodL, 12.5, 0.8, z),
+			piece("board", 3.36, 0.68, 0.11, felt, 12.5, 1.14, z)
+		])
+			m.userData.screen = true;
 	}
 	/* the great globe at the end of the carpet */
 	thing(
@@ -350,9 +359,8 @@ function grandRoom(site) {
 			mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15, overhead);
 		}
 	}
-	/* palms by the windows, ladders on rails, carts with books */
-	for (const [k, x] of [-13.4, -5.95, 5.7, 9.3].entries())
-		plant(x, -8.7, 2.1, {kind: "fan", leaf: k % 2 ? "fresh" : "deep", pot: k % 2 ? K.coral : K.teal});
+	/* one palm by the windows, where it grows out of nobody's head at a seat; ladders on rails, carts with books */
+	plant(9.3, -8.7, 2.1, {kind: "fan", leaf: "fresh", pot: K.coral});
 	for (const z of [-5.5, 3.2]) {
 		const g = new THREE.Group();
 		g.position.set(-14.2, 0, z);
@@ -362,7 +370,7 @@ function grandRoom(site) {
 		for (let y = 0.35; y < 4.1; y += 0.38) box(0.06, 0.06, 0.56, gold, 0, y, 0, g);
 	}
 	for (const [x, z] of [
-		[8.6, -1],
+		[8.4, 9.45],
 		[-12.6, 7.6]
 	]) {
 		/* one piece: when it stands right before the lens it steps out of the picture as a whole, and no single leg is left standing there */
@@ -384,7 +392,7 @@ function grandRoom(site) {
 		thing(P, x, 0, z);
 	}
 	/* it looks away from the two chairs, towards the picture a student gets there */
-	cat(3.75, 0.79, -7.4, Math.PI - 0.35, 1.05, CALICO);
+	cat(3.75, 0.79, -7.4, Math.PI - 0.35, 0.7, CALICO);
 	/* the steps and the balustrade in front */
 	box(3, 0.12, 1, stone, -1.75, 0.06, 10.6);
 	box(3.4, 0.06, 0.6, stone, -1.75, 0.03, 11.3);

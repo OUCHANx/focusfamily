@@ -293,7 +293,8 @@ under=max(under,1.-smoothstep(.55,.88,texture2D(uPic,uv*${f4(0.5 / (1 + 1 / 32))
 if(h.w<0.){float w=mix(.05,.012,smoothstep(0.,.1,d.y)),t=smoothstep(-.03,.12,d.y),a=mix(h.z,h.y,t);k=(1.-smoothstep(w,w+.035,abs(p.z-h.x)))*smoothstep(-.125,-.065,d.y);r*=vec3(a,mix(h.z,-h.w,t),a);}
 /* the hair bends inwards over 4 cm below the edge; under a small crown high on the head over 9 cm, else it stands there like a shelf */
 else{k=smoothstep(-mix(.045,.09,smoothstep(.11,.135,h.z))-.045*under,-.018*under,dot(d,n)-h.z);r*=h.w;ffPressed=k;}
-r*=1.-.10*under;
+/* under the band of headphones the locks lie closest: what is below goes deeper still, or it looks out as a dark scrap */
+r*=1.-(h.w<0.?.26:.10)*under;
 #ifdef FF_LINE
 r*=.965;
 #endif
@@ -648,7 +649,16 @@ ffRing=max(.28*smoothstep(.945,.965,dot(n,normalize(s+.50*u))),.55*smoothstep(.9
 /* a collar at the nape bends in small steps: a hard border of light ran there in stairs and left bright chips, so it is a soft one */
 float ffNape=(1.-skin)*(1.-hair)*smoothstep(.985,1.035,vRest.y)*smoothstep(.0,.04,vRest.z);
 float h=dot(Nf,Ld)*.5+.5+(min(ffAo,1.)-1.)*mix(.30,.62,hair)+ffLock*.13,th=mix(mix(.50,.42,skin),.44,hair),ew=mix(.02,.06,hair)+.13*ffNape+fwidth(h)*.6,lit=smoothstep(th-ew,th+ew,h);
-lit=min(lit,ffSh)*mix(1.,ffHang,skin);
+lit=min(lit,ffSh);
+#if defined(FF_HEAD)||defined(FF_FAR)
+/* a window behind somebody: the border between light and shade would run slantwise over the nose and the mouth, and it is red on skin. Then the whole face lies evenly between the two, as it is drawn */
+{float on=skin*smoothstep(.035,-.015,vRest.z)*smoothstep(1.165,1.195,vRest.y);
+#ifdef FF_FAR
+on*=vWho.w;
+#endif
+lit=mix(lit,.68,on*(1.-smoothstep(.30,.62,dot(normalize(vFront),Ld))));}
+#endif
+lit*=mix(1.,ffHang,skin);
 /* the inside of a lock or a sleeve lies in the shade; at an edge it is as dark as the line there */
 float in_=gl_FrontFacing?0.:1.;
 #if defined(FF_HAIR)&&!defined(FF_LINE)
@@ -824,6 +834,21 @@ export function shadowMat(u) {
 	};
 	d.customProgramCacheKey = () => "folkshade";
 	return d;
+}
+/* my figure where a house or a train stands before it: only there (GreaterDepth), a dark shape with a pale edge in a fine net, as what melts away in the town (js/world.js).
+   k: 0 nothing to 1 all of it */
+export function ghostMat(u) {
+	const m = new THREE.MeshBasicMaterial({color: "#2b3a78", depthFunc: THREE.GreaterDepth, depthWrite: false, toneMapped: false, fog: false});
+	m.userData.k = {value: 0};
+	m.onBeforeCompile = s => {
+		Object.assign(s.uniforms, u, {uK: m.userData.k});
+		s.vertexShader = BONES + SKIRT + "varying vec3 vN,vV;\n" + s.vertexShader.replace("#include <begin_vertex>", "ffLoad();ffSkirt(position,normal,vec4(0.));vec3 transformed=mix(ffPut(position),ffLapP,ffLapW);vN=normalMatrix*ffTurn(normal);vV=(modelViewMatrix*vec4(transformed,1.)).xyz;");
+		s.fragmentShader = "varying vec3 vN,vV;uniform float uK;\n" + s.fragmentShader.replace("#include <color_fragment>", `float rim=smoothstep(.62,.42,abs(dot(normalize(vN),normalize(vV))));ivec2 q=ivec2(mod(gl_FragCoord.xy,4.));
+float net[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if((net[q.x+q.y*4]+.5)/16.>uK*mix(.72,1.,rim))discard;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),rim);`);
+	};
+	m.customProgramCacheKey = () => "folkghost";
+	return m;
 }
 
 /* ---------- colours of a person ---------- */

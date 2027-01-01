@@ -32,11 +32,11 @@ What a phone has to read before it can show anything, and what each place costs 
 
 | Part | Limit (kB) | Measured 2026-12-25 | Why this limit |
 |---|---|---|---|
-| `index.html` | 29 | 26 kB | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
-| `program at the start` | 450 | 410 kB, 69 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
-| `js/app/app.css` | 67 | 60 kB | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
+| `index.html` | 29 | 26 kB; 31 December 28 | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
+| `program at the start` | 450 | 410 kB, 69 files; 31 December 442, 72 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
+| `js/app/app.css` | 67 | 60 kB; 31 December 65 | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
 | `js/app/words.js` | 13 | 12 kB | the words every screen needs; a newer part brings its own along |
-| `js/app/scene3d.js` | 82 | 75 kB | comes with the first picture, in every place |
+| `js/app/scene3d.js` | 82 | 75 kB; 31 December 81 | comes with the first picture, in every place |
 | `js/app/roomkit.js` | 18 | 16 kB | comes with every room: only what several rooms share |
 | `largest place` | 21 | 19 kB, myhome.js | one place is loaded at a time, so the heaviest one counts. The older village counts too |
 | `all of js/` | 830 | 820 kB, 111 files (31 December) | what the offline copy may grow to; no student loads all of it at once. The people four heads tall brought 50 kB (cloth on the lap, straps on any top, drawn faces, hands, poses, photographs in the creator). Looked through for code nobody uses: nothing worth a kilobyte. Whatever comes next needs room first |
@@ -59,15 +59,16 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
 | `all 3D files` | 2500 | without `assets/folk/` |
-| `assets/ui/*.webp` | 130 | with the panels |
+| `assets/ui/*.webp` | 75 | with the panels: the home by day and in the evening (その他), the two looks (設定). It was 130 while glossy pictures stood in the sheets |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
-| `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator |
+| `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator; `me_1` to `me_8` (10 each): the portrait in その他 and 設定 where 3D cannot be drawn |
 | `assets/wear/*.webp` | 400 | in the closet, one strip of pictures when its category is opened; `face.webp` (68) in the creator |
 | `places/s/*.webp` | 205 | lists of rooms, only the cards in view (about 17 kB each) |
 | `places/*.webp` | 560 | the big room card, one at a time, about 48 kB (without a connection the small one takes its place). Photographs of the real rooms since 24 December 2026 (`node tools/ui/room_cards.mjs`): they have more small things in them than the drawn cards, so the limits went up by 90 and 45 kB |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
 | `assets/fonts/ff-maru.css` | 67 | which piece holds which letters |
+| `assets/fonts/title-*.woff2` | 150 | letters of the titles and names (tools/titlefont.py) in three files: names of the places (15 kB, with the first picture), kana and marks, the other kanji (with the first title that has one) |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/fonts/letters.css` | 14 | after the first picture: where the letters of places, moments and clocks are (not the letters themselves) |
 | `assets/fonts/sign/*.woff2` | 355 | letters of the twelve places (1–4 kB each) and of four moments (story, notes, rewards, blackboard), only while such words are on the screen |
@@ -76,9 +77,9 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/fonts/look/*.css` | 470 | which piece holds which letters, only the chosen one |
 | `assets/fonts/README.md` | 10 | never in the app (makers, licences) |
 | `assets/fonts/OFL-letters.txt` | 16 | never in the app (licence) |
-| `assets/icon-*.png` | 145 | app icon |
-| `assets/og.jpg` | 165 | link previews, never in the app |
-| `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app; a device loads only one of the two towns (day, evening) |
+| `assets/icon-*.png` | 35 | app icon |
+| `assets/og.jpg` | 145 | link previews, never in the app |
+| `assets/pages/*.webp` | 180 | pictures of the page about/, never in the app; a device loads only one of the two towns (day, evening) |
 
 ## One frame (triangles, draw calls)
 
@@ -106,6 +107,8 @@ Raised on 2026-12-31 with the people four heads tall (all scenes measured anew, 
 - `green` (230,000 to 240,000) and `roof` (316,000 to 328,000): seen from above everybody is the simple shape, but it has 1,500 to 1,700 triangles now, with hair and clothes of its own. The town and its trees are the heavy part there, as before.
 - `town` (pictures 46,500 to 48,000): the few people nearest to the camera wear near clothes with their pictures.
 
+Raised on 2027-01-01: `light-seat` (102,000 to 116,000, 80 to 86 calls). The picture looks in over the rail and shows my face, so the great lens, the chairs and the plants of the whole round room stand behind me; before, it looked along the sill. It is still one of the lightest seated views.
+
 The seated views depend on who sits beside me: `class-seat`, `train-seat`, `cafe-seat`, `wa-seat` and `bloom-seat` were measured without anybody close by, so their limits stay where they were with neighbours and are not lowered.
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-31 | Before |
@@ -121,7 +124,7 @@ The seated views depend on who sits beside me: `class-seat`, `train-seat`, `cafe
 | `cafe` | 116,000 | 104 | 203,000 | 161 | 58,000 | 98,895 / 79, 142,215 / 100, 42,817 kB | 1,175,147 / 153, 1,175,147 / 153 |
 | `cafe-seat` | 95,000 | 96 | 191,000 | 129 | 58,000 | 73,659 / 69, 105,423 / 87, 37,224 kB | 1,158,455 / 69, 1,158,455 / 69 |
 | `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 73,448 / 61, 118,308 / 81, 34,823 kB | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 102,000 | 80 | 173,000 | 106 | 49,000 | 99,116 / 77, 142,925 / 98, 44,487 kB | 1,150,266 / 54, 1,150,266 / 54 |
+| `light-seat` | 116,000 | 86 | 173,000 | 106 | 49,000 | 108,559 / 80, 154,476 / 99, 44,487 kB | 1,150,266 / 54, 1,150,266 / 54 |
 | `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 84,168 / 65, 135,045 / 87, 39,918 kB | 1,171,916 / 101, 1,171,916 / 101 |
 | `obs-seat` | 115,000 | 89 | 216,000 | 120 | 49,000 | 104,038 / 86, 139,519 / 106, 39,994 kB | 1,162,974 / 63, 1,162,974 / 63 |
 | `green` | 240,000 | 117 | 324,000 | 185 | 53,500 | 234,081 / 107, 311,349 / 145, 40,721 kB | 1,182,329 / 294, 1,182,329 / 294 |
@@ -170,9 +173,9 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 
 ## The camera
 
-- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (17 m, looking down by 17 degrees; it was 23 m and 30 until December 2026) and `HOLD` (6.8 m and 9 degrees, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house stands between the camera and my head, the camera looks from higher up; trees and the arch of the gate melt where they cover me, small things of the square (signpost, lamps, letter box) go as a whole (`stepAside` in js/app/town.js, no draw call more; not in かるい).
+- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (17 m, looking down by 17 degrees; it was 23 m and 30 until December 2026) and `HOLD` (6.8 m and 9 degrees, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house hides me, the camera goes round me, a little up and if need be nearer (`js/sight.js`, its place never nearer than 4 m; one spring moves it, while I walk to the best of some 150 places tried a second ahead, while I stand along the shortest free way): the roofs and walls stand there as cubes of 25 cm (1.2 MB, about 0.1 s while the town is built, a house at a time), so a picture costs a few reads and no raycast; an outline of my figure, one draw call, is drawn only while I am hidden; after a change of clothes the town stands as it stood (`Map3D.again`); trees and the arch of the gate melt where they cover me, small things of the square (signpost, lamps, letter box) go as a whole (`stepAside` in js/app/town.js, no draw call more).
 - The first town of a visit comes down slowly for 5.5 s; a touch, a key or the wheel ends that; not with less motion. It is counted by pictures, so a slow first picture does not swallow it.
-- **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`.
+- **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`. While I walk and a shelf or a partition hides me, the camera looks from higher up (`overTop`), and my name stands over me. What hangs on a wall belongs to the group of that wall, books too, so that it goes with it.
 - **The ground around a room** (`landUnder`) is one draw call with 2 triangles and no picture: the colour of the room, a soft shadow at the foot of its walls, no edge. Under the night train it is a landscape that passes. It is only drawn from above, never from a seat.
 - **Places under the open sky** (roof terrace, greenhouse) stand on `garden(way, …)`: lawn, sand paths and the shade at the foot of the house, painted by the chip (2 numbers per path, no picture). `many` draws all houses, roofs, windows or trees of a kind in one call; `trees`, `shades`, `scatter` place them. Nothing may float: a new outdoor place gets a ground, and its pictures are looked at by day too (`AT=12 node tools/scenes.mjs shoot <folder> roof roof-seat`).
 - `node tools/viewtest.mjs` checks all of this on four screen sizes.

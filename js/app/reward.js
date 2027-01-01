@@ -1,6 +1,6 @@
 /* The card after a session. */
 /* ---- links: written by tools/fmt.mjs ---- */
-import {dayStamp, dayTask, dayText} from "./today.js";
+import {dayRing, dayTask} from "./today.js";
 import {I18N} from "./words.js";
 import {$, Float, dayKey, esc, ymd} from "./base.js";
 import {P, now, setP, t, uid} from "./prefs.js";
@@ -19,11 +19,12 @@ import {Backup, giveFile, onIos} from "./backup.js";
 import {Ch1, Road, mySpirit, nameSprite, openBook} from "./road.js";
 import * as AVM from "../avatar.js";
 import * as DAY from "../day.js";
-import {pieces} from "../fx.js";
 import {icon as ic} from "../icons.js";
 import * as WAY from "../journey.js";
 import * as LOG from "../log.js";
+import {hanamaru} from "../marks.js";
 import * as UI from "../parts.js";
+import {lightsOf, passingHTML} from "../windows.js";
 export {spirit, showReward, feelChips, feelTap, sideSkin};
 /* ---- end of links ---- */
 /* a figure that counts up to n (by the style sheet); the true one stands there from the first moment for whoever listens */
@@ -244,10 +245,10 @@ function showReward(m, gain, sn, note, day) {
 		today = !v
 			? ""
 			: day.closed
-				? `<p class="rday got">${dayStamp()}<span>${esc(t("rwDay"))}</span></p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
+				? `<p class="rday got">${esc(t("rwDay"))}</p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
 				: first || day.care
 					? ""
-					: `<div class="rday rn2"><p>${esc(t("dyT"))} <span>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</span></p>${UI.bar(v.ratio, dayText(v), {tone: "sun"})}</div>`,
+					: `<div class="rday rn2">${dayRing(v)}<p>${esc(t("dyT"))} <span>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</span></p></div>`,
 		/* what opened is the best news of a card: it stands right under the sum, and the line about tomorrow makes room for it */
 		opened = Road.told(news, first),
 		tm = !first && !opened && Tomorrow.due(day) ? Tomorrow.say(day) : "";
@@ -257,9 +258,13 @@ function showReward(m, gain, sn, note, day) {
 			first || !day?.rec
 				? ""
 				: `<div class="rask">${it ? `<label class="rtodo"><input type="checkbox" id="rwTodo"><span>${esc(t("rwTodo", {x: it.t}))}</span></label>` : ""}<p id="rwFeelL">${esc(t("rwFeel"))}</p>${feelChips("", "rwFeelL")}<p class="rwhy" id="rwHard" role="status"></p></div>`;
-	const title = `<p class="rt" data-voice="joy">${esc(t("rwTitle"))}</p>`,
-		pic = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
-		glow = `<div class="rhead">${pic}<div class="rtop">${title}<div class="rsum"><p class="rm"><b>${countUp(m)}</b> ${esc(t("rwMin")).replace(/ (.+)/, "<span> $1</span>")}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></p></div></div></div>`,
+	let lit = 0;
+	const title = `<p class="rt">${esc(t("rwTitle"))}</p>`,
+		/* the windows that were lit with this session, one after the other; the own character stands on the sill beside them */
+		n = lightsOf(m, 1).n,
+		pic = `<div class="rglow" aria-hidden="true">${passingHTML(n).replace(/<i>/g, () => `<i style="--i:${lit++}">`)}${spirit(day?.closed || v?.done ? "bright" : "awake")}</div>`,
+		/* はなまる, large: with this session today's goal was reached */
+		glow = `<div class="rhead${day?.closed ? " st" : ""}">${pic}<div class="rtop">${title}<p class="rm"><b class="num">${countUp(m)}</b> ${esc(t("rwMin")).replace(/ (.+)/, "<span> $1</span>")}</p><p class="rsum">${sn ? `<span class="rs">${esc(sn)}</span>` : ""}<span class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></span></p>${day?.closed ? hanamaru() : ""}</div></div>`,
 		body = `${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${first ? "" : Circle.slot()}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru rfr">${UI.tile("friends", "coral")}<b>${esc(t("frBoost", {n: lastBoost}))}</b></p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;

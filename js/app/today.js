@@ -14,8 +14,10 @@ import {drawPlanWeek} from "./plans.js";
 import {curView} from "./boot.js";
 import * as DAY from "../day.js";
 import {icon as ic} from "../icons.js";
+import {hanamaru} from "../marks.js";
 import * as UI from "../parts.js";
-export {dayTask, weekN, bestText, dayText, dayRing, dayStamp, drawDayRow, weekDots, openCal};
+import {goalHouse} from "../windows.js";
+export {dayTask, weekN, bestText, dayText, dayRing, drawDayRow, weekDots, openCal};
 /* ---- end of links ---- */
 /* ---------- today's goal on the screen: the ring (chip, row, sheet), the stamp (reward card, calendar), the sheet with the tasks and the week ---------- */
 Object.assign(I18N.ja, {
@@ -119,8 +121,7 @@ const bestText = r =>
 /* today in words, for the row and for whoever hears the chip */
 const dayText = v =>
 	t("dyT") + " " + (v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}));
-const dayRing = (v, inner = "") =>
-	`<svg class="ring${v.done ? " full" : ""}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/>${v.ratio > 0 ? `<circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${Math.max(4, v.ratio * 100).toFixed(1)} 100" transform="rotate(-90 18 18)"/>` : ""}${v.done && !inner ? `<path d="M11.5 18.5l4.5 4.5 8.5-9.5"/>` : ""}</svg>${inner}`;
+const dayRing = v => goalHouse(v.ratio, v.done);
 /* the stamp of a reached day: two rings like a stamp of ink; large it carries the word */
 const dayStamp = (big, word = "達成") =>
 	`<svg class="stamp${big ? " big" : ""}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>${big ? `<circle class="in" cx="32" cy="32" r="23"/><text x="32" y="39" text-anchor="middle">${word}</text>` : `<path d="M19 33l10 10 17-21"/>`}</svg>`;
@@ -155,10 +156,8 @@ function renderDay() {
 	const v = Day.now(),
 		r = Day.week(),
 		g = DAY.goalOf(P);
-	$("dayRing").innerHTML = UI.ring(
-		v.done ? 1 : v.ratio,
-		v.done ? dayStamp(true) : `<b>${esc(v.min)}<small>${esc(t("unitMin"))}</small></b>`
-	);
+	$("dayRing").innerHTML = v.done ? hanamaru() : dayRing(v);
+	$("dayNum").innerHTML = UI.num(v.min, t("unitMin")) + `<small>/ ${esc(hmFmt(v.goal))}</small>`;
 	$("dayBig").textContent = v.done ? t("dyDone") : t("dyLeft", {n: hmFmt(v.left)});
 	$("daySay").textContent = v.done
 		? t("dyEnough") + (days[v.k]?.g && g !== v.goal ? t("dyNext") : "")

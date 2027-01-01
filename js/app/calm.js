@@ -16,7 +16,7 @@ import {openCare} from "./look.js";
 import {Film} from "./pictures.js";
 import {curView} from "./boot.js";
 import {icon as ic} from "../icons.js";
-import {tomoruSVG} from "../tomoru.js";
+import {lightsOf, passingHTML} from "../windows.js";
 export {Dim, Calm, wake, careTalk, plain, careStop};
 /* ---- end of links ---- */
 /* ================= the calm focus view =================
@@ -95,25 +95,36 @@ const Calm = {
 				el = $("fvPic");
 			if (el.dataset.k !== k) {
 				el.dataset.k = k;
-				el.innerHTML = rest ? ic(this.REST[this.turn()][0]) : S.phase === "paused" ? tomoruSVG("sleep") : "";
+				el.innerHTML = rest ? ic(this.REST[this.turn()][0]) : "";
 			}
 		}
 		put(
 			"fvSub",
 			S.phase === "break" ? t(this.REST[this.turn()][1]) : S.phase === "focus" ? this.what() : sub
 		);
+		/* a window is study time: a break has none */
 		const b = S.phase === "exam" ? S.blocks[S.i] : null,
+			open = !hasEnd() && (S.phase === "focus" || S.phase === "paused"),
+			/* without an end the row grows: the windows of the minutes so far and the one that fills now */
+			full = b ? b.min : open ? Math.min(180, (Math.floor(focusMs() / 300e3) + 1) * 5) : goalMs() / 60e3,
 			done = b
-				? (now() - S.bStart) / (b.min * 60e3)
-				: S.phase === "break"
-					? 1 - (S.breakEnd - now()) / (S.breakLen || 5 * 60e3)
-					: hasEnd() && (S.phase === "focus" || S.phase === "paused")
-						? focusMs() / goalMs()
-						: null;
-		/* the ring fills with light; without an end it stands still and empty */
+				? b.brk
+					? null
+					: (now() - S.bStart) / (b.min * 60e3)
+				: S.phase === "focus" || S.phase === "paused"
+					? focusMs() / (full * 60e3)
+					: null;
 		for (const id of ["fvBar", "sleepBar"]) {
 			$(id).hidden = done == null;
-			if (done != null) $(id).style.setProperty("--p", Math.max(0, Math.min(1, done)).toFixed(4));
+			if (done == null) continue;
+			const w = lightsOf(full, Math.max(0, Math.min(1, done)));
+			if ($(id).dataset.n !== String(w.n)) $(id).innerHTML = passingHTML(($(id).dataset.n = w.n));
+			[...$(id).firstElementChild.children].forEach((e, i) => {
+				const o = w.light[i].toFixed(2);
+				if (e.dataset.o !== o) e.style.setProperty("--o", (e.dataset.o = o));
+				/* the one that fills now has a bright rim from its first second on */
+				e.classList.toggle("now", i === Math.floor(Math.min(w.n - 1, done * w.n)));
+			});
 		}
 		const n =
 			myPhase() === "focus" && indoors()

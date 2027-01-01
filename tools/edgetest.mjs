@@ -272,7 +272,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 		row = () => p.evaluate(() => { const l = [...document.querySelectorAll("#sessBar button")].filter(e => e.getClientRects().length); return {n: l.map(e => e.id), rows: new Set(l.map(e => Math.round(e.getBoundingClientRect().top))).size}; });
 	await wakeUp();
 	const r = await row();
-	T("the pause is used: 終わる and やること in one row", r.n.sort().join() === "b-end,b-sess" && r.rows === 1, r);
+	T("the pause is used: it stands beside 終わる and やること in one row, off, and says why", r.n.sort().join() === "b-end,b-pause,b-sess" && r.rows === 1 && (await p.evaluate(() => { const b = document.querySelector("#sessBar #b-pause"); return b.disabled && b.textContent.trim() === "一時停止は25分ごとに1回" && b.scrollWidth <= b.clientWidth + 1; })), r);
 	await shot("row");
 	await v.tap("#b-sess");
 	await wait(500);

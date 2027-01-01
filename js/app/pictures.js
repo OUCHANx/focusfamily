@@ -5,7 +5,7 @@ import {I18N} from "./words.js";
 import {$, DAY_FROM, dayKey, esc, isUp, studyDate, ymd} from "./base.js";
 import {AVX, P, indoors, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
-import {Day, sessions, track} from "./records.js";
+import {Day, days, sessions, track} from "./records.js";
 import {S, focusMs} from "./clock.js";
 import {msg} from "./toast.js";
 import {Remind} from "./timer.js";
@@ -14,7 +14,8 @@ import {Calm, wake} from "./calm.js";
 import {Presence} from "./presence.js";
 import {hmFmt} from "./places.js";
 import {Music} from "./music.js";
-import {Faces, lookJob} from "./friends.js";
+import {Faces, lookJob, nearPhoto} from "./friends.js";
+import {rebuildSoon} from "./closet.js";
 import {changed} from "./profile.js";
 import {No3D} from "./go.js";
 import {Map3D} from "./map3d.js";
@@ -59,7 +60,7 @@ const Week = {
 			d.id = "wk";
 			d.className = "sheet";
 			d.setAttribute("aria-labelledby", "wkT");
-			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="u-tabs" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="u-tabs" id="wkF" role="group" aria-label="${esc(t("wkStyle"))}"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><p class="note">${esc(t("wkNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div></div>`;
+			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="u-tabs" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="u-seg" id="wkF" role="group" aria-label="${esc(t("wkStyle"))}"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" role="switch" class="u-sw" id="wkS" checked></div><p class="note">${esc(t("wkNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div></div>`;
 			document.body.append(d);
 			d.querySelector(".close").onclick = () => d.close();
 			d.querySelector(".u-tabs").onclick = e => {
@@ -217,15 +218,16 @@ const Pic = {
 			today = dayKey(now()),
 			here = k === today,
 			mon = DAY.monday(k) === DAY.monday(today),
-			seg = (at, name, items) =>
-				`<div class="u-tabs" id="${at}" role="group" aria-label="${esc(name)}">${items.map(([v, x]) => `<button type="button" data-v="${v}">${esc(x)}</button>`).join("")}</div>`;
+			seg = (at, name, items, cls = "u-seg") =>
+				`<div class="${cls}" id="${at}" role="group" aria-label="${esc(name)}">${items.map(([v, x]) => `<button type="button" data-v="${v}">${esc(x)}</button>`).join("")}</div>`;
 		d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("photo")}</span><h2 id="pcT" tabindex="-1" autofocus>${esc(t("pcT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${seg(
 			"pcOf",
 			t("wkWhich"),
 			[
 				["day", t(here ? "pcDay" : "pcDay1")],
 				["week", t(mon ? "pcWeek" : "pcWeek1")]
-			]
+			],
+			"u-tabs"
 		)}<div class="wkpic" id="pcPic" role="status"></div>${seg("pcForm", t("pcForm"), [
 			["", t("pcTall")],
 			["1", t("pcWide")]
@@ -280,6 +282,16 @@ const Pic = {
 					? dayName(k, true)
 					: `${+mon.slice(5, 7)}/${+mon.slice(8)}〜${+DAY.shift(mon, 6).slice(5, 7)}/${+DAY.shift(mon, 6).slice(8)}`,
 			week: [...Array(7)].map((_, i) => (T.get(DAY.shift(mon, i))?.min || 0) >= 1),
+			/* the street of that week: the minutes and whether the goal was reached; today is left out of what is still to come */
+			days: [...Array(7)].map((_, i) => {
+				const d = DAY.shift(mon, i);
+				return {
+					min: T.get(d)?.min || 0,
+					hit: !!(days[d]?.g || (d === today && Day.now().done)),
+					next: d > today
+				};
+			}),
+			hit: of === "day" && !!(days[k]?.g || (k === today && Day.now().done)),
 			name: this.name ? P.nick || t("defName") : ""
 		};
 	},
@@ -299,7 +311,7 @@ const Pic = {
 			const M = await import("../share.js"),
 				x = this.what(M),
 				css = getComputedStyle(document.documentElement),
-				[, job, face] = lookJob(AVX());
+				[, job] = lookJob(AVX());
 			if (n !== this.n) return;
 			if (!x.total) say = "pcNone";
 			else {
@@ -314,7 +326,7 @@ const Pic = {
 					photo: async (w, h) =>
 						indoors() && !No3D.why && (!x.map || x.map === P.map) ? Map3D.photo?.(w, h) : null,
 					figure: async (w, h) => (No3D.why ? null : Faces.large(job(), w, h)),
-					face
+					face: nearPhoto(AVX())
 				});
 				pic.name = `focusfamily-${this.of === "day" ? this.k : "week-" + DAY.monday(this.k)}.png`;
 			}
@@ -460,7 +472,15 @@ $("ntfQuiet").onchange = e => {
 $("colors").onclick = e => {
 	const b = e.target.closest("button");
 	if (!b) return;
-	setP({color: b.dataset.c});
+	const color = b.dataset.c;
+	/* the portrait beside the colours wears it: the top, or the suit from head to foot */
+	if (P.avatar) {
+		const a = AVX(),
+			s = a.fullBody ? "fullBody" : "top";
+		a[s] = {...a[s], color};
+		setP({avatar: a, color});
+		rebuildSoon();
+	} else setP({color});
 	renderPrefs();
 	Presence.push();
 	changed();

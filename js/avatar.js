@@ -247,7 +247,7 @@ export const PRESETS = {
 		back: {id: "back_frogbag", color: "#7cc86a"}
 	},
 	orbit: {
-		name: "小さな宇宙飛行士",
+		name: "小さな\u200b宇宙\u200b飛行士",
 		hair: {id: "hair_curls", color: 2},
 		fullBody: {id: "full_space", color: "#f4f3f7"},
 		shoes: {id: "shoes_boots", color: "#f4efe6"},

@@ -8,15 +8,16 @@ import {MAPS} from "./seats.js";
 import {News, timed} from "./records.js";
 import {S, focusMs, goalMs, hasEnd, setSetupOpen, target} from "./clock.js";
 import {Toast, msg} from "./toast.js";
-import {finish, startAgain} from "./timer.js";
+import {curSubj, finish, startAgain} from "./timer.js";
 import {Shared} from "./together.js";
 import {begin, lastRoom, renderTimer, takeSeat, testOn, toPeople} from "./timerview.js";
 import {Presence} from "./presence.js";
 import {closeCard, noteTick, stopMin, stopNote, whereTo} from "./room.js";
 import {openPlaces, photo} from "./places.js";
-import {timerVis} from "./panel.js";
+import {exLeft, nextExam, timerVis} from "./panel.js";
 import {REDUCED_UI, renderAkari} from "./shop.js";
 import {Speaker} from "./speaker.js";
+import {myPortrait} from "./friends.js";
 import {Visit} from "./visit.js";
 import {openStore} from "./closet.js";
 import {Quests, openQuests} from "./quests.js";
@@ -24,6 +25,7 @@ import {openCal} from "./today.js";
 import {changed} from "./profile.js";
 import {goPlace, switching} from "./go.js";
 import {Map3D} from "./map3d.js";
+import {catCol} from "./log.js";
 import {PREF_WIDE, prefP} from "./settings.js";
 import {Film} from "./pictures.js";
 import {Road} from "./road.js";
@@ -89,6 +91,7 @@ Object.assign(I18N.ja, {
 	nvNext: "続ける",
 	nvResume: "再開する",
 	nvTime: "残り時間",
+	nvClock: "タイマー",
 	nvTimeUp: "たった時間",
 	nvBreak: "休憩 {x}",
 	nvPaused: "一時停止中",
@@ -123,7 +126,7 @@ const HELP = [
 	[
 		"quest",
 		"今日の目標",
-		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでも変えられます。1週間に2日はお休みの日です。"
+		"左上の場所の名前にある小さな家が、今日の目標です。勉強すると窓に明かりがつき、4つともつくと達成です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでも変えられます。1週間に2日はお休みの日です。"
 	],
 	[
 		"photo",
@@ -166,10 +169,12 @@ const Bar = {
 		const id = timed.length || P.lastRoom ? lastRoom() : "";
 		return id ? t(MAPS[id].name) + "・" + this.plan() : "";
 	},
-	/* the card above the bar: picture, words, a round start sign. While it stands there it leads and the middle button steps back (quiet) */
+	/* the ticket above the bar: picture, place, subject, and on its yellow end the start sign with the minutes. While it stands there it leads and the middle button steps back (quiet) */
 	lastHTML() {
 		const id = lastRoom();
-		return `${photo(id)}<span class="u-txt"><b>${esc(t("nvCont"))}</b><small><span data-place="${esc(id)}">${esc(t(MAPS[id].name))}</span><span>${esc(this.plan())}</span></small></span><span class="ctgo">${ic("play")}</span>`;
+		const n = !testOn() && S.mode ? target() : 0,
+			subj = $("subj").selectedOptions[0]?.text;
+		return `${photo(id)}<span class="u-txt"><small>${esc(t("nvCont"))}</small><b>${esc(t(MAPS[id].name))}</b><span class="ct-s">${testOn() || !subj ? "" : `<i style="--c:${catCol(curSubj().cat)}"></i>`}${esc(testOn() ? this.plan() : subj || "")}</span></span><span class="ct-go">${ic("play")}${n ? `<span class="num">${+n}<small>分</small></span>` : `<small>${esc(testOn() ? "" : t("mWatch"))}</small>`}</span>`;
 	},
 	/* 続きから: the last room, subject and length, running with this one tap */
 	async cont() {
@@ -208,10 +213,11 @@ const Bar = {
 			put = (el, x) => el.textContent !== x && (el.textContent = x);
 		if (b.dataset.k !== k) b.dataset.k = k;
 		/* while the big clock stands above, the ball carries a small clock sign; the time is still in the name of the button. On a tablet a panel or a card takes the place of the clock: then the time stands here */
-		const big =
-			run && document.body.classList.contains("fv") && getComputedStyle($("fview")).visibility !== "hidden"
-				? "timer"
-				: "play";
+		const above =
+				document.body.classList.contains("fv") && getComputedStyle($("fview")).visibility !== "hidden",
+			big = run && above ? "timer" : "play";
+		/* a break or a pause under the big clock: its time is not said a second time either */
+		b.classList.toggle("still", k !== "idle" && above);
 		if (b.dataset.ic !== big) {
 			b.dataset.ic = big;
 			b.firstElementChild.innerHTML = ic(big);
@@ -219,7 +225,7 @@ const Bar = {
 		put(
 			$("goS"),
 			run
-				? t(S.phase === "exam" || hasEnd() ? "nvTime" : "nvTimeUp")
+				? t(S.phase === "exam" || hasEnd() ? "nvTime" : "nvTimeUp") + (above ? " " + this.clock : "")
 				: k === "break"
 					? isUp("reward")
 						? ""
@@ -228,8 +234,15 @@ const Bar = {
 						? t("shNowS")
 						: ""
 		);
-		put($("goT"), run ? this.clock : t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k]));
-		$("goT").classList.toggle("hr", run && this.clock.length > 5);
+		put(
+			$("goT"),
+			run && above
+				? t("nvClock")
+				: run
+					? this.clock
+					: t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k])
+		);
+		$("goT").classList.toggle("hr", run && !above && this.clock.length > 5);
 		/* the ring around the time: how much of the session is done; without an end it is full */
 		if (run)
 			b.style.setProperty("--p", (hasEnd() || S.phase === "exam" ? Math.round(Bar.done() * 100) : 100) + "%");
@@ -249,12 +262,21 @@ const Bar = {
 			else e.setAttribute("aria-expanded", String(!$(id === "b-info" ? "drawer" : "friends").hidden));
 		}
 	},
-	/* one orange button at a time: while a panel offers its own next step, the middle button steps back */
+	/* one yellow button at a time: while a panel offers its own next step, the middle button steps back; while the timer sheet with its own はじめる is open, it is not there at all (its place stays) */
 	quiet() {
 		const v = [
-			...document.querySelectorAll("#stage :is(.btn,.sb).main,#b-cont,#friends:not(.docked) .main")
+			...document.querySelectorAll(
+				"#stage :is(.btn,.sb).main,#b-cont,#friends:not(.docked) .main,.view:not(#v-room) .btn.main,dialog[open] .main"
+			)
 		].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
 		$("menu").classList.toggle("quiet", v);
+		$("menu").classList.toggle(
+			"gone",
+			S.phase === "idle" &&
+				!$("b-start").closest("[hidden]") &&
+				isUp("hudL") &&
+				!$("hudL").classList.contains("min")
+		);
 	},
 	/* the timer sheet for the seat I have */
 	sheet() {
@@ -265,6 +287,7 @@ const Bar = {
 		window.setFold?.(false);
 		timerVis();
 		renderTimer();
+		$("hudL").scrollTop = 0;
 	},
 	async go() {
 		if (switching) return;
@@ -350,7 +373,12 @@ $("b-info").onclick = () => {
 	}
 	$("filmB").hidden = !Film.can();
 	$("drawer").hidden = !v;
-	if (v) News.get();
+	if (v) {
+		News.get();
+		$("mgFace").innerHTML = myPortrait();
+		const e = nextExam();
+		$("mgExam").textContent = e ? (exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("cdToday")) : "";
+	}
 };
 $("drawer").addEventListener("click", e => {
 	const b = e.target.closest("[data-go]");
@@ -374,6 +402,12 @@ $("hdBack").onclick = () => {
 	new MutationObserver(() => Bar.draw()).observe($("drawer"), {
 		attributes: true,
 		attributeFilter: ["hidden"]
+	});
+	/* a dialog with a yellow button of its own opens or closes */
+	new MutationObserver(() => Bar.quiet()).observe(document.body, {
+		subtree: true,
+		attributes: true,
+		attributeFilter: ["open"]
 	});
 	WIDE.addEventListener("change", dock);
 	$("friends").classList.toggle("docked", WIDE.matches);

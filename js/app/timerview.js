@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Awake, Away, myPhase, pipOpen, renderTodo, todoK, todoKey} from "./todo.js";
 import {I18N} from "./words.js";
-import {$, esc, pressTime, samePress} from "./base.js";
+import {$, Float, esc, pressTime, samePress} from "./base.js";
 import {store} from "./store.js";
 import {P, now, setP, subjOf, t, uid} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
@@ -20,6 +20,7 @@ import {inRoom} from "./room.js";
 import {isOpen, openPlaces, setQuickAfter} from "./places.js";
 import {Music} from "./music.js";
 import {timerVis} from "./panel.js";
+import {REDUCED_UI} from "./shop.js";
 import {Speaker} from "./speaker.js";
 import {Bar} from "./bar.js";
 import {drawDayRow} from "./today.js";
@@ -29,7 +30,8 @@ import {catCol} from "./log.js";
 import {renderTomoru} from "./road.js";
 import * as DAY from "../day.js";
 import {icon as ic} from "../icons.js";
-export {renderTimer, edgeIn, loop, testOn, memoHint, begin, lastRoom, liveRoom, toPeople, takeSeat};
+import {wall} from "../windows.js";
+export {renderTimer, Snug, edgeIn, loop, testOn, memoHint, begin, lastRoom, liveRoom, toPeople, takeSeat};
 /* ---- end of links ---- */
 function renderTimer() {
 	check();
@@ -97,12 +99,24 @@ function renderTimer() {
 		const d = $("dur");
 		d.disabled = !S.mode;
 		if (S.mode && document.activeElement !== d) d.value = target();
+		d.setAttribute("aria-valuetext", d.value + t("minU"));
 		d.style.setProperty("--at", ((d.value - d.min) / (d.max - d.min)) * 100 + "%");
 		const v = S.mode ? `<b>${esc(target())}</b>${esc(t("minU"))}` : esc(t("mWatch"));
 		if ($("durV").dataset.h !== v) $("durV").innerHTML = $("durV").dataset.h = v;
 		drawSubj();
+		/* the windows stay where they are when nothing is counted down: a press on one chooses its minutes again */
+		const wl = wall(testOn() ? ownBlocks("teiki").reduce((a, b) => a + b.min, 0) : S.mode ? target() : 0);
+		if ($("durW").dataset.h !== wl) {
+			$("durW").innerHTML = $("durW").dataset.h = wl;
+			/* another storey, or fewer: the sheet looks for its end again */
+			Float.later();
+		}
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));
-		say($("gainPv"), S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch"), "spark");
+		say(
+			$("gainPv"),
+			S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch"),
+			S.mode ? "spark" : ""
+		);
 		for (const b of $("modes").querySelectorAll("[data-len]"))
 			b.setAttribute("aria-pressed", String(!testOn() && S.mode === +b.dataset.len));
 		for (const b of $("setup").querySelectorAll("[data-dur]"))
@@ -133,8 +147,8 @@ function renderTimer() {
 	$("b-pause").textContent = pl > 0 ? t(Calm.on ? "nvPause" : "pause", {n: pl}) : t("pauseNone");
 	$("b-pause").disabled = pl < 1;
 	$("b-start").hidden = ph !== "idle";
-	/* above the bar only what can be pressed; the panel says why there is no pause */
-	$("b-pause").hidden = ph !== "focus" || (Calm.on && pl < 1);
+	/* used up it stays, switched off, and says when there is the next one */
+	$("b-pause").hidden = ph !== "focus";
 	$("b-resume").hidden = ph !== "paused";
 	$("b-end").hidden = !(ph === "focus" || ph === "paused");
 	if (endArm && $("b-end").hidden) endReset();
@@ -146,7 +160,7 @@ function renderTimer() {
 function say(el, x, pic) {
 	if (el.dataset.h === x) return;
 	el.dataset.h = x;
-	el.innerHTML = ic(pic) + `<span>${esc(x)}</span>`;
+	el.innerHTML = (pic ? ic(pic) : "") + `<span>${esc(x)}</span>`;
 }
 /* the subjects as coloured chips: the chosen one and the ones used last come first, 「ほか」 shows them all. The order stands still while the sheet is open. The select behind them stays the one place that holds the choice */
 const Subj = {
@@ -183,18 +197,32 @@ function drawSubj() {
 		few
 			.map(
 				s =>
-					`<button type="button" class="u-chip" data-sj="${esc(s.id)}" aria-pressed="${s.id === cur}"><i style="--c:${catCol(s.cat)}"></i><span>${esc(s.name)}</span></button>`
+					`<button type="button" class="tsj" data-sj="${esc(s.id)}" aria-pressed="${s.id === cur}" style="--c:${catCol(s.cat)}"><span>${esc(s.name)}</span></button>`
 			)
 			.join("") +
 		(few.length < L.length || Subj.all
-			? `<button type="button" class="u-chip more" data-sj-all aria-expanded="${Subj.all}">${esc(t(Subj.all ? "sjLess" : "sjMore"))}</button>`
+			? `<button type="button" class="tsj more" data-sj-all aria-expanded="${Subj.all}">${esc(t(Subj.all ? "sjLess" : "sjMore"))}</button>`
 			: "");
 	if (el.dataset.h === h) return;
 	const f = el.contains(document.activeElement) ? document.activeElement.dataset.sj : null;
 	el.innerHTML = el.dataset.h = h;
+	el.classList.toggle("all", Subj.all);
+	Float.later();
+	seeSubj();
 	if (f != null)
 		(el.querySelector(`[data-sj="${CSS.escape(f)}"]`) || el.lastElementChild).focus({preventScroll: true});
 }
+/* one line that rolls sideways: the chosen one is in sight. Once for each drawing, as soon as the line itself is seen (a closed sheet cannot be rolled) */
+const seeSubj = () => {
+	const el = $("subjC"),
+		on = el.querySelector("[aria-pressed=true]");
+	if (!on || !el.clientWidth || el.seen === el.dataset.h) return;
+	el.seen = el.dataset.h;
+	el.scrollLeft = Math.max(
+		0,
+		Math.min(on.offsetLeft - 16, on.offsetLeft + on.offsetWidth + 40 - el.clientWidth)
+	);
+};
 $("subjC").onclick = e => {
 	const b = e.target.closest("button");
 	if (!b) return;
@@ -208,6 +236,38 @@ $("subjC").onclick = e => {
 		(Subj.all ? $("subjC").children[Subj.FEW] : $("subjC").lastElementChild)?.focus({preventScroll: true});
 	renderTodo();
 };
+/* the sheet ends where a group ends: no line of the list lies half under はじめる. What is further down is one press away (席・音楽), and one press back */
+const Snug = {
+	fit() {
+		const h = $("hudL"),
+			b = $("b-down");
+		if (h.hidden || h.classList.contains("min")) return;
+		h.style.height = "";
+		seeSubj();
+		const more = h.scrollHeight - h.clientHeight > 1,
+			foot = $("b-start").parentElement;
+		b.hidden = !more || S.phase !== "idle";
+		if (!more || foot.parentElement !== h) return;
+		const y0 = h.getBoundingClientRect().top - h.scrollTop,
+			room = h.clientHeight - foot.offsetHeight,
+			ends = [
+				...h.querySelectorAll("#timer,#durW,#modes,.tsub,.tmemo,#plWk,#todoHud,#todoHud li,#seatCard .u-row")
+			]
+				.map(e => (e.getClientRects().length ? e.getBoundingClientRect().bottom - y0 : 0))
+				.filter(y => y > h.clientHeight * 0.5 && y <= room);
+		if (ends.length) h.style.height = Math.ceil(Math.max(...ends) + foot.offsetHeight + 4) + "px";
+		this.end();
+	},
+	low: () => $("hudL").scrollTop + $("hudL").clientHeight > $("hudL").scrollHeight - 24,
+	end() {
+		$("b-down").classList.toggle("back", this.low());
+	}
+};
+$("b-down").onclick = () => {
+	const h = $("hudL");
+	h.scrollTo({top: Snug.low() ? 0 : h.scrollHeight, behavior: REDUCED_UI ? "auto" : "smooth"});
+};
+$("hudL").addEventListener("scroll", () => Snug.end(), {passive: true});
 let tick = 0;
 /* ms until the running phase reaches its end by the wall clock */
 const edgeIn = () =>
@@ -235,6 +295,11 @@ const loop = () => {
 addEventListener("pageshow", e => {
 	if (e.persisted) loop();
 });
+/* a press on a window of the wall chooses its minutes */
+$("durW").onclick = e => {
+	const w = e.target.closest("[data-w]");
+	if (w) setLen(+w.dataset.w);
+};
 $("dur").oninput = e => {
 	if (S.phase !== "idle") return;
 	S.mode = S.custom = +e.target.value;

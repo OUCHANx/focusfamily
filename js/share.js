@@ -1,8 +1,10 @@
 /* 絵にする: one picture of a day or a week that a student can be proud of. Drawn on this device, sent nowhere by itself (Pic in js/app/pictures.js shows it first and passes it on).
    drawShare(what, how) paints it and returns {blob, alt, w, h}. Two forms: tall 1080 × 1920 (stories), wide 1200 × 675 (a post).
+   The same evening street as in 記録: the seven houses of the week with a lit window for every five minutes, and beside them my own window with me in it.
    On it: my own figure, the time, up to three subjects, the days of the week, the name of the place in the app, Focusfamily and its address.
    Never on it: other people, a school, my name unless the student has switched it on. */
-import {sceneSVG} from "./scene.js";
+import {hanamaru} from "./marks.js";
+import {house} from "./windows.js";
 const WD = "月火水木金土日",
 	ADDRESS = "ouchanx.github.io/focusfamily",
 	hm = m => (m < 60 ? `${m}分` : m % 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m / 60}時間`);
@@ -59,22 +61,25 @@ async function drawn(svg, w, h, css) {
 		"data:image/svg+xml," +
 		encodeURIComponent(
 			svg
+				/* a drawing for the page has its colours in the rules of the page */
+				.replace(/class="st-(wall|on|off|r(\d))( st-rim)?"/g, (all, k, n, rim) => `fill="var(--${{wall: "hs-wall", on: "lit", off: "unlit"}[k] || "hs-" + n})"${rim ? ' stroke="var(--hs-rim)" paint-order="stroke"' : ""}`)
 				.replace(/var\((--[\w-]+)\)/g, (all, v) => css(v) || "none")
 				.replace("<svg", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`)
 		);
 	await im.decode();
 	return im;
 }
-/* x: {title, date, total, hand, subj, week: seven times true or false, today: 0 to 6 or -1, place, name, wk}
-   photo(w, h): soon a canvas with my figure at the desk, or null; figure(w, h): soon a canvas with my figure alone, or null; face: a drawn face for the way without 3D
+/* x: {title, date, total, hand, subj, week: seven times true or false, days: seven times {min, hit, next}, hit: the goal of this day was reached, place, name, wk}
+   photo(w, h): soon a canvas with my figure at the desk, or null; figure(w, h): soon a canvas with my figure alone, or null; face: the address of a photograph for the way without 3D
    css(name): a colour of the app, catColor(cat, name): the colour of a subject */
 export async function drawShare(x, {wide = false, css, catColor, photo, figure, face, subjects = true}) {
 	const W = wide ? 1200 : 1080,
 		H = wide ? 675 : 1920,
 		cv = document.createElement("canvas"),
 		g = cv.getContext("2d"),
-		ink = css("--ink"),
-		soft = css("--soft"),
+		ink = css("--on-sky"),
+		soft = css("--on-sky-soft"),
+		light = css("--hs-now"),
 		font = (px, b = 500) => (g.font = `${b} ${px}px "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif`),
 		text = (s, x0, y, color, align = "left") => {
 			g.fillStyle = color;
@@ -87,222 +92,148 @@ export async function drawShare(x, {wide = false, css, catColor, photo, figure, 
 			while (s && g.measureText(s + "…").width > max) s = [...s].slice(0, -1).join("");
 			return s + "…";
 		},
-		shape = (x0, y, w, h, r) => {
-			g.beginPath();
-			g.roundRect(x0, y, w, h, r);
-		},
-		box = (x0, y, w, h, r, fill) => {
-			shape(x0, y, w, h, r);
+		box = (x0, y, w, h, fill) => {
 			g.fillStyle = fill;
-			g.fill();
+			g.fillRect(x0, y, w, h);
 		},
-		show = subjects ? x.subj.filter(s => s.rest || s.name || x.subj.length > 1) : [];
+		show = subjects ? x.subj.filter(s => s.rest || s.name || x.subj.length > 1) : [],
+		/* the sheet: L left edge, base: the ground, sky: the lower edge of the band with the words, k: how large a house is, col: from house to house */
+		F = wide
+			? {L: 48, R: 760, base: 560, sky: 330, k: 1.34, col: 100, q: 168, P: {x: 812, y: 96, w: 340, h: 464}}
+			: {L: 72, R: 1008, base: 1690, sky: 1240, k: 2.5, col: 134, q: 290, P: {x: 72, y: 560, w: 470, h: 620}};
 	cv.width = W;
 	cv.height = H;
 	await letters(shareText(x, true) + WD + ADDRESS + "Focusfamily今日今週集中した時間うち手入力ほか科目なし0123456789…");
-	/* the drawn world: sky, and at the foot the street with its houses */
-	const sky = g.createLinearGradient(0, 0, 0, H);
-	sky.addColorStop(0, css("--sc-sky1"));
-	sky.addColorStop(0.75, css("--sc-sky2"));
-	g.fillStyle = sky;
-	g.fillRect(0, 0, W, H);
-	const night = !["", "transparent", "none"].includes(css("--sc-moon")),
-		cloud = (x0, y, s) => {
-			for (const [n, dy] of [
-				["--sc-cloud2", 6],
-				["--sc-cloud", 0]
-			]) {
-				g.fillStyle = css(n);
-				g.beginPath();
-				for (const [a, b, q] of [
-					[-40, 0, 24],
-					[-14, -14, 32],
-					[20, -8, 28],
-					[44, 2, 20]
-				]) {
-					g.moveTo(x0 + a * s + q * s, y + (b + dy) * s);
-					g.arc(x0 + a * s, y + (b + dy) * s, q * s, 0, 7);
-				}
-				g.roundRect(x0 - 62 * s, y + dy * s, 124 * s, 24 * s, 12 * s);
-				g.fill();
-			}
-		},
-		disc = (x0, y, r, c) => {
-			g.fillStyle = c;
-			g.beginPath();
-			g.arc(x0, y, r, 0, 7);
-			g.fill();
-		};
-	if (night) for (let i = 0; i < 40; i++) disc((i * 367 + 40) % W, (i * 131) % (H * 0.86), i % 4 ? 2 : 4, css("--sc-star"));
-	if (!wide) {
-		/* the sun, or the moon of js/scene.js */
-		if (night) {
-			g.save();
-			g.translate(966, 118);
-			g.scale(3.8, 3.8);
-			g.translate(-803, -24);
-			g.fillStyle = css("--sc-moon");
-			g.fill(new Path2D("M806 12a13 13 0 1 0 12 18 11 11 0 0 1-12-18z"));
-			g.restore();
-		} else {
-			disc(966, 118, 78, css("--sc-ray"));
-			disc(966, 118, 50, css("--sc-day"));
-		}
-		cloud(800, 120, 0.9);
-		cloud(150, 1716, 1);
-		cloud(930, 1690, 0.8);
-	}
-	const land = wide ? 200 : 330,
-		sw = (1440 * land) / 132,
-		/* the houses of this drawing stand right of the middle */
-		sx = wide ? -(sw - W) / 2 : W - (985 * land) / 132,
-		/* only what stands on the ground: the sun and the clouds of the drawing belong to its own narrow sky */
-		ground = v => (/^--sc-(moon|ray|day|star|cloud2?)$/.test(v) ? "none" : css(v)),
-		scene = await drawn(sceneSVG(wide ? "home" : "record"), Math.round(sw), land, ground);
-	g.drawImage(scene, sx, H - land);
-	/* the picture of me */
-	const P = wide ? {x: 40, y: 40, w: 500, h: 500} : {x: 70, y: 206, w: 940, h: 760},
-		pic = await photo(P.w, P.h).catch(() => null);
-	box(P.x - 14, P.y - 14, P.w + 28, P.h + 34, 66, css("--edge"));
-	box(P.x - 14, P.y - 14, P.w + 28, P.h + 28, 66, css("--card"));
-	g.save();
-	shape(P.x, P.y, P.w, P.h, 52);
-	g.clip();
-	if (pic) g.drawImage(pic, P.x, P.y, P.w, P.h);
-	else {
-		/* my figure in front of the drawn world, or the drawn face */
-		const s2 = g.createLinearGradient(0, P.y, 0, P.y + P.h);
-		s2.addColorStop(0, css("--sc-sky1"));
-		s2.addColorStop(1, css("--sc-sky2"));
-		g.fillStyle = s2;
-		g.fillRect(P.x, P.y, P.w, P.h);
-		const lh = P.h * 0.42,
-			lw = (1440 * lh) / 132,
-			back = await drawn(sceneSVG("friends"), Math.round(lw), Math.round(lh), css);
-		g.drawImage(back, P.x + P.w - (965 * lh) / 132, P.y + P.h - lh);
-		const me = await figure(P.w, P.h).catch(() => null);
-		if (me) g.drawImage(me, P.x, P.y, P.w, P.h);
-		else {
-			const q = P.h * 0.66,
-				f = await drawn(face, Math.round(q), Math.round(q), css);
-			g.drawImage(f, P.x + (P.w - q) / 2, P.y + P.h - q, q, q);
-		}
-	}
-	g.restore();
-	/* where it was: the only place with a name on it is one of the app */
-	if (x.place) {
-		font(wide ? 26 : 40, 700);
-		const s = fit(x.place, P.w * 0.7),
-			w = g.measureText(s).width + (wide ? 44 : 68),
-			h = wide ? 46 : 72;
-		box(P.x + (wide ? 16 : 26), P.y + P.h - h - (wide ? 16 : 26), w, h, h / 2, css("--card"));
-		text(s, P.x + (wide ? 38 : 60), P.y + P.h - (wide ? 30 : 48), ink);
-	}
+	/* the bands of the sky, the ground */
+	box(0, 0, W, H, css("--sky1"));
+	const band = (F.base - F.sky) / 4;
+	for (let i = 0; i < 4; i++) box(0, F.sky + band * i, W, band + 1, css("--sky" + (i + 2)));
+	box(0, F.base, W, H - F.base, css("--hs-land"));
 	g.textBaseline = "alphabetic";
-	/* the head of the tall form */
-	const onSky = night ? "#ffffff" : css("--sc-navy");
-	if (!wide) {
-		font(60, 800);
-		text("Focusfamily", 74, 146, onSky);
-	}
-	/* the numbers */
-	const C = wide ? {x: 584, y: 40, w: 576, h: 500, pad: 34} : {x: 56, y: 1014, w: 968, h: 616, pad: 48},
-		L = C.x + C.pad,
-		R = C.x + C.w - C.pad,
-		k = wide ? 0.72 : 1;
-	box(C.x, C.y, C.w, C.h + 8, 48 * (wide ? 0.8 : 1), css("--edge"));
-	box(C.x, C.y, C.w, C.h, 48 * (wide ? 0.8 : 1), css("--card"));
-	let y = C.y + (wide ? 56 : 76);
-	font(48 * k, 700);
-	text(x.title, L, y, ink);
-	font(40 * k, 500);
-	text(x.date, R, y, soft, "right");
+	/* what and when, and the number */
+	const u = wide ? 0.62 : 1;
+	let y = wide ? 74 : 150;
+	font(56 * u, 800);
+	text(x.title, F.L, y, ink);
+	const tw = g.measureText(x.title).width + 24 * u;
+	font(42 * u, 500);
+	text(x.date, F.L + tw, y, soft);
 	if (x.name) {
-		font(40 * k, 700);
-		y += 56 * k;
-		text(fit(x.name, R - L), L, y, soft);
+		const dw = g.measureText(x.date).width + 28 * u;
+		font(42 * u, 700);
+		text(fit(x.name, F.R - F.L - tw - dw), F.L + tw + dw, y, ink);
 	}
-	/* the big one gets smaller until it fits */
+	/* the big one gets smaller until it fits; the red mark of the day takes the room at its right */
 	const h = Math.floor(x.total / 60),
 		m = x.total % 60,
+		mark = x.hit ? (wide ? 130 : 210) : 0,
 		parts = [...(h ? [[String(h), "時間"]] : []), ...(m || !h ? [[String(m), "分"]] : [])],
 		wideOf = q =>
 			parts.reduce((n, [a, b]) => {
 				font(q, 800);
-				n += g.measureText(a).width + q * 0.05;
-				font(q * 0.36, 700);
-				return n + g.measureText(b).width + q * 0.1;
+				n += g.measureText(a).width + q * 0.03;
+				font(q * 0.3, 700);
+				return n + g.measureText(b).width + q * 0.08;
 			}, 0);
-	let q = (show.length ? 162 : 230) * (wide ? 0.72 : 1);
-	while (wideOf(q) > R - L) q -= 4;
-	y += q * 0.94;
-	let at = L;
+	let q = F.q;
+	while (wideOf(q) > F.R - F.L - mark) q -= 4;
+	y += F.q * 0.94;
+	let at = F.L - q * 0.04;
 	for (const [a, b] of parts) {
 		font(q, 800);
-		text(a, at, y, css("--pick-ink"));
-		at += g.measureText(a).width + q * 0.05;
-		font(q * 0.36, 700);
+		text(a, at, y, ink);
+		at += g.measureText(a).width + q * 0.03;
+		font(q * 0.3, 700);
 		text(b, at, y, ink);
-		at += g.measureText(b).width + q * 0.1;
+		at += g.measureText(b).width + q * 0.08;
+	}
+	if (mark) {
+		const s = mark * 0.94;
+		g.drawImage(await drawn(hanamaru(), s, s, css), F.R - s, y - F.q * 0.4 - s / 2, s, s);
 	}
 	if (x.hand) {
-		font(32 * k, 500);
-		text(`うち手入力 ${hm(x.hand)}`, R, y + 8, soft, "right");
+		font(34 * (wide ? 0.68 : 1), 500);
+		text(`うち手入力 ${hm(x.hand)}`, F.L, y + (wide ? 30 : 54), soft);
 	}
-	/* the days stand at the foot of the card, the subjects between */
-	const dots = C.y + C.h - (wide ? 50 : 66),
-		col = (R - L) / 7,
-		r = 27 * (wide ? 0.72 : 1),
-		top = y + 24 * k,
-		room = dots - r - 58 * k - top,
-		step = Math.min(room / Math.max(1, show.length), 78 * k),
-		mx = Math.max(...show.map(s => s.min), 1);
-	let line = top + (room - step * show.length) / 2;
-	for (const s of show) {
-		const name = 0.34 * (R - L),
-			bar = 0.36 * (R - L),
-			c = s.rest ? css("--off") : catColor(s.cat, s.name),
-			mid = line + step / 2;
-		font(38 * k, 700);
-		text(fit(nameOf(s), name - 20), L, mid + 13 * k, ink);
-		box(L + name, mid - 12 * k, bar, 24 * k, 12 * k, css("--track"));
-		box(L + name, mid - 12 * k, Math.max(24 * k, (bar * s.min) / mx), 24 * k, 12 * k, c);
-		text(hm(s.min), R, mid + 13 * k, ink, "right");
-		line += step;
-	}
-	x.week.forEach((on, i) => {
-		const cx = L + col * i + col / 2;
-		font(30 * (wide ? 0.76 : 1), 700);
-		text(WD[i], cx, dots - r - 14 * k, soft, "center");
+	/* the subjects: on the tall sheet below each other beside my window, on the wide one beside each other below the number */
+	const c0 = wide ? F.L : F.P.x + F.P.w + 48,
+		cw = wide ? (F.R - F.L) / 3 : F.R - c0;
+	show.forEach((s, i) => {
+		const sx = wide ? c0 + i * cw : c0,
+			sy = wide ? 288 : 690 + i * 178,
+			z = wide ? 0.62 : 1.24;
+		g.fillStyle = s.rest ? css("--off") : catColor(s.cat, s.name);
 		g.beginPath();
-		g.arc(cx, dots + 4, r, 0, 7);
-		g.fillStyle = on ? css("--sun") : css("--track");
+		g.arc(sx + 13 * z, sy - 15 * z, 13 * z, 0, 7);
 		g.fill();
-		if (on) {
-			g.strokeStyle = css("--on-sun");
-			g.lineWidth = r * 0.24;
-			g.lineCap = g.lineJoin = "round";
-			g.beginPath();
-			g.moveTo(cx - r * 0.42, dots + 6);
-			g.lineTo(cx - r * 0.1, dots + 4 + r * 0.38);
-			g.lineTo(cx + r * 0.46, dots + 4 - r * 0.32);
-			g.stroke();
-		}
+		font(42 * z, 500);
+		text(fit(nameOf(s), cw - 60 * z), sx + 40 * z, sy, ink);
+		font(50 * z, 800);
+		text(hm(s.min), sx + 40 * z, sy + 58 * z, ink);
 	});
-	/* where to find it, on the grass */
-	font(wide ? 27 : 42, 700);
-	const aw = g.measureText(ADDRESS).width + (wide ? 48 : 76),
-		ah = wide ? 48 : 76,
-		ax = wide ? W - 40 - aw : (W - aw) / 2,
-		ay = H - ah - (wide ? 24 : 54);
-	box(ax, ay, aw, ah, ah / 2, css("--card"));
-	text(ADDRESS, ax + aw / 2, ay + ah * 0.63, ink, "center");
-	if (wide) {
-		font(42, 800);
-		const fw = g.measureText("Focusfamily").width + 48;
-		box(40, ay - 6, fw, ah + 6, 27, css("--card"));
-		text("Focusfamily", 64, ay + ah * 0.66, css("--pick-ink"));
+	/* the street: every house as in 記録. The low band of the ground has the days */
+	const x0 = wide ? F.L : (W - 7 * F.col) / 2,
+		street = x.days || x.week.map(on => ({min: on ? 30 : 0}));
+	for (const [i, d] of street.entries()) {
+		const svg = house(i, d.min, d.hit ? "hit" : d.min ? "on" : d.next ? "next" : "none"),
+			hh = +svg.match(/ height="([\d.]+)"/)[1],
+			cx = x0 + F.col * i + F.col / 2,
+			hw = 46 * F.k;
+		g.globalAlpha = d.next ? 0.45 : 1;
+		g.drawImage(await drawn(svg.replace(/ width="46" height="[\d.]+"/, ""), hw, hh * F.k, css), cx - hw / 2, F.base - hh * F.k, hw, hh * F.k);
+		g.globalAlpha = 1;
+		font(wide ? 24 : 40, 700);
+		text(WD[i], cx, F.base + (wide ? 34 : 58), light, "center");
 	}
+	/* my window: round above, a warm light behind me */
+	const P = F.P,
+		arch = (o, bottom = 0) => {
+			const r = P.w / 2 + o;
+			g.beginPath();
+			g.moveTo(P.x - o, P.y + P.h + bottom);
+			g.lineTo(P.x - o, P.y + P.w / 2);
+			g.arc(P.x + P.w / 2, P.y + P.w / 2, r, Math.PI, 0);
+			g.lineTo(P.x + P.w + o, P.y + P.h + bottom);
+			g.closePath();
+		},
+		rim = wide ? 12 : 18,
+		pic = await photo(P.w, P.h).catch(() => null);
+	arch(rim, wide ? 0 : rim);
+	g.fillStyle = css("--wall");
+	g.fill();
+	g.save();
+	arch(0);
+	g.clip();
+	box(P.x, P.y, P.w, P.h, css("--lit"));
+	if (pic) g.drawImage(pic, P.x, P.y, P.w, P.h);
+	else {
+		const me = await figure(P.w, P.h).catch(() => null);
+		if (me) g.drawImage(me, P.x, P.y, P.w, P.h);
+		else {
+			const im = new Image(),
+				h = P.w * 1.2;
+			im.src = face;
+			if (await im.decode().then(() => 1, () => 0)) g.drawImage(im, P.x, P.y + P.h - h, P.w, h);
+		}
+	}
+	g.restore();
+	/* where it was: the only place with a name on it is one of the app */
+	const foot = F.base + (wide ? 34 : 58);
+	if (x.place) {
+		font(wide ? 26 : 38, 700);
+		if (wide) text(fit(x.place, P.w), P.x + P.w / 2, foot, light, "center");
+		else {
+			const s = fit(x.place, P.w - 60),
+				w = g.measureText(s).width + 48;
+			box(P.x + (P.w - w) / 2, P.y + P.h - 74, w, 74, css("--wall"));
+			text(s, P.x + P.w / 2, P.y + P.h - 24, css("--fv-ink"), "center");
+		}
+	}
+	/* where to find it */
+	font(wide ? 34 : 54, 800);
+	text("Focusfamily", F.L, H - (wide ? 24 : 56), light);
+	font(wide ? 24 : 34, 500);
+	text(ADDRESS, W - F.L, H - (wide ? 26 : 60), css("--hs-day"), "right");
 	const blob = await new Promise((yes, no) => cv.toBlob(b => (b ? yes(b) : no(new Error("no picture"))), "image/png"));
 	return {blob, alt: shareText(x, subjects), w: W, h: H};
 }

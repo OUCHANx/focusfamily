@@ -32,7 +32,6 @@ import {Ch1} from "./road.js";
 import {renderAsk} from "./coach.js";
 import {curView} from "./boot.js";
 import * as DAY from "../day.js";
-import {tomoruSVG} from "../tomoru.js";
 export {curSubj, start, startOnce, pause, resume, sayStay, sayBack, late, Ntf, Remind, finish, strictEnd, skipBreak,
 	startAgain, rewardActs, rewardWire, examBlocks, startExam, EXAM_KINDS, ownOf, ownBlocks, blkName, startOwn, stopExam,
 	check};
@@ -451,7 +450,7 @@ function showNext() {
 	const same = [S.mode ? t("min", {n: S.was?.mode || target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rhead"><span class="rtm2">${tomoruSVG(calm() ? "sleep" : "wave")}</span></div><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(calm() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(calm(), "nxLater")}</div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(calm() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(calm(), "nxLater")}</div>`;
 	el.classList.add("next");
 	Ch1.yield();
 	el.hidden = false;

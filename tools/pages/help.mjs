@@ -2,13 +2,12 @@
    Phone lines come from helplines.json; a line without a checked number shows only its name. #tsurai is linked from the kind card in the app (openCare). */
 export const order = 60,
 	pic = "heart",
-	scene = "story",
 	title = "こまったときは",
 	about = "つらいときに相談できるところ、いやなことをされたときの通報とブロックのやりかた、Focusfamilyがうまく動かないときの直しかた。",
 	lead = "つらいとき、いやなことをされたとき、アプリがうまく動かないときに読むページです。";
 
 export const body = c => `
-<h2 id="tsurai">つらいとき、死にたいと思うとき</h2>
+<h2 id="tsurai">つらいとき、<span class="nw">死にたいと思うとき</span></h2>
 <p>ひとりでかかえないでください。話すのは、うまくできなくても大丈夫です。「つらい」のひとことで伝わります。</p>
 <p><b>いま命があぶないとき、けがをしたときは、すぐに119番に電話してください。だれかにおそわれそうなときは110番です。</b></p>
 <p class="calls"><a class="btn" href="tel:119">119番（救急）</a><a class="btn" href="tel:110">110番（警察）</a></p>

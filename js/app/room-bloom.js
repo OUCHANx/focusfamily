@@ -102,10 +102,11 @@ function bloomRoom(site) {
 	piece("top", 9.6, 0.085, 0.62, top, 0, 0.7375, -4.82);
 	for (const x of [-4.5, -1.5, 1.5, 4.5]) piece("trestle", 0.2, 0.71, 0.54, white, x, 0.355, -4.82);
 	box(9.6, 0.04, 0.04, gold, 0, 0.18, -4.5);
-	thing(
-		[-4.5, -3, 0, 3, 4.5].flatMap((x, k) =>
+	/* each one by itself: the one right before the lens of a seat steps out of the picture */
+	for (const [k, x] of [-4.5, -3, 0, 3, 4.5].entries())
+		thing(
 			vaseP(
-				x,
+				0,
 				0,
 				0,
 				[K.mint, K.white, K.rose][k % 3],
@@ -115,12 +116,11 @@ function bloomRoom(site) {
 					[K.white, K.pink, K.lilac]
 				][k % 3],
 				1.15
-			)
-		),
-		0,
-		0.78,
-		-5
-	);
+			),
+			x,
+			0.78,
+			-5
+		);
 	/* the long table */
 	piece("top", 7.8, 0.09, 1.5, top, 0, 0.735, 0);
 	box(7.0, 0.012, 0.42, paint("dots", {a: "#fff6ee", b: "#ffb3c8", s: 0.45}), 0, 0.7755, 0);

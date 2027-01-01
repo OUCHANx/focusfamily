@@ -48,7 +48,7 @@ for (const size of sizes) {
 		up = () => p.evaluate(() => ["reward", "bcard", "places", "friends", "drawer", "chatP", "spkP", "prof"].filter(i => !document.getElementById(i).hidden).join()),
 		list = async () => { await p.evaluate(() => document.querySelector("#b-friends").click()); await wait(500); },
 		esc = async () => { await p.keyboard.press("Escape"); await wait(300); return up(); },
-		/* the bar on this screen, and the main (blue) buttons that can be seen */
+		/* the bar on this screen, and the main (yellow) buttons that can be seen */
 		look = async (n, on) => {
 			const r = await p.evaluate(() => {
 				const m = document.querySelector("#menu"),
@@ -56,7 +56,7 @@ for (const size of sizes) {
 					bs = [...m.querySelectorAll("button")],
 					root = getComputedStyle(document.documentElement),
 					rgb = c => { const x = document.createElement("i"); x.style.color = c; document.body.append(x); const y = getComputedStyle(x).color; x.remove(); return y; },
-					accent = rgb(root.getPropertyValue("--accent").trim()),
+					accent = rgb(root.getPropertyValue("--lit").trim()),
 					top = document.querySelector("dialog[open]"),
 					vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden" && (!top || top.contains(e)); };
 				return {
@@ -124,8 +124,8 @@ for (const size of sizes) {
 		await v.tap("#b-info");
 		await wait(500);
 		await look("more", "b-info");
-		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => e.innerText.trim())}));
-		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,受験・テスト,カレンダー,物語,音楽,設定,さつえい,使い方,感想を送る", g);
+		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => (e.querySelector("b") || e).innerText.trim())}));
+		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,受験・テスト,カレンダー,物語,設定,音楽,使い方,さつえい,感想を送る", g);
 		await v.tap("#b-info");
 		await wait(300);
 		T("b: a second tap closes it", !(await seen("#drawer")));
@@ -176,7 +176,7 @@ for (const size of sizes) {
 			await more("quest");
 			await close();
 			T("g: and stay while other things open", await seen("#friends"));
-			T("g: the buttons of the bar are 72 px, the labels 14 px", fr.bs.every(x => x.w >= 71.5 && x.h >= 71.5) && (await p.evaluate(() => getComputedStyle(document.querySelector("#m-log b")).fontSize)) === "14px", fr.bs);
+			T("g: the buttons of the bar are 72 px wide and 48 px high or more, the labels 12 px or more", fr.bs.every(x => x.w >= 71.5 && x.h >= 47.5) && (await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#m-log b")).fontSize))) >= 12, fr.bs);
 			const ch = await p.evaluate(() => [...document.querySelectorAll(".stage .chip")].filter(e => e.getClientRects().length).map(e => [e.id, e.getBoundingClientRect().height]));
 			T("g: chips of 44 px", ch.length > 1 && ch.every(x => x[1] >= 43.5), ch);
 		}
@@ -343,7 +343,7 @@ for (const size of sizes) {
 		const last = await v.text("#b-cont"),
 			mini = await v.box("#mini"),
 			n1 = v.taps;
-		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室\s*英語・\s?25分/.test(last), last);
+		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室\s*英語[・\s]*25分/.test(last), last);
 		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
 		await look("town-again", "m-town");
 		if (wide) {

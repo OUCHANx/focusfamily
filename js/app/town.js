@@ -455,6 +455,8 @@ async function plazaCity(site) {
 	camera.updateProjectionMatrix();
 	const picks = [],
 		spots = [],
+		/* what stands still before my figure (js/sight.js) */
+		walled = [],
 		cols = L.cols.map(c => ({...c}));
 	clay.colours(day.S.world);
 	byHour(q => {
@@ -479,6 +481,7 @@ async function plazaCity(site) {
 			moving.push([m, o.userData]);
 		}
 		parent.add(m);
+		if (!mat.userData.melts && !parent.userData.moves) walled.push(m);
 		return m;
 	};
 	{
@@ -493,12 +496,12 @@ async function plazaCity(site) {
 		const m = stand(
 			o,
 			name === "water" || name === "rail"
-				? made(lamp, {haze: 0.45}, {fade: HQ && name === "water"})
+				? made(lamp, {haze: 0.45}, {fade: name === "water"})
 				: /* what stands on the square (lamps, garlands, signposts, benches, fountain, the arch of the gate) is around the walker: right in front of the eye it melts away, and so does what hides my figure */
-					/^square(__lamps)?$/.test(name) && HQ
+					/^square(__lamps)?$/.test(name)
 					? made(lamp, wearSnow, {fade: true, whole: "thing"})
 					: /* the star on the fountain turns: its corners are not where the others are, it only melts */
-						name === "square__star" && HQ
+						name === "square__star"
 						? made(lamp, wearSnow, {fade: true})
 						: stone,
 			/^square/.test(name)
@@ -714,6 +717,7 @@ async function plazaCity(site) {
 				m.material = matt(m.material, s.map, s.ry, wash);
 				litWindows(m.material);
 				m.userData.fine = true;
+				walled.push(m);
 			});
 			g.add(b);
 			for (const [p, r] of [
@@ -1032,7 +1036,7 @@ async function plazaCity(site) {
 		camera.updateMatrixWorld();
 		const me = site.me?.();
 		clay.eye.value.set(camera.position.x, camera.position.z);
-		if (HQ) stepAside(camera.position, me);
+		stepAside(camera.position, me);
 		clay.me.value.w = clay.way.value.z = clay.arch.value.z = site.fairy.value = 0;
 		if (me) {
 			const v = c3
@@ -1079,6 +1083,7 @@ async function plazaCity(site) {
 		picks,
 		spots,
 		cols,
+		walled,
 		out: (x, z) => Math.hypot(x, z) > W0,
 		kind: "plaza",
 		lay: {...L, snow: day.snow > 0}

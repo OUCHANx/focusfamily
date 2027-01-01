@@ -53,11 +53,18 @@ const count = async (p, ms) => {
 	for (const k in z[1]) if (z[1][k] !== (a[1][k] || 0)) by[k] = z[1][k] - (a[1][k] || 0);
 	return {n: z[0] - a[0], s: (z[2] - a[2]) / 1000, by, rate: +((z[0] - a[0]) / ((z[2] - a[2]) / 1000)).toFixed(1)};
 };
+/* On a busy computer the clothes of the people and the last pictures arrive long after the first drawing, and each is drawn. The rules below are for a room in which everything has arrived: nothing came for 3 s. It has 40 s for that, or the rule is broken as before */
+const settled = async p => {
+	const n = () => p.evaluate(() => ["event", "resize", "camera"].map(k => window.__ffDraw.by[k] || 0).join());
+	for (let i = 0, last = "", same = 0; i < 40 && same < 3; i++) {
+		const now = await n(); same = now === last ? same + 1 : 0; last = now; await wait(1000);
+	}
+};
 const only = (c, ...r) => Object.keys(c.by).every(k => r.includes(k));
 if (on("frames")) {
 	/* the dim screen only exists while focusing */
 	const t = Date.now(), focus = {phase: "focus", mode: 50, custom: 40, subj: "", subjName: "数学", cat: "other", memo: "", start: t, acc: 0, seg: t, pauses: 0, pausedMs: 0, leaves: 0, hb: t};
-	let p = await open({more: {timer: focus}}); await drawn(p); await wait(1500); await closeAll(p);
+	let p = await open({more: {timer: focus}}); await drawn(p); await wait(1500); await closeAll(p); await settled(p);
 	await touch(p); let c = await count(p, 4000);
 	say(c.n > 3 && c.rate <= 10.5, "room, touched: at most 10 a second", JSON.stringify(c));
 	await p.evaluate(() => window.__age(11000)); await wait(300); c = await count(p, 5000);
@@ -90,8 +97,9 @@ if (on("frames")) {
 	say(c.n === 0, "town, left alone 60 s: nothing", JSON.stringify(c));
 	await touch(p); await p.evaluate(() => { const cv = document.querySelector("#stage canvas"); for (const d of [1, -1, 1]) cv.dispatchEvent(new WheelEvent("wheel", {deltaY: d * 60, bubbles: true, cancelable: true})); }); c = await count(p, 1500); say(c.n > 0, "camera moved again: drawn again", JSON.stringify(c));
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
-	for (const [name, o] of [["reduced motion", {ctx: {reducedMotion: "reduce"}}], ["light quality", {prefs: {q: "low"}}]]) {
-		p = await open(o); await drawn(p); await wait(1500); await closeAll(p); c = await count(p, 11000);
+	/* seen from the front: with 自動 the view moves on every 22 s on purpose (autoNext in js/app/scene3d.js), and that drew pictures in the middle of the count */
+	for (const [name, o] of [["reduced motion", {ctx: {reducedMotion: "reduce"}, more: {cam: "front"}}], ["light quality", {prefs: {q: "low"}, more: {cam: "front"}}]]) {
+		p = await open(o); await drawn(p); await wait(1500); await closeAll(p); await settled(p); c = await count(p, 11000);
 		say(/* 11 s hold two or three of them, and a new minute may fall in between */ c.n >= 1 && !(c.by.rest > 3) && only(c, "rest", "event") && !(c.by.event > 1), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
 	}
 }

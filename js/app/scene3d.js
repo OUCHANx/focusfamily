@@ -94,7 +94,7 @@ async function buildScene() {
 		}
 		if (dead) throw OVERTAKEN;
 	};
-	let THREE, PNT, OrbitControls, heaven;
+	let THREE, PNT, LENS, SIGHT, OrbitControls, heaven;
 	let FX = {},
 		mergeGeometries,
 		RoundedBoxGeometry,
@@ -110,6 +110,8 @@ async function buildScene() {
 		[
 			THREE,
 			PNT,
+			LENS,
+			SIGHT,
 			heaven,
 			{chair: chairOf},
 			{OrbitControls},
@@ -124,6 +126,8 @@ async function buildScene() {
 		] = await Promise.all([
 			three(),
 			import("../paint.js"),
+			import("../lens.js"),
+			P.city && import("../sight.js"),
 			import("../sky.js"),
 			import("../chairs.js"),
 			add("controls/OrbitControls"),
@@ -419,7 +423,7 @@ async function buildScene() {
 	};
 	/* ---------- the furniture kit (tools/blender/props.py) ----------
 	   tops, legs, ends of long tables, the foot of a round table, counters, frames and cushions with round edges and soft shade. Each is one small shape that is
-	   pulled to its size: every corner moves by half of what the piece is larger, so that edges and legs keep their thickness. x, y, z: the middle of the piece, like
+	   pulled to its size at the corners, so that edges and legs keep their thickness. x, y, z: the middle of the piece, like
 	   box(). Without the file the same pieces are drawn in code */
 	const kitCache = new Map(),
 		kitGeo = (name, w, h, d) => {
@@ -842,6 +846,8 @@ async function buildScene() {
 			hang = (g, m, dy) => {
 				const im = new THREE.InstancedMesh(g, m, n);
 				im.userData.noCast = 1;
+				/* a lamp nearer than that to the lens of a seat would be a disc as large as a house */
+				im.userData.lens = 1.8;
 				for (let i = 0; i < n; i++) {
 					o2.position.copy(at((i + 0.5) / n));
 					o2.position.y -= dy * size;
@@ -1279,9 +1285,12 @@ float way(vec2 p){return ${way.glsl};}
 		OUT = CITY || MY;
 	let home,
 		lim,
+		round = 0 /* the radius of a round room */,
 		walls,
 		pts,
 		picks = [],
+		/* what never melts away before my figure: the houses */
+		walled = null,
 		spots = [],
 		my = null,
 		eyeOnly = [],
@@ -1430,7 +1439,7 @@ float way(vec2 p){return ${way.glsl};}
 	if (CITY) {
 		const cr = await buildPlace(site);
 		if (dead) throw OVERTAKEN;
-		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
+		({home, lim, walls, pts, picks, spots, cols: cityCols, walled} = cr);
 		cityOut = cr.out || cityOut;
 		cityKind = cr.kind || "village";
 		cityLay = cr.lay || null;
@@ -1439,7 +1448,7 @@ float way(vec2 p){return ${way.glsl};}
 	} else {
 		let eo;
 		Object.assign(site, roomKit(site));
-		({home, lim, walls, pts, eyeOnly: eo} = buildPlace(site));
+		({home, lim, walls, pts, eyeOnly: eo, round = 0} = buildPlace(site));
 		eyeOnly = [...(eo || []), overhead];
 	}
 	if (!OUT) {
@@ -1736,9 +1745,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	/* it marks a chosen seat: there is none in the town and at home */
 	ring.visible = !OUT;
 	scene.add(ring);
-	/* my own 灯り精 on the desk: the being of js/journey.js in 3D, with the same thing about it at each of its nine steps (a seed with a tip, one leaf, two leaves and
-	   feet, arms and the colour of the studies, a bud, a flower, wings, a second pair and a star, a wreath). Matte, with a face that looks at me: company, not a
-	   lamp. One mesh for all of it, one for the eyes */
+	/* my own 灯り精 on the desk: the being of js/journey.js in 3D, with the same thing about it at each of its nine steps. Matte: company, not a lamp. One mesh for all of it, one for the eyes */
 	const SPR = {
 			scale: [0, 0.25, 0.28, 0.305, 0.33, 0.35, 0.365, 0.38, 0.4, 0.42],
 			key: ""
@@ -1972,10 +1979,13 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			});
 			return m;
 		},
+		/* the shine ends softly above the table: the top would cut it off in a straight line */
+		sprTop = {value: 0},
 		sprGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sprMat("#ffb868", 0.2)),
 		sprPool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sprMat("#ffb868", 0.3));
 	sprGlow.userData.noCast = sprPool.userData.noCast = 1;
 	sprGlow.visible = sprPool.visible = false;
+	PNT.fadeAbove(sprGlow.material, sprTop);
 	scene.add(sprGlow, sprPool);
 	/* it breathes, sways a little and blinks now and then; stands still with less motion */
 	const sprLive = T => {
@@ -2284,7 +2294,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				return all - round;
 			};
 		if (V2) {
-			AVT = CH.makeAvatar(V2, {}, {hq: HQ, look: unshod(myLook(CH)), id: P.id});
+			AVT = CH.makeAvatar(V2, {}, {hq: HQ, look: unshod(myLook(CH)), id: P.id, ghost: CITY});
 			g.add(AVT.root);
 			bin.push(() => AVT.dispose());
 			/* the 灯り精 that grows with the studies floats beside me in the town */
@@ -2328,10 +2338,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			g.traverse(m => {
 				if (m.isMesh) m.castShadow = true;
 			});
+		/* metres a second. Nobody races through a room where others study: as fast as in the town, for somebody of that size */
+		const pace = CITY ? 5.4 : 3.6;
 		const pose = () => {
 			if (AVT) {
-				/* in the town everybody is one and a half times as large and I am in a hurry: more steps a second, or the feet would slide */
-				AVT.tick(W.dt || 0.016, {moving: W.mv ? (CITY ? 1.8 : 1) : 0, reduced: REDUCED || !HQ, to: toLens()});
+				/* the legs go exactly as fast as the floor goes by, or the feet would slide. In the town everybody is one and a half times as large */
+				AVT.tick(W.dt || 0.016, {
+					moving: W.mv ? (pace * (W.slow || 1)) / TALL : 0,
+					reduced: REDUCED || !HQ,
+					to: toLens()
+				});
 				g.position.set(W.x, 0, W.z);
 				if (TMG) {
 					const t2 = secs(),
@@ -2351,56 +2367,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		};
 		pose();
 		ring.visible = false;
-		/* rooms: desks, tables, chairs and counters (any small thing standing 0.55–1.35 high) block walking, so nobody walks into the furniture */
-		let roomCols = null;
-		const furn = () => {
-			if (roomCols) return roomCols;
-			roomCols = [];
-			scene.updateMatrixWorld(true);
-			const bb = new THREE.Box3();
-			const take = () => {
-				const w = bb.max.x - bb.min.x,
-					d = bb.max.z - bb.min.z;
-				if (
-					bb.max.y > 0.55 &&
-					bb.max.y < 1.35 &&
-					bb.min.y > -0.05 &&
-					w < 4.5 &&
-					d < 4.5 &&
-					w > 0.12 &&
-					d > 0.12
-				)
-					roomCols.push({x0: bb.min.x + 0.05, x1: bb.max.x - 0.05, z0: bb.min.z + 0.05, z1: bb.max.z - 0.05});
-			};
-			const im = new THREE.Matrix4();
-			scene.traverse(o => {
-				if (!o.isMesh || o.isSkinnedMesh || !o.visible) return;
-				for (let p = o; p; p = p.parent) if (p === g || p.userData.person) return;
-				if (o.isInstancedMesh) {
-					if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-					for (let i = 0; i < o.count; i++) {
-						o.getMatrixAt(i, im);
-						im.premultiply(o.matrixWorld);
-						bb.copy(o.geometry.boundingBox).applyMatrix4(im);
-						take();
-					}
-				} else {
-					bb.setFromObject(o);
-					take();
-				}
-			});
-			return roomCols;
-		};
-		const R0 = CITY ? 0.45 : 0.35,
+		/* rooms: where nobody can walk, because something stands or somebody sits there (js/floor.js) */
+		const at = SEATS.map(s => ({
+				x: s.x + chairZ(s) * Math.sin(s.ry),
+				z: s.z + chairZ(s) * Math.cos(s.ry),
+				ry: s.ry
+			})),
+			floor =
+				CITY || MY
+					? null
+					: site.floorOf({
+							GR: 0.1,
+							lim,
+							seats: at,
+							taken: i => occ[i] && occ[i].kind !== "me",
+							chairs: at.map(s => [s.x, s.z]),
+							skip: o => o === g || o === spr || o === ring || o.userData.person || PEOPLE.includes(o)
+						});
+		const R0 = 0.45,
+			WALL = {},
 			blocked = (x, z) => {
 				if (!CITY) {
-					if (Math.abs(x) > lim[0] || Math.abs(z) > lim[1]) return {};
-					if (MY) return null;
-					for (const c of furn())
-						if (x > c.x0 - 0.22 && x < c.x1 + 0.22 && z > c.z0 - 0.22 && z < c.z1 + 0.22) return c;
-					return null;
+					if (floor) return floor.at(x, z) ? WALL : null;
+					return Math.abs(x) > lim[0] || Math.abs(z) > lim[1] ? WALL : null;
 				}
-				if (cityOut(x, z)) return {};
+				if (cityOut(x, z)) return WALL;
 				for (const c of cityCols) {
 					if (c.r != null) {
 						if (Math.hypot(x - c.x, z - c.z) < c.r + R0) return c;
@@ -2419,13 +2410,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				].filter(([a, b]) => !blocked(x + a, z + b)).length >= 3,
 			freeSpot = (x, z) => {
 				if (CITY || open(x, z)) return [x, z];
-				for (let r = 0.3; r < 8; r += 0.3)
+				/* no wide place near by: the nearest where I fit */
+				const to = floor?.next(x, z) || [x, z];
+				for (let r = 0.3; r < Math.hypot(to[0] - x, to[1] - z) + 0.6; r += 0.3)
 					for (let a = 0; a < 16; a++) {
 						const nx = x + Math.sin((a / 16) * Math.PI * 2) * r,
 							nz = z + Math.cos((a / 16) * Math.PI * 2) * r;
 						if (open(nx, nz)) return [nx, nz];
 					}
-				return [x, z];
+				return to;
 			};
 		if (!CITY && !MY) {
 			[W.x, W.z] = freeSpot(W.x, W.z);
@@ -2436,7 +2429,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			W.ry = 0;
 		}
 		W.blocked = blocked;
-		W.furn = furn;
+		W.furn = () => floor.furn();
 		const enter = k => {
 			W.busy = true;
 			W.keys.clear();
@@ -2449,6 +2442,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				W.busy = false;
 			}, 900);
 		};
+		/* js/lens.js */
+		let over = null;
+		const overTop = dt => (over ||= LENS.overTop(THREE, {camera, controls, ray: camRay, solids, W}))(dt);
 		const step = dt => {
 			W.dt = dt;
 			W.mv = false;
@@ -2465,8 +2461,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			let dx = 0,
 				dz = 0,
 				max = Infinity;
-			const az = controls.getAzimuthalAngle();
+			let az = controls.getAzimuthalAngle();
 			if (ix || iz) {
+				if (CITY) az = town.hold(ix, iz);
 				W.tx = null;
 				W.arrive = null;
 				const fx = -Math.sin(az),
@@ -2476,10 +2473,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				dx = fx * -iz + rx * ix;
 				dz = fz2 * -iz + rz * ix;
 			} else if (W.tx != null) {
-				dx = W.tx - W.x;
-				dz = W.tz - W.z;
+				/* round tables and people, corner by corner */
+				while (W.way?.length > 1 && Math.hypot(W.way[0][0] - W.x, W.way[0][1] - W.z) < 0.02) W.way.shift();
+				const [x, z] = W.way?.[0] || [W.tx, W.tz];
+				dx = x - W.x;
+				dz = z - W.z;
 				max = Math.hypot(dx, dz);
-				if (max < 0.12) {
+				if (max < 0.12 && !(W.way?.length > 1)) {
 					W.tx = null;
 					dx = dz = 0;
 					const a = W.arrive;
@@ -2495,14 +2495,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				return false;
 			}
 			W.mv = true;
-			const sp = Math.min(max, Math.min(1, Math.hypot(ix, iz) || 1) * 5.4 * dt);
+			W.slow = Math.min(1, Math.hypot(ix, iz) || 1);
+			const sp = Math.min(max, W.slow * pace * dt);
 			dx = (dx / L) * sp;
 			dz = (dz / L) * sp;
 			W.ry = Math.atan2(-dx, -dz);
 			let nx = W.x + dx,
 				nz = W.z + dz;
-			let c = blocked(nx, nz);
-			if (c && !c.act && !CITY && blocked(W.x, W.z)) c = null;
+			const shut = (x, z) =>
+				floor ? (floor.pass([W.x, W.z], [x, z], W.tx != null) ? null : WALL) : blocked(x, z);
+			let c = shut(nx, nz);
 			if (c && c.act) {
 				W.tx = null;
 				W.keys.clear();
@@ -2516,8 +2518,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				return false;
 			}
 			if (c) {
-				if (!blocked(nx, W.z)) nz = W.z;
-				else if (!blocked(W.x, nz)) nx = W.x;
+				/* along the wall, as long as that still leads somewhere */
+				const far = d => W.tx == null || Math.abs(d) > 0.002;
+				if (far(nx - W.x) && !shut(nx, W.z)) nz = W.z;
+				else if (far(nz - W.z) && !shut(W.x, nz)) nx = W.x;
 				else {
 					W.tx = null;
 					ring.visible = false;
@@ -2535,10 +2539,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				camera.position.z += nz - W.z;
 				controls.target.x += nx - W.x;
 				controls.target.z += nz - W.z;
-				controls.update();
 			}
 			W.x = nx;
 			W.z = nz;
+			if (!CITY) {
+				if (!MY) overTop(dt);
+				controls.update();
+			}
 			W.ph += dt * 11;
 			pose();
 			return true;
@@ -2585,6 +2592,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			};
 		}
 		W.walkTo = (x, z) => {
+			W.way = floor?.way([W.x, W.z], [x, z]);
+			if (W.way) [x, z] = W.way.at(-1);
 			W.tx = x;
 			W.tz = z;
 			ring.position.set(x, 0.05, z);
@@ -2673,6 +2682,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			joy.hidden = true;
 			if (raf) cancelAnimationFrame(raf);
 		};
+		/* my outline shows through a house or a train that stands before me */
+		W.through = k => AVT?.through(k);
 		W.show = v => {
 			g.visible = blob.visible = v;
 		};
@@ -2691,21 +2702,25 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				W.walkTo(...to);
 				const fn = () => {
 					clearTimeout(W.sitT);
-					if (P.seat < 0 && !occ[i]) sit(i);
+					/* taken by somebody else on my way: sit() says so */
+					if (P.seat < 0) sit(i);
 				};
 				W.arrive = fn;
 				/* if something keeps you from reaching the chair, hop next to it after a few seconds and sit anyway */
 				clearTimeout(W.sitT);
-				W.sitT = setTimeout(() => {
-					if (W.arrive !== fn || P.seat >= 0) return;
-					W.arrive = null;
-					W.tx = null;
-					ring.visible = false;
-					[W.x, W.z] = to;
-					pose();
-					request();
-					fn();
-				}, 4000);
+				W.sitT = setTimeout(
+					() => {
+						if (W.arrive !== fn || P.seat >= 0) return;
+						W.arrive = null;
+						W.tx = null;
+						ring.visible = false;
+						[W.x, W.z] = to;
+						pose();
+						request();
+						fn();
+					},
+					Math.max(4000, 1000 + (floor.long([W.x, W.z], W.way) / pace) * 1000)
+				);
 			};
 			Map3D.seatInfo = () => ({seats: SEATS, occ});
 			W.syncSeat = () => {
@@ -2722,6 +2737,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					W.ry = s.ry;
 					W.seat = null;
 					pose();
+				} else if (W.tx == null && !W.keys.size && !W.jx && !W.jz && blocked(W.x, W.z)) {
+					/* somebody has sat down where I stand: a step aside */
+					W.walkTo(W.x, W.z);
+					ring.visible = false;
 				}
 				g.visible = blob.visible = !sat;
 			};
@@ -2758,7 +2777,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		MX = x => 150 + x * MS,
 		MZ = z => (cityLay ? 150 : 180) + z * MS;
 	let miniBase = null;
-	/* a round disc in the colours of the drawn world (js/scene.js), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
+	/* a round disc in the colours of the land (--sc-…), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
 	const miniDraw = () => {
 		const c = document.createElement("canvas"),
 			css = getComputedStyle(document.documentElement),
@@ -3110,22 +3129,40 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					sn = Math.sin(s.ry),
 					/* its own place: beside the book, on the side the camera sees past my head. cp is the place of the camera in seat space (z above 0: behind me) */
 					cp = eyeOn ? shotAt() : [0, 0, 1],
+					/* the narrow picture of an upright phone through my own eyes ends beside the book: there it stands at the back behind the book, clear of the cup; left of a laptop */
+					own = eyeOn && shot() === "eye" && stage.clientWidth < 560,
 					face = cp[2] <= 0,
 					wide = !face && cp[0] < 0,
 					/* the desks of the classroom are narrow: the whole foot stays on the top */
 					out = P.map === "class" ? 0.24 : 0.3,
-					/* between the partitions of the late-night hall the sides are hidden: there it stands at the back, near the middle */
+					/* between the partitions of the late-night hall the sides are hidden from behind: there it stands at the back, near the middle. From the front it has its place beside the cup: the
+					   partition between the lens and me is not drawn */
 					stall = P.map === "night",
-					/* the same place on the round sill of the lighthouse, whose edge curves away under the sides */
-					mid = stall || P.map === "light",
-					lx0 = mid ? (wide ? 0.17 : 0.04) : wide ? -out : out,
+					/* the same places on the round sill of the lighthouse, whose edge curves away under the sides */
+					sill = P.map === "light",
+					/* where the lid of a laptop stands nobody else can */
+					lid = occ[P.seat]?.phase === "focus" && hash(occ[P.seat].id) % 3 === 0,
+					mid = (stall || sill) && !face && !lid,
+					/* on the sill the pile of books would hide it from behind: it stands on the other side of them */
+					lx0 = own ? (lid ? -0.25 : -0.06) : mid ? (wide ? 0.17 : 0.04) : wide ? (sill ? -0.56 : -out) : out,
 					/* on my half of the table: the other half has the books of whoever sits opposite */
-					lz0 = s.bz + (mid ? -0.14 : wide ? 0.1 : 0.08),
-					/* seen from the front the screen would hide it: there it sits on the rail and looks over */
-					rail = stall && face,
+					lz =
+						s.bz +
+						(own
+							? !lid
+								? -0.24
+								: pileOf(s)[1] < 0
+									? 0
+									: -0.2
+							: mid
+								? -0.14
+								: wide
+									? 0.1
+									: sill
+										? 0.02
+										: 0.08),
 					/* its foot stands on the table, also where that ends beside me */
-					lx = rail ? 0.47 : Math.max(tableOf(s)[3] + 0.052, Math.min(tableOf(s)[4] - 0.052, lx0)),
-					lz = rail ? s.bz - 0.31 : lz0;
+					lx = Math.max(tableOf(s)[3] + 0.052, Math.min(tableOf(s)[4] - 0.052, lx0));
 				if (SPR.key !== st + col) {
 					SPR.key = st + col;
 					SPR.k = SPR.scale[st];
@@ -3135,11 +3172,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				}
 				spr.position.set(
 					s.x + lx * c + lz * sn,
-					(rail ? 1.212 : tableOf(s)[0]) - SINK + (st < 3 ? 0.2 : 0.215) * SPR.k,
+					tableOf(s)[0] - SINK + (st < 3 ? 0.2 : 0.215) * SPR.k,
 					s.z - lx * sn + lz * c
 				);
 				/* its shade on the table belongs to the people: they are drawn once more when it has found another place */
-				const at = rail ? null : [lx, lz - hips(s), SPR.k];
+				const at = [lx, lz - hips(s), SPR.k];
 				if (String(at) !== String(SPR.at)) {
 					SPR.at = at;
 					people();
@@ -3152,8 +3189,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				sprGlow.position.copy(camera.position).sub(spr.position).setLength(0.24).add(spr.position);
 				sprGlow.scale.setScalar(SPR.k * 2.6);
 				sprGlow.quaternion.copy(camera.quaternion);
-				/* from the front the partition is between us: its light must not reach through */
-				sprGlow.visible = sprPool.visible = !rail;
+				sprTop.value = tableOf(s)[0] - SINK;
 				sprLive(performance.now());
 			}
 		}
@@ -3281,7 +3317,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				{
 					key: "h:sit",
 					x: -8,
-					y: 1.3,
+					/* over the empty chair; over my head as soon as I sit there */
+					y: P.homeSit ? 1.62 : 1.3,
 					z: -5.2,
 					cls: "big",
 					html: `<b>${ic("sit", "cur")}${esc(t(P.homeSit ? "hmStand" : "hmSit"))}</b>`
@@ -3303,22 +3340,19 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					html: `<b>${ic("door", "cur")}${esc(t("hmOut"))}</b>`
 				}
 			];
+		const myTag = cls => ({
+			key: "me",
+			x: W.x,
+			/* the top of the head, or of a hat */
+			y: (AV().ht ? 1.64 : 1.52) * TALL,
+			z: W.z,
+			cls,
+			html: `<b>${esc(P.nick || t("you"))}</b>`
+		});
 		const back = camera.position.clone().sub(controls.target).setY(0).normalize();
 		if (CITY)
 			return [
-				...(me3 && closeUp()
-					? [
-							{
-								key: "me",
-								x: W.x,
-								/* the top of the head, or of a hat */
-								y: (AV().ht ? 1.64 : 1.52) * TALL,
-								z: W.z,
-								cls: "me",
-								html: `<b>${esc(P.nick || t("defName"))}</b>`
-							}
-						]
-					: []),
+				...(me3 && closeUp() ? [myTag("me")] : []),
 				...spots.flatMap(sp => {
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
 						far = camera.position.distanceTo(controls.target) > 64,
@@ -3341,7 +3375,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(far ? " far" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ic("home", "lk")}${sp.map ? signOf(sp.map) : ""}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? "" : ic("home", "lk")}${sp.map ? signOf(sp.map) : ""}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
 							(x => (far || !x ? "" : `<small>${esc(x)}</small>`))(
 								sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) : people) : t(sp.sub, sp.v)
 							)
@@ -3350,7 +3384,9 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			];
 		if (lone) return [];
 		const cp = camera.position,
-			list = [];
+			list = [],
+			/* on my feet in a room I am small among the chairs: my name says which one is me. Only a sign, nothing to press */
+			afoot = me3?.visible && !eyeOn && !planOn ? [myTag("me sign")] : [];
 		occ.forEach((p, i) => {
 			if (!p || p.hidden) return;
 			const s = SEATS[i];
@@ -3370,7 +3406,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				list.push({d: i === sel ? -0.5 : p.kind === "tab" ? -0.4 + d / 1000 : d, i, p});
 		});
 		list.sort((a, b) => a.d - b.d);
-		return list.slice(0, eyeOn ? 14 : 12).map(({i, p}) => {
+		const names = list.slice(0, eyeOn ? 14 : 12).map(({i, p}) => {
 			const s = SEATS[i],
 				brk = p.phase !== "focus";
 			if (eyeOn && p.kind === "sample")
@@ -3389,6 +3425,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							: `<i style="background:${p.solo ? "var(--purple)" : brk ? "var(--sun)" : "var(--st-focus)"}"></i>${esc(p.name)} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
+		return afoot.concat(names);
 	};
 	/* the safe frame: name tags stay clear of the bar at the bottom, 12 px at the sides and every chip, button and panel that floats (its own box, not its whole line). Measured again at most 4 times a second */
 	let safe = null,
@@ -3500,7 +3537,26 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		});
 		if (!pos.length) return;
 		const F = safeFrame(W, H),
-			done = [];
+			done = [],
+			/* a sign lies on nobody's face: where my head is in a view from the seat, and the heads of the sample people */
+			headAt = (i, k) => {
+				pv.copy(meAt(SEATS[i], 0, HEAD[0], HEAD[3]));
+				const d = camera.position.distanceTo(pv);
+				pv.project(camera);
+				if (pv.z > 1) return null;
+				const r = (k * H) / (2 * d * Math.tan((camera.fov * Math.PI) / 360)),
+					x = ((pv.x + 1) / 2) * W,
+					y = ((1 - pv.y) / 2) * H;
+				return {l: x - r, r: x + r, t: y - r, b: y + r};
+			},
+			signed = eyeOn && pos.some(q => q.sign),
+			mine = signed && shot() !== "eye" && SEATS[P.seat] ? [headAt(P.seat, 0.17)].filter(Boolean) : [],
+			faces = signed
+				? pos
+						.filter(q => q.sign)
+						.map(q => (q.head = headAt(+q.b.dataset.act.slice(2), 0.14)))
+						.filter(Boolean)
+				: [];
 		/* town: the names of open places first; nearer labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
 		if (CITY) {
 			pos.sort((a, c) => a.lock - c.lock || a.d - c.d);
@@ -3515,17 +3571,21 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			q.h = q.b.offsetHeight;
 		};
 		pos.forEach(size);
-		const lay = q => {
+		const lay = (q, clear = q.sign ? [...mine, ...faces] : []) => {
 			const {w, h} = q,
 				x0 = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
 				high = Math.max(F.top + h, q.py - (q.dot ? 1.5 : 3) * h),
-				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot + 1.5 * h, q.chest)),
+				low = Math.min(
+					F.end,
+					Math.max(q.py + h + 14, q.foot + 1.5 * h, q.chest, clear.length && q.head ? q.head.b + h + 2 : 0)
+				),
 				y0 = Math.min(Math.max(q.py, F.top + h), F.end);
 			let x = x0,
 				y = NaN,
 				best = Infinity;
 			const stop = y =>
 				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
+				clear.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
 				done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b);
 			/* the free place nearest to its own: above or below, or a little to the side */
 			if (!CITY || Math.abs(x0 - q.px) <= w / 2 + EDGE)
@@ -3544,6 +3604,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					if (!best) break;
 				}
 			const ok = y === y;
+			/* too many heads for a free place: only my own face stays clear, and the sign stands in any case */
+			if (!ok && clear.length) return lay(q, clear.length > mine.length ? mine : []);
 			/* no room for the name: a dot is still there and can be pressed */
 			if (!ok && !q.dot && !q.me && !q.sign && !MY) {
 				q.dot = true;
@@ -3554,7 +3616,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			q.b.style.visibility = ok ? "" : "hidden";
 			if (ok) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
 		};
-		pos.forEach(lay);
+		if (pos[0].me) lay(pos.shift());
+		/* no name lies on a chair that is still free */
+		if (choosing()) done.push(...finger.boxes(W, H));
+		pos.forEach(q => lay(q));
 		if (CITY) named = done;
 	};
 	Map3D.redraw = () => {
@@ -3566,7 +3631,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		const b = e.target.closest(".tag");
 		if (!b) return;
 		const k = b.dataset.act;
-		if (CITY && k !== "me" && k !== "tower") openCard(k);
+		if (CITY && k !== "me" && k !== "tower") return openCard(k);
+		/* a free chair that looks out under a name is meant, not the name; with the keyboard (detail 0) always the name */
+		const i = e.detail && choosing() ? meant(e, 0) : -1;
+		if (i >= 0 && !occ[i]) take(i);
 		else act(k);
 	};
 	/* town: with a mouse, resting on a building name shows a small banner (photo, people, how long until it opens); a click still opens the card */
@@ -3695,18 +3763,14 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			lag = new THREE.Vector3(),
 			last = new THREE.Vector3(),
 			base = new THREE.Vector3(),
-			ray = new THREE.Raycaster(),
-			ss = (a, b, x) => {
-				const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
-				return k * k * (3 - 2 * k);
-			};
+			ss = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
 		let open = {d: 80, tg: new THREE.Vector3(), up: 29},
 			d0 = 0,
-			lift = 0,
 			homing = false,
 			fly = 0,
-			screens = null,
-			settle = null;
+			settle = null,
+			/* js/sight.js */
+			eye = null;
 		/* how far the camera looks down, in degrees */
 		const slope = d =>
 				9 +
@@ -3759,7 +3823,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				open = {d: v.d, tg: v.tg, up: pitch};
 				controls.maxDistance = Math.max(110, v.d * 1.3);
 			},
+			near = () => eye?.now.near ?? 1,
+			dist = () => camera.position.distanceTo(controls.target) / near(),
 			set = (d, tg) => {
+				if (eye) Object.assign(eye.now, {turn: 0, up: 0, near: 1});
+				controls.minDistance = HOLD;
 				controls.target.copy(tg);
 				camera.position.copy(tg).add(dir(slope(d), d));
 				lag.copy(tg).sub(look(d));
@@ -3769,52 +3837,44 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			home = () => {
 				fit();
 				lag.set(0, 0, 0);
-				lift = 0;
 				homing = false;
 				fly++;
 				set(open.d, look(open.d).clone());
 				controls.update();
 				camera.lookAt(controls.target);
-			},
-			/* is a house between the camera and my head? The arch of the gate melts away (town.js), only in the light quality it counts */
-			hidden = (tg, off) => {
-				const from = new THREE.Vector3(W.x, 2.1, W.z),
-					to = tg.clone().add(off).sub(from);
-				ray.far = to.length() + 1.5;
-				ray.set(from, to.normalize());
-				screens ||= picks
-					.filter(p => !HQ || p.userData.act !== "my")
-					.map(p => {
-						if (p.userData.act !== "my") return p;
-						const q = new THREE.Mesh(new THREE.BoxGeometry(5.2, 7.4, 1), p.material);
-						q.position.set(p.position.x, 3.7, p.position.z);
-						q.updateMatrixWorld();
-						return q;
-					});
-				return ray.intersectObjects(screens, false).length > 0;
 			};
+		/* where the lens goes when a house hides me. In the older village the boxes of its houses stand for them */
+		const learn = async () =>
+			(eye = await SIGHT.learn(
+				THREE,
+				walled || picks.filter(p => p.userData.act !== "my"),
+				{slope, reduced: REDUCED, cars: () => train?.cars},
+				slice
+			));
 		/* before every picture */
 		const follow = dt => {
 			if (!seenTown && !Draw.covered()) start();
 			if (settle) return step(dt);
 			const T = controls.target,
-				d = camera.position.distanceTo(T),
+				d = dist(),
 				moved = Math.hypot(T.x - last.x, T.z - last.z) > 0.02;
 			look(d);
 			if (moved) lag.set(T.x - base.x, 0, T.z - base.z);
 			else if (homing || W.mv) lag.multiplyScalar(Math.exp(-dt * (homing ? 6 : 3)));
 			else if (Math.abs(d - d0) > 1e-3 && lag.length() > 0.3) lag.set(last.x - base.x, 0, last.z - base.z);
-			const deg = slope(d),
-				tg = base.clone().add(lag).setY(chest(d));
-			/* close to my character: from higher up when a house is in the way */
-			let want = 0;
-			if (d < WALK * 1.3 && lag.length() < 4) while (want < 36 && hidden(tg, dir(deg + want, d))) want += 3;
-			lift += (want - lift) * Math.min(1, dt * 5);
-			if (Math.abs(want - lift) > 0.2) request("camera");
-			else lift = want;
+			const tg = base.clone().add(lag).setY(chest(d)),
+				/* close to my character: round me and a little up when a house is in the way */
+				on = d < WALK * 1.3 && lag.length() < 4;
+			if (eye?.step(dt, W, tg, d, on)) request("camera");
+			controls.minDistance = HOLD * near();
 			T.copy(tg);
-			camera.position.copy(tg).add(dir(Math.min(74, deg + lift), d));
+			if (eye) camera.position.set(...eye.at(tg, d));
+			else camera.position.copy(tg).add(dir(slope(d), d));
 			camera.lookAt(tg);
+			if (eye && d < NEAR) {
+				W.through?.(eye.veil(dt, W, camera.position));
+				if (eye.fades) request("camera");
+			}
 			last.copy(tg);
 			d0 = d;
 		};
@@ -3822,8 +3882,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		const go = to => {
 			/* close: my character turns to me and says hello */
 			const greet = to === HOLD && !W.mv,
-				ry = W.ry,
-				turn = Math.atan2(Math.sin(Math.PI - ry), Math.cos(Math.PI - ry));
+				ry = W.ry;
 			if (greet) W.hello?.();
 			stop();
 			untouched = false;
@@ -3831,7 +3890,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			homing = true;
 			const me = ++fly,
 				t0 = performance.now(),
-				a = Math.log(camera.position.distanceTo(controls.target)),
+				a = Math.log(dist()),
 				b = Math.log(to),
 				run = n => {
 					if (me !== fly || dead) return;
@@ -3840,9 +3899,9 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 						off = camera.position
 							.clone()
 							.sub(controls.target)
-							.setLength(Math.exp(a + (b - a) * e));
+							.setLength(Math.exp(a + (b - a) * e) * near());
 					camera.position.copy(controls.target).add(off);
-					if (greet && !W.mv && W.tx == null) W.ry = ry + turn * Math.min(1, e * 1.6);
+					if (greet && !W.mv && W.tx == null) W.ry = ry + eye.facing(ry) * Math.min(1, e * 1.6);
 					if (k >= 1) {
 						homing = false;
 						if (!W.mv) lag.set(0, 0, 0);
@@ -3869,7 +3928,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		const start = () => {
 			if (REDUCED || seenTown) return;
 			setSeenTown(true);
-			const to = {d: camera.position.distanceTo(controls.target), tg: controls.target.clone().setY(0)};
+			const to = {d: dist(), tg: controls.target.clone().setY(0)};
 			settle = aiming
 				? {k: 0, to, d: open.d, tg: open.tg.clone()}
 				: {k: 0, to, d: to.d * 1.32, tg: to.tg.clone()};
@@ -3882,8 +3941,18 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			NEAR,
 			WALK,
 			HOLD,
+			dist,
 			home,
 			follow,
+			/* close to my character, d away from it */
+			back: d => {
+				set(d, look(d).clone());
+				eye?.jump();
+			},
+			learn,
+			hold: (x, z) => eye.hold(x, z),
+			/* where the camera stands, for the same town built anew (Map3D.again) */
+			keep: () => (settle || dist() > NEAR ? null : dist()),
 			go,
 			slope,
 			dir,
@@ -3914,10 +3983,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			o.geometry = ng;
 		});
 	}
-	/* rooms: KayKit plants and books along the walls, only where the floor is truly empty (no floor lamps) */
+	/* rooms: KayKit plants along the walls, only where the floor is truly empty (no floor lamps) */
 	if (!OUT && CG?.kk) {
 		const DEC = {
-			grand: ["cactus_medium_A", "book_set", "cactus_small_A"],
+			grand: ["cactus_medium_A", "cactus_small_A", "cactus_small_A"],
 			class: ["cactus_small_A", "cactus_medium_A"],
 			bloom: ["cactus_medium_A", "jar_A_medium", "cactus_small_A"],
 			/* these two have their plants at the walls and along the edge (cafeRoom, roofRoom), not on the open floor */
@@ -3935,8 +4004,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			cactus_medium_A: [0.55, 0.55],
 			cactus_small_A: [0.38, 0.38],
 			jar_A_medium: [0.3, 0.3],
-			crate_carrots: [0.6, 0.6],
-			book_set: [0.5, 0.3]
+			crate_carrots: [0.6, 0.6]
 		};
 		scene.updateMatrixWorld(true);
 		const rc = new THREE.Raycaster(),
@@ -4030,7 +4098,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	}
 	/* ---------- where things stand on the floor ----------
 	   a soft dark rim around the foot of everything that touches the ground, so that nothing floats. The places come from the shapes themselves. One draw call for all of it, 2 triangles each, no picture.
-	   In a room the shade of a wall goes with its wall (the front one is open in the view from above); in My Home it is made again when a thing is put down, turned or taken away */
+	   In a room the shade goes with its wall; in My Home it is made again when a thing is moved */
 	/* the shade of one shape (null: it does not stand on the ground): x, height, z, turn, half width, half depth, round 0 to 1, how far it reaches, how dark, which wall */
 	const feet = new WeakMap(),
 		/* round like a pot, or with corners like a sofa: does its lowest part reach into a corner of its outline? */
@@ -4251,7 +4319,7 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 	}
 	/* ---------- the ground around a room, seen from above ----------
 	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
-	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
+	   The fields pass below the night train for 20 s after the last touch. One draw call, no picture */
 	/* clouds and stars for the sky under the islands: red how light, green how much cloud, blue the stars */
 	function backdrop() {
 		const N = 1024,
@@ -4568,6 +4636,7 @@ void main(){
 			if (o.isMesh) [].concat(o.material).forEach(bend);
 		});
 	await slice();
+	if (CITY) await town.learn();
 	/* the last thing drawn and what is still to come */
 	let raf0 = 0,
 		lastDraw = -1e9,
@@ -4790,30 +4859,6 @@ void main(){
 		request("level");
 	};
 	/* the view from my own seat: eye height, drag to look around */
-	/* other angles once seated, framed like a thumbnail: [camera, look-at] in seat space (x right, z back) */
-	const SHOTS = {
-		shoulder: [
-			[1.6, 2.75, 1.7],
-			[-0.12, 0.85, -0.6]
-		],
-		front: [
-			[0.62, 1.55, -1.9],
-			[0, 1.03, -0.12]
-		],
-		wide: [
-			[-2.5, 2.6, 3.1],
-			[0.15, 0.95, -0.45]
-		]
-	};
-	/* per-room tweaks where the default shots clip walls, catch a neighbour's head or look at bright floor */
-	const ROOM_SHOTS = {
-		bloom: {
-			wide: [
-				[-1.7, 1.75, 2.1],
-				[0.1, 1, -0.6]
-			]
-		}
-	};
 	/* a head with its hair, over the book: height of its middle, radius, the highest hair or hat above the middle, and how far before the seat it is */
 	const HEAD = [1.26, 0.21, 0.24, -0.17];
 	/* how far my own hat stands above my hair (goodShots measures it anew when I have changed) */
@@ -4824,13 +4869,14 @@ void main(){
 			sn = Math.sin(s.ry);
 		return new THREE.Vector3(s.x + lx * c + lz * sn, y - SINK, s.z - lx * sn + lz * c);
 	};
-	/* the same for whoever sits there. The lenses and HEAD are measured at the long tables of the library (bz -0.62); where a table stands nearer or further away, chair and
-	   person go with it, and the picture stays the same */
+	/* the same for whoever sits there. Lenses and HEAD are measured at the long tables of the library (bz -0.62); at other tables chair, person and picture go with them */
 	const meAt = (s, lx, y, lz) => seatAt(s, lx, y, lz + s.bz + 0.62);
 	/* the things a lens can bump into or be blocked by: everything solid but the people. Also the single shapes that mergeStill put on the layer that is not drawn */
 	let camSolids = null,
 		camParts =
-			[] /* repeated things that can stand in front of my body (userData.lens): the partitions of the night room */,
+			[] /* repeated things that can stand in front of my body or hang before the lens (userData.lens): the partitions of the night room, the lamps of a string */,
+		camOnes =
+			[] /* each single one of them: [its mesh, its number, its box, how near to the lens it may come] */,
 		camSmall =
 			null; /* leaves and other small things: large in the picture when they hang right in front of the lens */
 	const camRay = new THREE.Raycaster(),
@@ -4844,6 +4890,7 @@ void main(){
 		camSolids = [];
 		camSmall = [];
 		camParts = [];
+		camOnes = [];
 		camBoxes = [];
 		camLow = [];
 		const v = new THREE.Vector3(),
@@ -4851,6 +4898,7 @@ void main(){
 		scene.traverse(o => all.add(o));
 		all.forEach(o => {
 			if (o.userData.lens) camParts.push(o);
+			if (o.userData.lens && o.isInstancedMesh) camOnes.push(...LENS.ones(THREE, o, CLEAR));
 			if (
 				!o.isMesh ||
 				o.userData.merged ||
@@ -4864,14 +4912,17 @@ void main(){
 			o.getWorldScale(v);
 			const r = o.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z);
 			if (r < 0.05) return;
-			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root) return;
+			/* nobody of the people, nor my companion: it moves with my seat, and would be left out because of where it stood before */
+			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root || p === spr) return;
 			const b = new THREE.Box3().setFromObject(o);
 			const wide = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
 			/* of a plant on the floor the dense middle counts, not the tips of its longest leaves */
 			const leaves = o.userData.leaves && b.min.y < 0.75 && b.max.y > 0.9;
 			if (leaves)
 				b.expandByVector(new THREE.Vector3(b.min.x - b.max.x, 0, b.min.z - b.max.z).multiplyScalar(0.12));
-			if (leaves || (wide < 2.6 && b.max.y - b.min.y < 2.2 && b.max.y > 0.9)) camBoxes.push([o, b]);
+			/* screen: a partition between two places, as long as it may be */
+			if (leaves || o.userData.screen || (wide < 2.6 && b.max.y - b.min.y < 2.2 && b.max.y > 0.9))
+				camBoxes.push([o, b]);
 			else if (wide < 0.9 && b.max.y < 0.72) camLow.push([o, b]);
 			if (r >= 0.35) camSolids.push(o);
 			else camSmall.push([o, o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]);
@@ -4882,11 +4933,9 @@ void main(){
 	   that stands between the lens and me, nor a big lamp that hangs a little further away. Walls, shelves, pillars, long tables, floors and what stands on my own desk
 	   always stay */
 	const CLEAR = 1,
-		nearLens = (pos, s) => {
-			solids();
-			const desk = meAt(s, 0, 0.9, -0.55),
-				mid = new THREE.Vector3(),
-				/* from the lens to my head, my shoulders and my hands */
+		/* from the lens to my head, my shoulders and my hands: is this box in the way? */
+		between = (pos, s) => {
+			const mid = new THREE.Vector3(),
 				lines = [
 					[0, HEAD[0], HEAD[3]],
 					[-0.2, 0.98, -0.12],
@@ -4897,16 +4946,32 @@ void main(){
 					const v = meAt(s, ...q).sub(pos),
 						far = v.length() - 0.35;
 					return [new THREE.Ray(pos, v.normalize()), far];
-				}),
+				});
+			return (b, less = 0) =>
+				lines.some(([ray, far]) => ray.intersectBox(b, mid) && mid.distanceTo(pos) < far + less);
+		},
+		/* what of camOnes a picture leaves out: right before the lens, or between it and me (the one on my own table is close to my hands) */
+		onesOut = (pos, s) => {
+			solids();
+			const cut = between(pos, s);
+			return camOnes.filter(([, , b, near]) => b.distanceToPoint(pos) < near || cut(b, 0.3));
+		},
+		nearLens = (pos, s) => {
+			solids();
+			const desk = meAt(s, 0, 0.9, -0.55),
+				cut = between(pos, s),
 				out = camBoxes.filter(([o, b]) => {
 					/* a tall plant whose leaves only reach over my desk is not a thing on it */
-					if (b.distanceToPoint(desk) < 0.45 && !(o.userData.leaves && b.min.y < 0.75)) return false;
+					if (b.distanceToPoint(desk) < 0.45 && !(o.userData.leaves && b.min.y < 0.75))
+						return (
+							!!o.userData.yields && cut(b.clone().expandByScalar(0.12))
+						); /* flowers, also beside my hands: they cover an arm or the book */
 					const d = b.distanceToPoint(pos);
 					if (d < CLEAR) return true;
 					/* a plant on the floor */
 					if (b.min.y < 0.75 && b.max.y > 1.1 && b.max.x - b.min.x < 1.6 && d < 1.8) return true;
 					if (b.min.y > 1.3 && d < 2.6 && (b.max.x - b.min.x) / d > 0.17) return true;
-					return lines.some(([ray, far]) => ray.intersectBox(b, mid) && mid.distanceTo(pos) < far);
+					return cut(b);
 				}),
 				set = new Set(out.map(q => q[0]));
 			/* a lamp goes as a whole: shade, bulb and cord */
@@ -4967,25 +5032,16 @@ void main(){
 					veiled.back.push(() => (o.visible = true));
 				}
 			}
-			/* partitions: one shape many times */
-			const m = new THREE.Matrix4(),
-				at = new THREE.Vector3(),
-				b = new THREE.Box3();
-			for (const im of camParts) {
-				if (!im.isInstancedMesh) continue;
-				if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-				for (let i = 0; i < im.count; i++) {
-					im.getMatrixAt(i, m);
-					b.copy(im.geometry.boundingBox).applyMatrix4(m).applyMatrix4(im.matrixWorld);
-					if (b.distanceToPoint(pos) >= CLEAR || Math.max(...b.getSize(at).toArray()) > 2.6) continue;
-					const was = m.clone();
-					im.setMatrixAt(i, m.makeScale(0, 0, 0));
+			/* one shape many times: partitions, lamps of a string */
+			for (const [im, i] of onesOut(pos, s)) {
+				const was = new THREE.Matrix4();
+				im.getMatrixAt(i, was);
+				im.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+				im.instanceMatrix.needsUpdate = true;
+				veiled.back.push(() => {
+					im.setMatrixAt(i, was);
 					im.instanceMatrix.needsUpdate = true;
-					veiled.back.push(() => {
-						im.setMatrixAt(i, was);
-						im.instanceMatrix.needsUpdate = true;
-					});
-				}
+				});
 			}
 			if (veiled.back.length) shade = true;
 		};
@@ -4993,16 +5049,25 @@ void main(){
 	/* nothing solid between the lens and the person, right beside or in front of the lens, and the lens inside the room */
 	const lensFree = (v, tg, skip) => {
 		const m = 0.25,
-			list = skip?.size ? solids().filter(o => !skip.has(o)) : solids();
-		if (Math.abs(v.x) > lim[0] + 1 - m || Math.abs(v.z) > lim[1] + 1 - m) return false;
+			list = skip?.size ? solids().filter(o => !skip.has(o)) : solids(),
+			/* the lens may hover over the sea and look in over the rail: a round wall is only seen from inside */
+			far = Math.hypot(v.x, v.z) - round,
+			out = round && far > 0;
+		if (
+			round
+				? Math.abs(far) < m || far > 1.6
+				: Math.abs(v.x) > lim[0] + 1 - m || Math.abs(v.z) > lim[1] + 1 - m
+		)
+			return false;
 		const d = v.clone().sub(tg),
 			L = d.length();
 		camRay.near = 0;
-		camRay.set(tg, d.normalize());
+		d.normalize();
+		const f = d.clone().negate();
+		camRay.set(out ? v : tg, out ? f : d);
 		camRay.far = L;
 		if (camRay.intersectObjects(list, false).length) return false;
-		const f = d.clone().negate(),
-			r = new THREE.Vector3().crossVectors(f, UP).normalize();
+		const r = new THREE.Vector3().crossVectors(f, UP).normalize();
 		camRay.far = 0.6;
 		for (const k of [-0.75, -0.4, 0.4, 0.75]) {
 			camRay.set(v, f.clone().addScaledVector(r, k).normalize());
@@ -5014,38 +5079,6 @@ void main(){
 	/* upright phones: less, the clock stands where the face across the table would be */
 	const eyeDip = () => (stage.clientWidth < stage.clientHeight && !$("fview").hidden ? 0.1 : 0.22);
 	const farBy = k => (k === "front" && stage.clientWidth < 560 ? 0.96 : 1);
-	/* the small set 自動 chooses from: [kind, how much I like it, lens, aim] in seat space, each also mirrored. The picture of the app is my face from the front, a little from
-	   my left and hardly from above, so that both eyes, the pencil and both hands can be seen, bent over the book: it wins wherever the sight across the table is free, also
-	   over a place with more people behind me. Then a third to the side, then from the side; from behind only where nothing else is left */
-	const LOOKS = [
-		["front", 17.5, [0.45, 1.5, -1.93], [0, 1.03, -0.12]],
-		["front", 14, [0.88, 1.53, -1.78], [0, 1.03, -0.12]],
-		["front", 13.7, [1.12, 1.55, -1.62], [0, 1.03, -0.12]],
-		["front", 13.5, [0.58, 1.52, -1.88], [0, 1.03, -0.12]],
-		["front", 13, [0.95, 1.72, -1.72], [0, 1.02, -0.12]],
-		["front", 12.6, [1.4, 1.55, -1.36], [0, 1.03, -0.12]],
-		["front", 12, [0.6, 1.85, -1.75], [0, 1.02, -0.12]],
-		["front", 11.5, [1.1, 1.95, -1.5], [0, 1.02, -0.12]],
-		["front", 11.2, [1.68, 1.58, -0.95], [0, 1.03, -0.14]],
-		["front", 9.5, [0.55, 2.2, -1.5], [0, 1, -0.12]],
-		["front", 9, [1.3, 2.1, -0.95], [0, 1, -0.16]],
-		["front", 8, [1.78, 1.65, -0.45], [0, 1, -0.2]],
-		["front", 7.6, [1.75, 1.7, 0.05], [0, 1, -0.2]],
-		["front", 6, [1.3, 2.15, 0], [0, 0.98, -0.24]],
-		["shoulder", 5, [1.6, 1.95, 0.75], [-0.05, 0.98, -0.25]],
-		["shoulder", 4, [1.15, 2.45, 0.7], [-0.05, 0.95, -0.3]],
-		["wide", 2, [2.3, 1.9, -2.6], [-0.2, 0.95, 0.2]],
-		["wide", 0, [2.5, 2.6, 3.1], [-0.15, 0.95, -0.45]],
-		["shoulder", 0, [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]],
-		/* a table for two: over my head to the person across, who is not as near as from my own eyes */
-		["shoulder", 0, [0.95, 2.6, 1.05], [-0.1, 0.9, -0.95]],
-		["shoulder", 0, [0.9, 3.5, 0.5], [-0.05, 0.95, -0.7]],
-		["shoulder", 0, [0.4, 3.1, 1.05], [-0.05, 0.9, -0.9]]
-	].flatMap(([k, like, c, t]) => [
-		{k, like, c, t},
-		/* from my left thumb and pencil can be seen, from my right only the back of the hand that writes */
-		{k, like: like + (k === "front" ? 0.6 : 0), c: [-c[0], c[1], c[2]], t: [-t[0], t[1], t[2]]}
-	]);
 	const onScreen = v => {
 		const p = v.clone().project(camera);
 		return [((p.x + 1) / 2) * stage.clientWidth, ((1 - p.y) / 2) * stage.clientHeight, p.z];
@@ -5092,8 +5125,10 @@ void main(){
 	/* rooms without a roof: nothing behind the things is the sky, not a dark corner */
 	const SKY = new Set(["roof", "green", "obs"]);
 	/* partitions and shelves in front of my own shoulders, chest, face and hands: how many of these points they hide */
-	const hiddenBy = (s, pos, list) =>
-		[
+	const hiddenBy = (s, pos, list) => {
+		const gone = onesOut(pos, s),
+			all = list.concat(camParts);
+		return [
 			[-0.2, 0.93, -0.05],
 			[0.2, 0.93, -0.05],
 			[0, 0.86, -0.15],
@@ -5104,8 +5139,11 @@ void main(){
 			camRay.near = 0;
 			camRay.far = v.length() - 0.05;
 			camRay.set(pos, v.normalize());
-			return camRay.intersectObjects(list.concat(camParts), false).length;
+			return camRay
+				.intersectObjects(all, false)
+				.some(h => !gone.some(([im, i]) => im === h.object && i === h.instanceId));
 		}).length;
+	};
 	/* what a shot shows of the part of the picture that stays free beside the clock: other people (n; f of them with their face), the share of rays that end at a wall or
 	   a chair close by or at the back of my own head (wall), and at a window or the sky (open) */
 	const rateShot = (s, L) => {
@@ -5300,7 +5338,7 @@ void main(){
 						)) /
 					(w * h)
 				: 0;
-		const hid = L.k === "eye" ? 0 : hiddenBy(s, pos, list);
+		const hid = L.k === "eye" ? 0 : hiddenBy(s, pos, all);
 		return {
 			...L,
 			zoom,
@@ -5313,7 +5351,7 @@ void main(){
 			open,
 			none,
 			share,
-			/* my own face first (LOOKS), then people, faces, a window; a wall, a giant face, a partition before me or the end of the built
+			/* my own face first (LENS.LOOKS), then people, faces, a window; a wall, a giant face, a partition before me or the end of the built
 			   world takes away */
 			mark:
 				Math.min(4, n) +
@@ -5335,28 +5373,35 @@ void main(){
 		const d = Math.abs(Math.atan2(a.c[0], a.c[2]) - Math.atan2(b.c[0], b.c[2]));
 		return Math.min(d, 2 * Math.PI - d) < 0.52;
 	};
-	/* the good shots of a seat, best first: my face, or other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight.
-	   Three that really are different */
-	const goodShots = () => {
-		myHat = V2 && !MY ? CH.tallOf(V2, myLook(CH)) : 0;
-		const s = SEATS[P.seat],
-			key = [
+	/* a shot fits one seat, one size of the picture and one hat */
+	const shotKey = () =>
+			[
 				P.seat,
 				Math.round(stage.clientWidth / 40),
 				Math.round(stage.clientHeight / 60),
 				myHat.toFixed(2)
 			].join("|"),
-			flat = stage.clientWidth > stage.clientHeight;
-		if (!s || cam !== "auto" || good.key === key) return;
-		/* on a page the room has no size: the shots stay as they are */
-		if (!stage.clientWidth && good.list.length) return;
-		const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov],
-			back = () => {
+		/* trying shots moves the camera: afterwards it goes back to where it was */
+		putBack = () => {
+			const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov];
+			return () => {
 				camera.position.copy(was[0]);
 				camera.quaternion.copy(was[1]);
 				camera.fov = was[2];
 				offCentre(0);
 			};
+		};
+	/* the good shots of a seat, best first: my face, or other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight.
+	   Three that really are different */
+	const goodShots = () => {
+		myHat = V2 && !MY ? CH.tallOf(V2, myLook(CH)) : 0;
+		const s = SEATS[P.seat],
+			key = shotKey(),
+			flat = stage.clientWidth > stage.clientHeight;
+		if (!s || cam !== "auto" || good.key === key) return;
+		/* on a page the room has no size: the shots stay as they are */
+		if (!stage.clientWidth && good.list.length) return;
+		const back = putBack();
 		/* only the size has changed (the address line of the browser came or went) while a session runs: the same shot, fitted to the new size */
 		if (
 			!good.anew &&
@@ -5370,7 +5415,7 @@ void main(){
 			back();
 			return;
 		}
-		const all = [...LOOKS, {k: "eye", c: [0, 1.42, 0.32], t: [0, 1.42 - eyeDip(), -0.68]}]
+		const all = [...LENS.LOOKS, {k: "eye", c: [0, 1.42, 0.32], t: [0, 1.42 - eyeDip(), -0.68]}]
 				.map(L => rateShot(s, L))
 				.filter(Boolean)
 				.sort((a, b) => b.mark - a.mark),
@@ -5394,12 +5439,41 @@ void main(){
 		ai = 0;
 		back();
 	};
+	/* 正面 where the usual place has no room (a bar at a window, a booth): the best picture from the front that 自動 knows, else null */
+	const faceShot = () => {
+		const s = SEATS[P.seat],
+			key = shotKey() + $("fview").hidden;
+		if (!s || lone || !stage.clientWidth) return null;
+		if (facing.key === key) return facing.L;
+		const back = putBack(),
+			[c, t] = LENS.SHOTS.front,
+			tg = meAt(s, ...t),
+			off = meAt(s, ...c)
+				.sub(tg)
+				.multiplyScalar(farBy("front")),
+			/* eyeCam may still turn it a little */
+			room = [0, 0.5, -0.5].some(a => lensFree(off.clone().applyAxisAngle(UP, a).add(tg), tg));
+		/* here my face counts twice, the company half */
+		facing = {
+			key,
+			L: room
+				? null
+				: LENS.LOOKS.filter(L => L.k === "front")
+						.map(L => rateShot(s, L))
+						.filter(x => x && x.hid < 2 && !x.big)
+						.sort((a, b) => b.mark + b.like - a.mark - a.like)[0] || null
+		};
+		back();
+		return facing.L;
+	};
+	let facing = {key: "", L: null};
+	/* the picture that is fitted to this seat; null: a fixed place in seat space (LENS.SHOTS) */
+	const fitted = () => (cam === "auto" ? autoShot() : cam === "front" ? faceShot() : null);
 	/* where the camera of my seat stands, in seat space */
 	const shotAt = () => {
 		goodShots();
 		return (
-			(cam === "auto" && autoShot()?.c) ||
-			Object.assign({}, SHOTS, ROOM_SHOTS[P.map])[shot()]?.[0] || [0, 1.42, 0.32]
+			fitted()?.c || Object.assign({}, LENS.SHOTS, LENS.ROOM_SHOTS[P.map])[shot()]?.[0] || [0, 1.42, 0.32]
 		);
 	};
 	/* the part of the picture that stays free beside the clock (#fview) of a session: the shot is aimed at its middle. {x0, x1, y0, y1} in points */
@@ -5449,7 +5523,7 @@ void main(){
 			free = (pos, tg) => lensFree(pos, tg, nearLens(pos, s));
 		let best = null;
 		/* low and nearly straight first; on the side where the 灯り精 does not stand before me */
-		const list = LOOKS.filter(L => L.k === "front").sort(
+		const list = LENS.LOOKS.filter(L => L.k === "front").sort(
 			(a, b) => (a.c[1] > 1.7) - (b.c[1] > 1.7) || Math.abs(a.c[0]) - Math.abs(b.c[0]) || a.c[0] - b.c[0]
 		);
 		for (const {c, t: to} of list) {
@@ -5616,9 +5690,9 @@ void main(){
 		if (lone) return standCam();
 		goodShots();
 		const at = (...a) => meAt(s, ...a),
-			L = cam === "auto" ? autoShot() : null,
+			L = fitted(),
 			sh = shot(),
-			SH = Object.assign({}, SHOTS, ROOM_SHOTS[P.map] || {});
+			SH = Object.assign({}, LENS.SHOTS, LENS.ROOM_SHOTS[P.map] || {});
 		let pos, tg;
 		if (L && L.k !== "eye") {
 			tg = at(...L.t);
@@ -5693,7 +5767,7 @@ void main(){
 			pos = seatAt(s, 0, 1.42, 0.32);
 			tg = new THREE.Vector3(
 				pos.x - Math.sin(a) * Math.cos(pt),
-				1.42 + Math.sin(pt),
+				pos.y + Math.sin(pt),
 				pos.z - Math.cos(a) * Math.cos(pt)
 			);
 		}
@@ -6051,7 +6125,33 @@ void main(){
 	ro.observe(stage);
 	bin.push(() => ro.disconnect());
 	const ray = new THREE.Raycaster(),
-		v = new THREE.Vector2();
+		v = new THREE.Vector2(),
+		aimAt = e => {
+			const r = renderer.domElement.getBoundingClientRect();
+			v.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
+			ray.setFromCamera(v, camera);
+			return r;
+		},
+		/* rooms: which seat a finger means (js/lens.js); reach: so many points beside a chair or somebody still count */
+		choosing = () => !CITY && !MY && P.seat < 0 && !eyeOn,
+		finger = LENS.finger(THREE, {
+			camera,
+			ray,
+			seats: SEATS,
+			sink: SINK,
+			chairZ,
+			hips,
+			chairs: [chairs, chairs.userData.far],
+			kind: i => (occ[i] ? (gone.has(i) ? "" : "person") : blocked.has(i) ? "" : "free")
+		}),
+		meant = (e, reach) => finger.at(v, aimAt(e), reach, choosing(), tagBox),
+		take = i => {
+			/* kept free by somebody's solo card: sit() says so */
+			if (choosing() && !occ[i]) blocked.has(i) ? sit(i) : W.sitAt?.(i);
+			select(i);
+		};
+	/* a phone gives a finger up to 12 points beside a button to that button, so a name took the taps next to it: not when the picture can be clicked too */
+	renderer.domElement.onclick = CITY ? null : () => {};
 	let down = null;
 	let last = null;
 	renderer.domElement.addEventListener(
@@ -6066,9 +6166,7 @@ void main(){
 		"pointermove",
 		e => {
 			if (MY && !(e.buttons & 1)) {
-				const r = renderer.domElement.getBoundingClientRect();
-				v.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
-				ray.setFromCamera(v, camera);
+				aimAt(e);
 				my.move(ray);
 				return;
 			}
@@ -6092,19 +6190,15 @@ void main(){
 		"pointerup",
 		e => {
 			if (!down || Calm.ate || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-			const r = renderer.domElement.getBoundingClientRect();
-			v.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
-			ray.setFromCamera(v, camera);
+			aimAt(e);
 			if (CITY) {
 				const h = ray.intersectObjects(picks, false)[0];
 				/* a tap on my character: close to it, and back */
 				if (closeUp()) {
-					meBall.center.set(W.x, 1.2, W.z);
+					meBall.center.set(W.x, 0.9, W.z);
+					meBall.radius = isNear() ? 0.75 : 1.25;
 					const at = ray.ray.intersectSphere(meBall, new THREE.Vector3());
-					if (at && !(h && h.distance < at.distanceTo(camera.position))) {
-						nearMe();
-						return;
-					}
+					if (at && !(h?.distance < at.distanceTo(camera.position))) return nearMe();
 				}
 				if (h && h.object.userData.act) {
 					openCard(h.object.userData.act);
@@ -6124,59 +6218,10 @@ void main(){
 				my.click(ray);
 				return;
 			}
-			/* chairs by their shape, people by a ball around the head and one around the body */
-			const hit = ray.intersectObjects([chairs.userData.far || []].flat().concat(chairs), false)[0];
-			let at = hit?.instanceId != null ? (hit.object.userData.seat[hit.instanceId] ?? hit.instanceId) : -1,
-				way = hit?.distance ?? 1e9;
-			const ball = new THREE.Sphere(),
-				spotOn = new THREE.Vector3();
-			SEATS.forEach((s, i) => {
-				if (!occ[i] || gone.has(i)) return;
-				const z = hips(s) - 0.12;
-				for (const [y, r] of [
-					[1.22, 0.34],
-					[0.72, 0.24]
-				]) {
-					ball.center.set(s.x + z * Math.sin(s.ry), y - SINK, s.z + z * Math.cos(s.ry));
-					ball.radius = r;
-					const d = ray.ray.intersectSphere(ball, spotOn) ? spotOn.distanceTo(ray.ray.origin) : 1e9;
-					if (d < way) {
-						way = d;
-						at = i;
-					}
-				}
-			});
-			if (at >= 0) {
-				const i = at;
-				if (eyeOn && i === P.seat) return;
-				if (P.seat < 0 && !occ[i] && !blocked.has(i) && W.sitAt) {
-					W.sitAt(i);
-					select(i);
-					return;
-				}
-				select(i);
+			const i = meant(e, e.pointerType === "touch" ? 24 : 14);
+			if (i >= 0) {
+				if (!eyeOn || i !== P.seat) take(i);
 				return;
-			}
-			/* a finger is wider than a chair seen from above: the nearest free chair within 24 points is meant */
-			if (P.seat < 0 && !eyeOn && e.pointerType === "touch") {
-				const q = new THREE.Vector3(),
-					near = SEATS.map((s, i) => {
-						q.set(s.x, 0.6, s.z).project(camera);
-						return [
-							Math.hypot(
-								((q.x + 1) / 2) * r.width + r.left - e.clientX,
-								((1 - q.y) / 2) * r.height + r.top - e.clientY
-							),
-							i
-						];
-					})
-						.filter(([d, i]) => d < 24 && !blocked.has(i))
-						.sort((a, b) => a[0] - b[0])[0];
-				if (near) {
-					if (!occ[near[1]]) W.sitAt?.(near[1]);
-					select(near[1]);
-					return;
-				}
 			}
 			if (P.seat < 0 && !eyeOn && W.walkTo) {
 				const gp = new THREE.Vector3();
@@ -6186,7 +6231,7 @@ void main(){
 		life
 	);
 	const meBall = new THREE.Sphere(new THREE.Vector3(), 1.25),
-		isNear = () => camera.position.distanceTo(controls.target) < town.HOLD * 1.35,
+		isNear = () => town.dist() < town.HOLD * 1.35,
 		nearMe = () => town.go(isNear() ? town.WALK : town.HOLD);
 	/* from the overview: glide in until your own character fills a fair part of the screen */
 	function zoomMe() {
@@ -6458,7 +6503,22 @@ void main(){
 	if (CITY) {
 		home();
 		controls.zoomSpeed = 1.6;
+		/* the same town built anew, because I wear something else: I am looked at from where I was before */
+		const d = Map3D.again;
+		if (d) {
+			untouched = false;
+			setSeenTown(true);
+			town.back(d);
+		}
 	}
+	Map3D.again = null;
+	Map3D.standing = () => {
+		if (!CITY) return null;
+		const d = town.keep();
+		if (d) setP({walk: {x: W.x, z: W.z, ry: W.ry}});
+		return d;
+	};
+	bin.push(() => (Map3D.standing = null));
 	Map3D.lowPower = () => draw3D();
 	/* the look changes on the spot: only the size of the picture and the last effect differ */
 	Map3D.look = () => {

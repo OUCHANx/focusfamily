@@ -315,7 +315,7 @@ await part("f", async () => {
 				const inBox = [...document.querySelectorAll("dialog[open]")].pop() || document;
 				for (const e of inBox.querySelectorAll("button:not(.tag),h2,h3,input,.chip,nav a")) {
 					const r = e.getBoundingClientRect();
-					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.wd-cats,.wd-strip,.shop-cats,.qtabs,.tags")) continue;
+					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.wd-cats,.wd-strip,.shop-cats,.qtabs,.tsubj,.tags")) continue;
 					if (r.left < -0.5 || r.right > innerWidth + 0.5) o.push((e.id || e.innerText || e.className) + ` ${r.left | 0}..${r.right | 0}`);
 					else if (!["INPUT"].includes(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === "hidden") o.push("cut: " + (e.id || e.innerText));
 				}
@@ -339,6 +339,17 @@ await part("f", async () => {
 		await v.p.evaluate(() => { document.querySelector("#quests").close(); document.querySelector("#b-sess").click(); });
 		await wait(600);
 		await out("timer");
+		/* the subjects stand on one line that rolls sideways: the chosen one is whole, and the last one can be reached */
+		const sj = await v.p.evaluate(() => {
+			const l = document.querySelector("#subjC"),
+				on = l.querySelector("[aria-pressed=true]")?.getBoundingClientRect(),
+				from = l.scrollLeft;
+			l.scrollLeft = 9999;
+			const last = l.lastElementChild.getBoundingClientRect().right;
+			l.scrollLeft = from;
+			return {chosen: !on || (on.left > -0.5 && on.right < innerWidth + 0.5), last: last < innerWidth + 0.5};
+		});
+		ok(`f: ${w} the chosen subject is whole, the last one can be reached`, sj.chosen && sj.last, sj);
 		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#placeChip").click(); });
 		await wait(700);
 		await out("places");
@@ -481,6 +492,8 @@ await part("j", async () => {
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
 	for (const k of ["m_taken", "m_blocked"]) {
 		await say(v, k);
+		/* a message that somebody points at stays: on a busy computer it was gone between two questions of this check */
+		await v.p.evaluate(() => document.querySelector("#toast").dispatchEvent(new Event("pointerenter")));
 		await wait(700);
 		const t = await v.box("#toast"),
 			c = await v.box("#coach");

@@ -91,30 +91,24 @@ export function growOf(min) {
 
 /* ---------- the character, drawn in code ----------
    A small being that begins as a seed of light and grows like a plant: every step has an outline of its own, so it can be told at 48 px.
-   mood: "awake", "bright" (today's goal is reached), "rest" (a free day, or night). It is never sad. */
-export const BASE = "#ffdc8c",
-	SKY = "#2c2350";
-const mix = (a, b, k) =>
-		"#" +
-		[1, 3, 5]
-			.map(i =>
-				Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)
-					.toString(16)
-					.padStart(2, "0")
-			)
-			.join(""),
-	INK = "#4a2b22",
-	LN = `stroke="${INK}" stroke-width="3.4" stroke-linecap="round" fill="none"`,
-	LEAF = "#86bf6b",
-	LEAF2 = "#5f9a52",
-	leaf = (x, y, r, s, c = LEAF) =>
-		`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C-13 -9 -13 -27 0 -40C13 -27 13 -9 0 0Z" fill="${c}"/><path d="M0 -3V-29" stroke="${LEAF2}" stroke-width="2.6" stroke-linecap="round"/></g>`,
-	flower = (x, y, s, petal, n = 5) =>
-		`<g transform="translate(${x} ${y}) scale(${s})">${Array.from({length: n}, (_, i) => `<ellipse cy="-13" rx="${n > 6 ? 6.6 : 9.4}" ry="12" fill="${petal}" stroke="${mix(petal, INK, 0.22)}" stroke-width="1.4" transform="rotate(${(360 / n) * i})"/>`).join("")}<circle r="7.6" fill="#f2b13c"/><circle r="7.6" cx="-1.6" cy="-1.6" fill="#ffd36b" opacity=".6"/></g>`,
-	spark = (x, y, r, c = "#fff3c4") =>
-		`<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.16 -.16 1 0Q.16 .16 0 1Q-.16 .16 -1 0Q-.16 -.16 0 -1Z" fill="${c}"/>`,
-	wing = (side, x, y, r, s, c) =>
-		`<g transform="translate(${x * side} ${y}) scale(${side * s} ${s}) rotate(${r})"><path d="M0 0C10 -30 34 -46 58 -40C62 -18 44 6 0 8Z" fill="${c}" opacity=".9"/><path d="M4 1C18 -14 32 -24 46 -29" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75" fill="none"/></g>`;
+   Flat, of the same hand as ともる (js/tomoru.js): the colour of the body, two greens, one flower, and the face in the same night ink with the same eyes; no shine, no rim, no glow.
+   mood: "awake", "bright" (today's goal is reached: arms up), "rest" (a free day, or night: under a leaf). It is never sad. */
+export const BASE = "#ffdc8c";
+const f1 = v => +v.toFixed(1),
+	mix = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""),
+	INK = "#1f2a63",
+	SUN = "#ffc93c",
+	LEAF = "#6cc65f",
+	LEAF2 = "#3f9d6c",
+	/* a pointed leaf, a round first leaf, the wing of a maple seed: each grows up from 0 0 */
+	POINT = "M0 0C-15-9-14-28 0-42 14-28 15-9 0 0Z",
+	ROUND = "M0 0C-20-6-19-36 0-37 19-36 20-6 0 0Z",
+	WING = "M0 0C-13-20-19-50-4-66 12-70 24-40 9 0Z",
+	at = (x, y, r, s, d, c) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${d}" fill="${c}"/>`,
+	/* petals: round ones, or the five points of a star flower */
+	flower = (x, y, s, c, star) =>
+		`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">${[0, 72, 144, 216, 288].map(r => (star ? `<path d="M-9-2Q-12-14 0-27 12-14 9-2Z" transform="rotate(${r})"/>` : `<circle cy="-12.500" r="10.500" transform="rotate(${r})"/>`)).join("")}<circle r="7" fill="${SUN}"/></g>`,
+	two = f => f(-1) + f(1);
 /* half width, half height and middle of the body at each step */
 const BODY = [
 	[25, 27, 14],
@@ -128,106 +122,54 @@ const BODY = [
 	[47, 45, 16],
 	[48, 46, 16]
 ];
-let count = 0;
-/* o: {step: 0 to 9, col, mood, sky: the round piece of evening sky behind it}. The box is 200 × 200; a small character is shown closer with `near` */
+/* o: {step: 0 to 9, col, mood}. The box is 200 × 200; a small character is shown closer with `near`. still: false lets it breathe (.alive) */
 export function spiritSVG({step = 1, col = BASE, mood = "awake", near = false, still = true}) {
-	const id = "sp" + ++count,
-		n = Math.max(0, Math.min(9, step)),
+	const n = Math.max(0, Math.min(9, step)),
 		[w, h, cy] = BODY[n],
 		up = cy - h,
 		sleep = !n || mood === "rest",
 		bright = !!n && mood === "bright",
-		c = n ? col : "#8d7fa6",
-		petal = c === "#ffa3c4" ? "#fff0cf" : "#ffbfcb",
-		pale = mix(c, "#ffffff", 0.62),
-		line = mix(c, INK, 0.42),
+		c = n ? col : "#8b97cf",
+		petal = c === "#ffa3c4" ? "#fff0cf" : "#ff9cbf",
+		pale = mix(c, "#ffffff", 0.6),
+		deep = mix(c, "#a5523a", 0.4),
 		/* a drop with a small tip while it is a seed, then round */
 		body =
 			n < 2
 				? `M0 ${up - 13}C7 ${up - 1} ${w} ${up + 9} ${w} ${cy + 2}C${w} ${cy + h * 0.72} ${w * 0.6} ${cy + h} 0 ${cy + h}S${-w} ${cy + h * 0.72} ${-w} ${cy + 2}C${-w} ${up + 9} -7 ${up - 1} 0 ${up - 13}Z`
 				: `M0 ${up}C${w * 0.66} ${up} ${w} ${cy - h * 0.42} ${w} ${cy + h * 0.16}C${w} ${cy + h * 0.76} ${w * 0.62} ${cy + h} 0 ${cy + h}S${-w} ${cy + h * 0.76} ${-w} ${cy + h * 0.16}C${-w} ${cy - h * 0.42} ${-w * 0.66} ${up} 0 ${up}Z`,
-		ex = w * 0.4,
-		ey = cy + h * 0.02,
-		er = 3.6 + w * 0.048,
-		eyes = sleep
-			? [-1, 1].map(s => `<path d="M${s * ex - er} ${ey}q${er} ${er * 1.1} ${er * 2} 0" ${LN}/>`).join("")
-			: bright
-				? [-1, 1].map(s => `<path d="M${s * ex - er * 1.05} ${ey + er * 0.5}q${er * 1.05} ${-er * 1.9} ${er * 2.1} 0" ${LN}/>`).join("")
-				: [-1, 1].map(s => `<ellipse class="eye" cx="${s * ex}" cy="${ey}" rx="${er * 0.92}" ry="${er * 1.18}" fill="${INK}"/><circle cx="${s * ex - er * 0.28}" cy="${ey - er * 0.45}" r="${er * 0.36}" fill="#fff"/>`).join(""),
-		my = ey + er * 1.7,
-		mouth = bright
-			? `<path d="M${-er * 1.05} ${my - 1}h${er * 2.1}q${-er * 0.1} ${er * 1.6} ${-er * 1.05} ${er * 1.6}t${-er * 1.05} ${-er * 1.6}Z" fill="#a8432f"/>`
-			: `<path d="M${-er * 0.75} ${my}q${er * 0.75} ${er * 0.75} ${er * 1.5} 0" ${LN}/>`,
-		cheeks = n
-			? [-1, 1].map(s => `<ellipse cx="${s * ex * 1.62}" cy="${ey + er * 1.55}" rx="${er * 1.05}" ry="${er * 0.68}" fill="#ff7f6e" opacity=".5"/>`).join("")
-			: "",
-		feet = n >= 3 ? [-1, 1].map(s => `<ellipse cx="${s * w * 0.36}" cy="${cy + h - 1}" rx="${w * 0.24}" ry="${w * 0.17}" fill="${mix(c, INK, 0.16)}" stroke="${line}" stroke-width="2.4"/>`).join("") : "",
-		/* arms: up in joy, otherwise at the side */
-		arms =
-			n >= 4
-				? [-1, 1]
-						.map(
-							s =>
-								`<ellipse cx="${s * (w + 1)}" cy="${cy + h * (bright ? -0.04 : 0.3)}" rx="${w * 0.15}" ry="${w * 0.27}" fill="${mix(c, "#ffffff", 0.16)}" stroke="${line}" stroke-width="2.4" transform="rotate(${s * (bright ? 48 : -24)} ${s * (w + 1)} ${cy + h * (bright ? -0.04 : 0.3)})"/>`
-						)
-						.join("")
-				: "",
-		stem = `<path d="M0 ${up + 4}q-1.4 -9 0 -${n === 2 ? 17 : 11}" stroke="${LEAF2}" stroke-width="4.6" stroke-linecap="round" fill="none"/>`,
-		head =
-			n < 2
-				? ""
-				: n === 2
-					? stem + leaf(1, up - 11, 52, 0.62)
-					: n === 3
-						? stem + leaf(-1, up - 5, -56, 0.78) + leaf(1, up - 5, 56, 0.78)
-						: n === 4
-							? stem + leaf(-1, up - 4, -66, 0.9) + leaf(1, up - 4, 66, 0.9) + leaf(0, up - 5, 0, 1)
-							: n === 5
-								? stem +
-									leaf(-1, up - 2, -72, 0.95) +
-									leaf(1, up - 2, 72, 0.95) +
-									`<path d="M0 ${up - 42}C15 ${up - 31} 17 ${up - 15} 0 ${up - 7}C-17 ${up - 15} -15 ${up - 31} 0 ${up - 42}Z" fill="${petal}" stroke="${mix(petal, INK, 0.22)}" stroke-width="2"/><path d="M0 ${up - 40}C5 ${up - 28} 5 ${up - 18} 0 ${up - 9}" stroke="${mix(petal, INK, 0.22)}" stroke-width="2" fill="none"/><path d="M-13 ${up - 17}Q-6 ${up - 5} 0 ${up - 5}T13 ${up - 17}Q6 ${up - 12} 0 ${up - 17}Q-6 ${up - 12} -13 ${up - 17}Z" fill="${LEAF2}"/>`
-								: n < 9
-									? stem + leaf(-2, up - 1, -76, 1) + leaf(2, up - 1, 76, 1) + flower(0, up - 15, 1.12, petal)
-									: leaf(-30, up + 13, -80, 0.8) + leaf(30, up + 13, 80, 0.8) + flower(-25, up + 4, 0.76, pale) + flower(25, up + 4, 0.76, pale) + flower(0, up - 10, 1.12, petal),
+		line = (d, col = INK) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f1(w * 0.082)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+		/* the face of ともる, as large as the body asks for */
+		q = w / 44,
+		ex = 15 * q,
+		face = two(s => (sleep ? line(`M${f1(s * ex - 6 * q)} ${cy}q${f1(6 * q)} ${f1(5 * q)} ${f1(12 * q)} 0`) : bright ? line(`M${f1(s * ex - 6 * q)} ${f1(cy + 3 * q)}q${f1(6 * q)} ${f1(-9 * q)} ${f1(12 * q)} 0`) : `<ellipse class="eye" cx="${f1(s * ex)}" cy="${cy}" rx="${f1(4.6 * q)}" ry="${f1(6.4 * q)}" fill="${INK}"/>`)) + (bright ? `<path d="M${f1(-8 * q)} ${f1(cy + 9 * q)}h${f1(16 * q)}a${f1(8 * q)} ${f1(9 * q)} 0 0 1${f1(-16 * q)} 0Z" fill="${INK}"/>` : line(`M${f1(-6 * q)} ${f1(cy + 11 * q)}q${f1(6 * q)} ${f1(6 * q)} ${f1(12 * q)} 0`)),
+		arm = cy + h * (bright ? -0.12 : 0.3),
+		limbs = (n > 2 ? two(s => `<ellipse cx="${s * w * 0.38}" cy="${cy + h - 1}" rx="${w * 0.25}" ry="${w * 0.17}" fill="${deep}"/>`) : "") + (n > 3 ? two(s => `<ellipse cx="${s * (w + 1)}" cy="${arm}" rx="${w * 0.15}" ry="${w * 0.29}" fill="${c}" transform="rotate(${s * (bright ? 48 : -24)} ${s * (w + 1)} ${arm})"/>`) : ""),
+		pair = (d, r, s, y = 5, c = LEAF) => two(k => at(k, up - y, k * r, s, d, c)),
+		head = [
+			"",
+			"",
+			at(0, up - 13, 48, 0.85, ROUND, LEAF),
+			pair(ROUND, 52, 1),
+			pair(POINT, 62, 1.05) + at(0, up - 3, 0, 1.15, POINT, LEAF2),
+			pair(POINT, 70, 1, 2) + `<path d="M0 ${up - 45}C17 ${up - 33} 18 ${up - 14} 0 ${up - 6}-18 ${up - 14}-17 ${up - 33} 0 ${up - 45}Z" fill="${petal}"/><path d="M-15 ${up - 21}Q-7 ${up - 19} 0 ${up - 27} 7 ${up - 19} 15 ${up - 21} 14 ${up - 5} 0 ${up - 3}-14 ${up - 5}-15 ${up - 21}Z" fill="${LEAF2}"/>`,
+			pair(POINT, 76, 1.1, 1) + flower(0, up - 15, 1.15, petal),
+			pair(POINT, 76, 1.1, 1) + flower(0, up - 15, 1.15, petal),
+			pair(POINT, 76, 1.1, 1) + flower(0, up - 15, 1.1, "#ffffff", true),
+			two(s => at(s * 30, up + 14, s * 80, 0.9, POINT, LEAF) + flower(s * 27, up + 4, 0.8, "#ffffff")) + flower(0, up - 10, 1.1, petal)
+		][n],
+		stem = n > 1 && n < 9 ? `<path d="M0 ${up + 4}v-${n === 2 ? 19 : 11}" stroke="${LEAF2}" stroke-width="5" stroke-linecap="round"/>` : "",
 		/* a skirt of leaves from the bud on */
-		skirt =
-			n >= 5
-				? [-0.8, 0.8, -0.42, 0.42, 0]
-						.map(
-							k =>
-								`<path transform="translate(${k * w} ${cy + h * (0.92 - Math.abs(k) * 0.34)}) rotate(${-k * 46}) scale(${w / 49})" d="M-15 -7Q0 -13 15 -7Q14 11 0 19Q-14 11 -15 -7Z" fill="${LEAF}" stroke="${LEAF2}" stroke-width="2.2" stroke-linejoin="round"/>`
-						)
-						.join("")
-				: "",
-		air = mix(c, "#d8f0ff", 0.55),
-		wings =
-			n < 7
-				? ""
-				: `<g class="wings">${[-1, 1].map(s => (n > 7 ? wing(s, w * 0.62, cy + 8, 34, 0.82, mix(air, c, 0.4)) : "") + wing(s, w * 0.66, cy - 4, n > 7 ? -6 : 6, n > 7 ? 1.05 : 0.78, air)).join("")}</g>`,
-		star = n >= 8 ? `<path transform="translate(0 ${cy + h * 1.02}) scale(.56)" d="M0 -14L4.2 -4.6L14 -4L6.4 2.4L9 12L0 6.6L-9 12L-6.4 2.4L-14 -4L-4.2 -4.6Z" fill="#fff3c4" stroke="#e0a63c" stroke-width="2.4" stroke-linejoin="round"/>` : "",
-		/* the last step: a ring of warm rays, like the sun on a wall */
-		sun = n === 9 ? `<g class="sun">${Array.from({length: 14}, (_, i) => `<path d="M-8 -72L0 -92L8 -72Z" fill="#ffc861" transform="translate(0 8) rotate(${(360 / 14) * i})"/>`).join("")}<circle cy="8" r="75" fill="#f6b955"/><circle cy="8" r="64" fill="#fbd07c"/></g>` : "",
-		r = Math.max(w, h),
-		/* the smaller it is, the closer it is looked at in a small picture; whatever flies around it stays inside the round frame */
+		skirt = n > 4 && !sleep ? [-0.8, 0.8, -0.42, 0.42, 0].map((k, i) => `<path transform="translate(${k * w} ${cy + h * (0.92 - Math.abs(k) * 0.34)}) rotate(${-k * 46}) scale(${w / 49})" d="M-15-7Q0-13 15-7 14 11 0 19-14 11-15-7Z" fill="${i < 2 || i > 3 ? LEAF : LEAF2}"/>`).join("") : "",
+		wings = n > 6 ? `<g class="wings">${two(s => (n > 7 ? at(s * w * 0.6, cy + 14, s * (bright ? 86 : 100), 0.8, WING, mix(c, "#ffffff", 0.35)) : "") + at(s * w * 0.6, cy + 2, s * ((n > 7 ? 60 : 68) - (bright ? 22 : 0)), n > 7 ? 1.05 : 0.95, WING, pale))}</g>` : "",
+		/* the last step sits in a large open flower, like the sun on a wall */
+		sun = n > 8 ? `<g fill="${SUN}">${Array.from({length: 12}, (_, i) => `<ellipse cy="-70" rx="17" ry="24" transform="translate(0 8) rotate(${i * 30})"/>`).join("")}</g><circle cy="8" r="66" fill="#ffe08a"/>` : "",
+		/* at rest: a leaf as a blanket, tucked in at both sides */
+		b = f1(cy + h * 0.6),
+		cover = sleep && n ? `<path d="M${-w - 5} ${b}Q0 ${cy + h * 0.3} ${w + 5} ${b}L${w + 7} ${cy + h * 0.8}Q${w + 2} ${cy + h + 5} ${w * 0.6} ${cy + h + 5}H${-w * 0.6}Q${-w - 2} ${cy + h + 5} ${-w - 7} ${cy + h * 0.8}Z" fill="${LEAF}"/>${line(`M0 ${f1(cy + h * 0.62)}V${f1(cy + h - 1)}M${f1(-w * 0.72)} ${f1(cy + h * 0.76)}l${f1(w * 0.16)} ${f1(h * 0.18)}M${f1(w * 0.72)} ${f1(cy + h * 0.76)}l${f1(-w * 0.16)} ${f1(h * 0.18)}`, LEAF2)}` : "",
+		/* joy: two short strokes at each side of the head, as beside ともる when it waves; whoever has wings lifts them */
+		joy = bright && n < 7 ? two(s => line(`M${f1(s * w * 0.98)} ${f1(up - 2)}l${f1(s * w * 0.15)} ${f1(-w * 0.17)}M${f1(s * w * 1.17)} ${f1(up + w * 0.26)}l${f1(s * w * 0.2)} ${f1(-w * 0.07)}`, SUN)) : "",
 		z = near ? [50, 50, 58, 67, 74, 78, 82, 95, 104, 104][n] : 100,
-		mid = near ? cy - (n < 2 ? 5 : n === 9 ? 8 : 16) : 0,
-		inside = (x, y, r) => {
-			const k = Math.min(1, (z * 0.84 - r) / Math.hypot(x, y - mid));
-			return [x * k, mid + (y - mid) * k];
-		},
-		bit = (x, y, r) => spark(...inside(x, y, r), r * (near ? z / 90 : 1)),
-		moon = inside(w + 24, up - 6, 12),
-		little =
-			(n > 7 && !bright
-				? bit(-78, -34, 7) + bit(80, -26, 6) + bit(-70, 50, 5) + bit(74, 54, 7)
-				: "") +
-			(bright
-				? bit(-w - 26, up + 2, 10) + bit(w + 26, up - 8, 12) + bit(w + 34, cy + 26, 7) + bit(-w - 32, cy + 34, 8)
-				: ""),
-		/* at rest: a leaf as a blanket and a small moon */
-		cover = sleep && n
-			? `<path d="M${-w - 9} ${cy + h * 0.52}Q0 ${cy + h * 0.2} ${w + 9} ${cy + h * 0.52}Q${w + 5} ${cy + h * 1.2} 0 ${cy + h * 1.24}T${-w - 9} ${cy + h * 0.52}Z" fill="${LEAF}" stroke="${LEAF2}" stroke-width="2.4"/><path d="M${-w + 2} ${cy + h * 0.72}Q0 ${cy + h * 0.52} ${w - 2} ${cy + h * 0.72}" stroke="${LEAF2}" stroke-width="2.4" stroke-linecap="round" fill="none"/><path transform="translate(${moon})" d="M4 -13A13 13 0 1 0 13 6A11 11 0 0 1 4 -13Z" fill="#fff0c2"/>`
-			: "";
-	return `<svg class="spr${still ? "" : " alive"}" viewBox="${-z} ${mid - z} ${z * 2} ${z * 2}" aria-hidden="true"><defs><radialGradient id="${id}a"><stop offset="0" stop-color="${c}" stop-opacity="${bright ? 0.95 : n ? 0.6 : 0.2}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><radialGradient id="${id}b" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${mix(c, "#ffffff", 0.72)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, "#d9743a", 0.32)}"/></radialGradient></defs><circle class="halo" cy="${cy}" r="${Math.min(r * (bright ? 2.3 : 1.9), near ? 999 : 99 - cy)}" fill="url(#${id}a)"/>${sun}<g class="bob">${wings}${feet}<path d="${body}" fill="url(#${id}b)" stroke="${line}" stroke-width="2.6"/>${skirt}${star}${arms}${head}${eyes}${mouth}${cheeks}${cover}</g><g class="twk">${little}</g></svg>`;
+		mid = near ? cy - (n < 2 ? 5 : n > 8 ? 8 : 16) : 0;
+	return `<svg class="spr${still ? "" : " alive"}" viewBox="${-z} ${mid - z} ${z * 2} ${z * 2}" aria-hidden="true">${sun}<g class="bob">${wings}${limbs}<path d="${body}" fill="${c}"/>${skirt}${stem}${head}${face}${cover}</g><g class="twk">${joy}</g></svg>`;
 }

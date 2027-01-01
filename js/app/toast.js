@@ -34,8 +34,15 @@ const Slot = {
 	/* all: whole panels and bars; otherwise only the things that can be pressed */
 	things(all) {
 		const d = [...document.querySelectorAll("dialog[open]")].pop(),
-			press = "button,input,select,textarea,a[href],summary";
-		if (d) return this.boxes(all ? [d] : d.querySelectorAll(press));
+			press = "button,input,select,textarea,a[href],summary,.wall,.stg-t";
+		/* in the closet the own figure is what one looks at: a message lies over the pictures below it, they move */
+		if (d)
+			return this.boxes([
+				...(all
+					? [d]
+					: [...d.querySelectorAll(press)].filter(e => !e.closest("#tabOther .wd-grid,[hidden]"))),
+				$("menu")
+			]);
 		if (curView !== "room")
 			return this.boxes(document.querySelectorAll(`header,#menu,#m-go,.sheetp,main :is(${press})`));
 		return this.boxes(
@@ -79,13 +86,13 @@ const Slot = {
 				Float.later();
 				return {x, y};
 			}
-		/* everything is taken: over a panel then, where it covers the least that can be pressed: in the middle or, beside the ✕ of a head, at an edge */
+		/* everything is taken: over a panel then, where it covers the least that can be pressed or looked at: in the middle or, beside the ✕ of a head, at an edge */
 		const B = this.things(false);
 		if (el === $("toast")) delete el.dataset.low;
 		let best = {x, y: low, over: true},
 			least = Infinity;
 		for (const x2 of [x, this.EDGE, innerWidth - this.EDGE - w]) {
-			const T = B.filter(r => r.left < x2 + w + 2 && r.right > x2 - 2);
+			const T = B.filter(r => r.left < x2 + w - 8 && r.right > x2 + 8);
 			for (let y = low; y >= this.EDGE && least > 0; y -= 4) {
 				const c = T.reduce(
 					(a, r) => a + Math.max(0, Math.min(y + h + 2, r.bottom) - Math.max(y - 2, r.top)),
@@ -109,7 +116,8 @@ const Slot = {
 			r = document.createRange();
 		r.selectNodeContents(el);
 		const w = Math.min(
-			el.offsetWidth,
+			/* offsetWidth is rounded down: half a point less, and the last word falls into a new line */
+			el.offsetWidth + 1,
 			Math.ceil(r.getBoundingClientRect().width) +
 				["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce(
 					(a, k) => a + parseFloat(c[k]),

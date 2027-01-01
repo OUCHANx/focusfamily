@@ -184,11 +184,16 @@ const thumb = k => `<img class="thumb" src="${esc(asset(`assets/items/${k}.png`)
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
 const SHOP_NEW = new Set(["gazebo", "treehouse", "beacon"]),
-	SHOP_TONE = {nature: "mint", furn: "sun", light: "lilac", build: "sky"};
+	/* a price from here on is a goal of weeks: the thing gets a shelf of its own and shows how far it is */
+	FAR = 1500,
+	shelfItem = k => {
+		const pr = CATALOG[k][0],
+			can = MC.akari >= pr,
+			own = MC.inv[k] || 0,
+			far = pr >= FAR;
+		return `<div class="sc${can ? "" : " poor"}${far ? " far" : ""}"><div class="wd-p">${thumb(k)}</div>${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}<b>${esc(itemName(k))}${own ? ` <i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}</b>${far && !can ? UI.bar(MC.akari / pr, itemName(k)) : ""}<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${UI.price(pr)}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`;
+	};
 function renderShopGrid() {
-	const ks = Object.keys(CATALOG).filter(
-		k => !SHOP_OUT.has(k) && (shopCat === "all" || catOf(k) === shopCat)
-	);
 	$("coinNote").hidden = !MC.coinIn;
 	$("coinNote").textContent = t("coinIn", {n: (MC.coinIn || 0).toLocaleString()});
 	$("shopCats").innerHTML = ["all", ...Object.keys(SHOP_CAT)]
@@ -197,13 +202,18 @@ function renderShopGrid() {
 				`<button type="button" class="u-chip" data-cat2="${c}" aria-pressed="${shopCat === c}">${esc(t("shopCat_" + c))}</button>`
 		)
 		.join("");
-	$("shopGrid").innerHTML = ks
-		.map(k => {
-			const pr = CATALOG[k][0],
-				can = MC.akari >= pr,
-				own = MC.inv[k] || 0;
-			return `<div class="sc${can ? "" : " poor"}"><div class="wd-p" data-tone="${SHOP_TONE[catOf(k)]}">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${UI.price(pr)}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`;
-		})
+	/* すべて: every kind with its name, on its own shelves */
+	$("shopGrid").innerHTML = Object.keys(SHOP_CAT)
+		.filter(c => shopCat === "all" || c === shopCat)
+		.map(
+			c =>
+				`<section class="shs" data-c="${c}">${shopCat === "all" ? `<h3>${esc(t("shopCat_" + c))}</h3>` : ""}<div class="wd-grid">${Object.keys(
+					CATALOG
+				)
+					.filter(k => !SHOP_OUT.has(k) && catOf(k) === c)
+					.map(shelfItem)
+					.join("")}</div></section>`
+		)
 		.join("");
 }
 function openShop() {

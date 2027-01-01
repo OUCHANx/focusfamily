@@ -2,9 +2,9 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./speaker.js";
 import {I18N} from "./words.js";
-import {$, esc, isUp, keepFocus, oneMain} from "./base.js";
+import {$, asset, esc, isUp, keepFocus, oneMain} from "./base.js";
 import {store} from "./store.js";
-import {AVX, HCC, P, SKC, hash, now, setP, t} from "./prefs.js";
+import {AVX, HCC, P, hash, now, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {track} from "./records.js";
 import {S, setupOpen} from "./clock.js";
@@ -31,10 +31,10 @@ import {txPrev} from "./settings.js";
 import {autoName} from "./creator.js";
 import {Start} from "./hello.js";
 import * as AVM from "../avatar.js";
-import {faceSVG, studio} from "../faces.js";
+import {studio} from "../faces.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
-export {Invite, Faces, lookJob, faceOf, myFace, Friends};
+export {Invite, Faces, lookJob, nearPhoto, portrait, faceOf, myFace, myPortrait, portraitOf, Friends};
 /* ---- end of links ---- */
 /* an invitation: the phone's own share sheet with a sentence and the link; without one both are copied */
 Object.assign(I18N.ja, {
@@ -96,52 +96,74 @@ document.addEventListener(
 	e => e.target.matches?.(".qrbox") && e.target.open && Invite.draw(e.target),
 	true
 );
-/* the small pictures of people (js/faces.js). On a visit that has shown no 3D picture yet, and on a phone that saves its strength, the drawn face stays: nothing is loaded for a list of friends */
+/* the small pictures of people (js/faces.js). On a visit that has shown no 3D picture yet, and on a phone that saves its strength, the photograph of a first look stays: nothing is loaded for a list of friends. One portrait (その他, 設定, the card of a person) is made on every phone that has shown 3D: its files are there already */
 const Faces = studio({
 	three: () => three(),
 	parts: look => peopleParts(look),
-	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open),
+	off: own =>
+		!!No3D.why || (!own && Quality.low()) || !(Faces.now || seen3D.size || $("shop").open || $("cc").open),
 	wait: () => $("shop").open || $("cc").open || !$("friends").hidden
 });
 /* what somebody with these choices (js/avatar.js) looks like, for Faces.pic: a = AVX() is the student */
-const lookJob = (a, view = "bust", smp = false) => {
-	const v = AVM.legacy(a),
-		/* the drawn face of a 見本 person is as pale as the figure (paler in js/chibi.js) */
-		k = (c, n) =>
-			smp && /^#[\da-f]{6}$/i.test(c)
-				? "#" +
-					[1, 3, 5]
-						.map(i =>
-							Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - n) + 240 * n)
-								.toString(16)
-								.padStart(2, "0")
-						)
-						.join("")
-				: c;
-	return [
-		view + (smp ? "s" : "") + JSON.stringify(a),
-		() => ({view, look: CH => (smp ? CH.paler : x => x)(AVM.lookOf(CH, a))}),
-		faceSVG({
-			hair: v.hair,
-			skin: k(SKC(v.skin), 0.2),
-			hairC: k(HCC(v.hc), 0.5),
-			cloth: k(AVM.outfitOf(a).cloth, 0.4)
-		})
-	];
-};
+const lookJob = (a, view = "bust", smp = false) => [
+	view + (smp ? "s" : "") + JSON.stringify(a),
+	() => ({view, look: CH => (smp ? CH.paler : x => x)(AVM.lookOf(CH, a))})
+];
 /* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms.
    A friend whose home one may visit shows the real figure there, and so here too */
-const faceOf = (who, color, smp) =>
-	Faces.pic(
-		...lookJob(
-			(!smp && Visit.lookAs(who)) ||
-				AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
-			"bust",
-			smp
-		)
+const lookOfOther = (who, color, smp) =>
+	(!smp && Visit.lookAs(who)) ||
+	AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : "");
+/* the photographs of the first looks (assets/skins/me_1 …, tools/skinshots.mjs), the one most like this look first. Where nobody has this hair the look itself chooses, so that two people do not get the same */
+const alike = a => {
+	const v = AVM.normalize(a),
+		n = AVM.STARTS.length,
+		h = hash(JSON.stringify(v)) % n,
+		like = s =>
+			(s.hair?.id === v.hair?.id ? 8 : 0) +
+			(s.hair?.color === v.hair?.color ? 2 : 0) -
+			Math.abs(s.skin - v.skin) / 2;
+	return AVM.STARTS.map((s, i) => [like(AVM.normalize(s)), i, (i + h) % n])
+		.sort((x, y) => Math.max(y[0], 6) - Math.max(x[0], 6) || x[2] - y[2])
+		.map(x => x[1]);
+};
+/* friends differ as long as enough photographs fit the colour of their hair. The same friends get the same ones every time, and a new friend takes none away while the page is open */
+const taken = new Map();
+const photoOf = (who, a) => {
+	const key = (h, v) => h + JSON.stringify(v.hair),
+		mine = key(who, a);
+	if (!taken.has(mine)) {
+		const all = Friends.list
+				.map(f => [f.handle, f.handle === who ? a : lookOfOther(f.handle, f.color)])
+				.sort((x, y) => hash(x[0]) - hash(y[0])),
+			keys = all.map(x => key(...x)),
+			used = i => keys.filter(k => taken.get(k) === i).length;
+		all.forEach(([, v], n) => {
+			if (taken.has(keys[n])) return;
+			const order = alike(v),
+				fit = order.filter(i => AVM.likeHair(HCC(AVM.STARTS[i].hair.color), HCC(v.hair.color ?? 0)));
+			taken.set(keys[n], (fit.length ? fit : order).sort((x, y) => used(x) - used(y))[0]);
+		});
+	}
+	return taken.get(mine) ?? alike(a)[0];
+};
+const nearPhoto = (a, who) => asset(`assets/skins/me_${(who ? photoOf(who, a) : alike(a)[0]) + 1}.webp`);
+/* a portrait for an arched window, the same everywhere: 設定, friends, invitations. A photograph stands there until the real one is made, and where 3D cannot be drawn */
+const portrait = (a, smp = false, own = false, who = "") => {
+	const [key, job] = lookJob(a, "me", smp);
+	return Faces.pic(
+		key,
+		job,
+		`<img src="${esc(nearPhoto(a, who))}" alt="" width="240" height="288" decoding="async">`,
+		own
 	);
-const myFace = () => Faces.pic(...lookJob(AVX()));
-const frHead = (k = "frTitle") => UI.sheetHead(t(k), "friends", {tag: "h3", scene: "friends"});
+};
+const faceOf = (who, color, smp) => portrait(lookOfOther(who, color, smp), smp, false, who);
+const myFace = () => portrait(AVX(), false, true);
+/* one large portrait (a card, a page) */
+const myPortrait = myFace;
+const portraitOf = (who, color, smp) => portrait(lookOfOther(who, color, smp), smp, true);
+const frHead = (k = "frTitle") => UI.sheetHead(t(k), "", {tag: "h3"});
 const Friends = {
 	handle: store.get("handle", ""),
 	invited: 0,
@@ -493,6 +515,8 @@ const Friends = {
 		/* no connection: the way back, and the own invitation if there is one */
 		if (Presence.lost) {
 			el.innerHTML = `${frHead()}${UI.say(Net.why("frOff"), {mood: "sleep"})}${Net.again()}${this.handle && !Presence.left ? this.card(true) : ""}`;
+			/* one yellow button: the way back */
+			el.querySelector(".fr-inv .main")?.classList.remove("main");
 			return;
 		}
 		/* the first time: the month of birth, asked without saying what the answer changes. It can wait */
@@ -534,7 +558,7 @@ const Friends = {
 						rec.map(f =>
 							this.row(
 								f,
-								b("ok", f, "frAccept", "btn main") +
+								b("ok", f, "frAccept", "btn") +
 									b("no", f, "frDecline", "btn") +
 									b("block", f, "frBlock", "btn quiet"),
 								"@" + f.handle,
@@ -607,7 +631,6 @@ const Friends = {
 	page(fr, sent, stop, open) {
 		if (!fr.length)
 			return (
-				UI.say(t("frNone"), {mood: "wave"}) +
 				Circle.pmHtml([], stop) +
 				Circle.invHtml() +
 				this.findHtml(stop, open) +
@@ -663,7 +686,7 @@ const Friends = {
 	plan({title, at, min, map, by, live, acts, span, cls = ""}) {
 		const x = new Date(at),
 			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
-		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${esc(min)}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
+		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${esc(min)}分`}</small><small>${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {

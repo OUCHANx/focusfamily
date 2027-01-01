@@ -45,7 +45,11 @@ const come = async (avatar, o = {}) => {
 	await v.p.goto(srv.url + "?ff-test");
 	await v.until(() => window.__ff && document.querySelector("canvas, #no3d"), null, 60e3, "the app stands");
 	await v.p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close()));
-	v.saved = () => v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
+	/* a page that was busy for five seconds writes a moment later (store.awake) */
+	v.saved = async () => {
+		await wait(1500);
+		return v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
+	};
 	v.press = sel => v.p.evaluate(s => {
 			const e = document.querySelector(s);
 			if (!e) throw new Error("not there: " + s);

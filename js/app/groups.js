@@ -23,7 +23,6 @@ import * as FR from "../friends.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
 import {sceneSVG} from "../scene.js";
-import {tomoruSVG} from "../tomoru.js";
 export {PLAN_WORDS, Groups, wayPic};
 /* ---- end of links ---- */
 /* ---------- groups (schema10.sql): make one, invite with a 6-letter code, plan study times together ---------- */
@@ -679,24 +678,11 @@ Object.assign(I18N.ja, {
 	grp_err_no: "このグループのメンバーではありません"
 });
 for (const el of document.querySelectorAll("[data-ic]")) el.innerHTML = ic(el.dataset.ic);
-/* the picture while a place is being made: the town, or the house one goes to */
+/* the picture while a place is being made: the street of the town, the house one goes to in the middle and ともる on its roof */
 const wayPic = (el, id) => {
-	el.querySelector(".scene").innerHTML = sceneSVG(id);
-	el.querySelector(".ld-tm").innerHTML = tomoruSVG("happy");
+	el.querySelector(".scene").innerHTML = sceneSVG(id, true);
 };
-/* a drawn world is put into its place when that place is first seen: a closed sheet costs nothing */
 {
-	const io = new IntersectionObserver(
-		es => {
-			for (const {target: el, isIntersecting: on} of es)
-				if (on) {
-					io.unobserve(el);
-					el.innerHTML = sceneSVG(el.dataset.scene);
-				}
-		},
-		{rootMargin: "200px"}
-	);
-	for (const el of document.querySelectorAll("[data-scene]:not(#hdScene)")) io.observe(el);
 	/* the title of a page gets paper behind it as soon as the first card reaches it */
 	new IntersectionObserver(([e]) => $("hd").classList.toggle("stuck", !e.isIntersecting), {
 		rootMargin: "-80px 0px 0px 0px"

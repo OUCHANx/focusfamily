@@ -139,6 +139,8 @@ function glHost(THREE, light) {
 	let lostT = 0;
 	r.domElement.addEventListener("webglcontextlost", () => {
 		h.losses++;
+		/* a canvas without its context is a white field with the sign for a broken picture: until it is back the sky of the page stands there */
+		r.domElement.style.visibility = "hidden";
 		clearTimeout(lostT);
 		lostT = setTimeout(() => {
 			if (GL3 !== h) return;
@@ -149,6 +151,7 @@ function glHost(THREE, light) {
 	});
 	r.domElement.addEventListener("webglcontextrestored", () => {
 		clearTimeout(lostT);
+		r.domElement.style.visibility = "";
 		/* a picture that was cut off half-way leaves these two behind */
 		r.autoClear = true;
 		r.setRenderTarget(null);

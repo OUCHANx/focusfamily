@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-m+y2Vcdvy4vtt10sInPvavOEUjy6my/Sr3wBOVyRt84=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-UF7eTcCW3eOYLMEC/zXNC3c3pPuZDq+8LXhaJ/PV2bw=' 'sha256-FZ2uJ7bqTlvmYiTRntZzlZ3KKTnwfCKWYiVS6UWSP/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-SqN5m5TBpwU/Y/yC/gv4bSjF3dG4A0QrFKuFcmOTJLM=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-JyCPI2vdSRaoCSxlOGpoHaZUULxXILY/gAy1s7ErPtM=' 'sha256-FZ2uJ7bqTlvmYiTRntZzlZ3KKTnwfCKWYiVS6UWSP/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -67,64 +67,75 @@ if (!document.createElement("dialog").showModal || ![].at) {
 }
 </script>
 <style>
-/* The first picture, before js/app/app.css is there: the sky, the meadow and the words of #loading, which takes over then. On a slow line it is seen at once, and when that
+/* The first picture, before js/app/app.css is there: the sky, the ground and the words of #loading, which takes over then. On a slow line it is seen at once, and when that
    sheet does not come at all, the line with 「開き直す」 stands on it. The colours are the ones of the sheet (tools/csscheck.mjs compares them); where() lets the sheet win */
 :root{
-	--bg:#e6f0ff;
-	--ink:#26305f;
-	--sc-sky1:#a3d8ff;
-	--sc-sky2:#e6f5ff;
+	--bg:#fff;
+	--ink:#1a2148;
 	--sc-grass:#92d876;
-	--sc-grass2:#7cc863}
+	--sky1:#a9d3f7;
+	--sky2:#c3e1fa;
+	--sky3:#d9ecfc}
 :root[data-theme=sakura]{
-	--bg:#ffeaf2;
-	--ink:#4a2440;
-	--sc-sky1:#ffc2da;
-	--sc-sky2:#fff0f3}
+	--bg:#fff;
+	--ink:#45173a;
+	--sky1:#f7c2d8;
+	--sky2:#fad3e3;
+	--sky3:#fce2ec}
 :root[data-theme=lavender]{
-	--bg:#f0ecff;
-	--ink:#35285f;
-	--sc-sky1:#c5b8ff;
-	--sc-sky2:#f3eeff}
+	--bg:#fff;
+	--ink:#2a1d57;
+	--sky1:#cdc2f8;
+	--sky2:#dad2fb;
+	--sky3:#e7e1fc}
 :root[data-theme=mint]{
-	--bg:#e3f8f0;
-	--ink:#173f3a;
-	--sc-sky1:#a6e6e4;
-	--sc-sky2:#eefbf3}
+	--bg:#fff;
+	--ink:#0f3533;
+	--sky1:#a5dfd2;
+	--sky2:#bdeadf;
+	--sky3:#d3f2ea}
 :root[data-night]{
-	--bg:#141b45;
-	--ink:#fff;
-	--sc-sky1:#151c50;
-	--sc-sky2:#3c4b9a;
+	--bg:#11173a;
+	--ink:#f4f2ea;
 	--sc-grass:#3c7a7c;
-	--sc-grass2:#33696c}
+	--sky1:#141b4a;
+	--sky2:#1c2660;
+	--sky3:#363a83}
 :root[data-night][data-theme=sakura]{
-	--bg:#331431;
-	--sc-sky1:#341238;
-	--sc-sky2:#8a3f74}
+	--ink:#fbf0f2;
+	--bg:#2b0f29;
+	--sky1:#341030;
+	--sky2:#491a43;
+	--sky3:#642a59}
 :root[data-night][data-theme=lavender]{
-	--bg:#221a4c;
-	--sc-sky1:#1f1550;
-	--sc-sky2:#5a47a3}
+	--ink:#f4f1fb;
+	--bg:#1b1440;
+	--sky1:#211650;
+	--sky2:#2f2268;
+	--sky3:#413184}
 :root[data-night][data-theme=mint]{
-	--bg:#0c2f30;
-	--sc-sky1:#082c38;
-	--sc-sky2:#2c6f73}
+	--ink:#eef6f0;
+	--bg:#0a2627;
+	--sky1:#0a2d33;
+	--sky2:#114046;
+	--sky3:#1b565a}
 :where(body){
 	margin:0;
 	color:var(--ink);
 	font:500 1rem/1.6 "Hiragino Maru Gothic ProN",sans-serif
 }
 #first{
-	--land:30%;
+	--land:max(20%,170px);
+	--street:clamp(150px,26vh,280px);
 	position:fixed;
 	inset:0;
 	z-index:9;
-	background:radial-gradient(60% 24% at 4% 102%,var(--sc-grass) 99%,transparent) no-repeat,radial-gradient(70% 26% at 98% 100%,var(--sc-grass) 99%,transparent) no-repeat,linear-gradient(var(--sc-sky1),var(--sc-sky2) calc(100% - var(--land)),var(--sc-grass2) 0)
+	color:var(--ink);
+	background:linear-gradient(var(--sc-grass),var(--sc-grass)) bottom/100% var(--land) no-repeat,linear-gradient(var(--sky3),var(--sky3)) bottom/100% calc(var(--land) + var(--street)*.62) no-repeat,linear-gradient(var(--sky2),var(--sky2)) bottom/100% calc(var(--land) + var(--street)) no-repeat,var(--sky1)
 }
 #first p{
 	position:absolute;
-	inset:auto 16px calc(var(--land) + clamp(140px,24vh,260px) + 12px);
+	inset:auto 16px calc(var(--land) + var(--street) + 12px);
 	margin:0;
 	text-align:center;
 	font-size:1.125rem;
@@ -132,7 +143,8 @@ if (!document.createElement("dialog").showModal || ![].at) {
 }
 @media (max-height:499.98px){
 	#first{
-		--land:22%}
+		--land:16%;
+		--street:120px}
 }
 /* the words for a browser that is too old (the script above). Four sides: inset is younger than such a browser */
 #tooold{
@@ -166,7 +178,7 @@ if (!document.createElement("dialog").showModal || ![].at) {
 	padding:12px 16px;
 	border-radius:16px;
 	background:#fff;
-	color:#26305f
+	color:#1a2148
 }
 :where(#errline b,#errline span){
 	display:block
@@ -196,7 +208,7 @@ if (!document.createElement("dialog").showModal || ![].at) {
 	padding:0 20px;
 	border:0;
 	border-radius:22px;
-	background:#1c6fe0;
+	background:#1f2b6b;
 	color:#fff;
 	font-size:1rem;
 	font-weight:700;
@@ -207,7 +219,7 @@ if (!document.createElement("dialog").showModal || ![].at) {
 <link rel="stylesheet" href="assets/fonts/ff-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
-const APP_VER = "2026.12.31";
+const APP_VER = "2027.01.02";
 /* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
    This stands before everything else, so that it also works when the rest of the script does not start. */
 const Oops = {
@@ -462,117 +474,122 @@ const Letters = {
 };
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/app/app.css": "f33cb1",
+	"js/app/app.css": "59ad80",
 	"js/app/backup.js": "19c4c3",
-	"js/app/bar.js": "f97582",
-	"js/app/base.js": "ab5f8a",
-	"js/app/boot.js": "b01f77",
+	"js/app/bar.js": "3583f2",
+	"js/app/base.js": "a63791",
+	"js/app/boot.js": "1f99d6",
 	"js/app/buy.js": "79a73f",
-	"js/app/calm.js": "c75673",
-	"js/app/chat.js": "493c75",
-	"js/app/circle.js": "a8ffab",
+	"js/app/calm.js": "9da1c0",
+	"js/app/chat.js": "0ab496",
+	"js/app/circle.js": "aac80f",
 	"js/app/clock.js": "ed4307",
-	"js/app/closet.js": "888407",
-	"js/app/coach.js": "0e6154",
-	"js/app/creator.js": "f2652d",
-	"js/app/exam.js": "ac8b4d",
+	"js/app/closet.js": "aab8d8",
+	"js/app/coach.js": "99e9e3",
+	"js/app/creator.js": "64fa6b",
+	"js/app/exam.js": "7a042a",
 	"js/app/files3d.js": "128e3b",
-	"js/app/friends.js": "53035e",
+	"js/app/friends.js": "628a75",
 	"js/app/go.js": "89bdb4",
-	"js/app/groups.js": "4c58d3",
-	"js/app/guests.js": "47731e",
-	"js/app/hello.js": "00b41d",
+	"js/app/groups.js": "ef552b",
+	"js/app/guests.js": "81ea0f",
+	"js/app/hello.js": "63bbae",
 	"js/app/install.js": "091598",
 	"js/app/lock.js": "53b749",
-	"js/app/log.js": "0a6cc8",
-	"js/app/look.js": "482516",
-	"js/app/map3d.js": "26a2c7",
+	"js/app/log.js": "96f47b",
+	"js/app/look.js": "493441",
+	"js/app/map3d.js": "119d2e",
 	"js/app/move.js": "d5b80a",
 	"js/app/music.js": "e254fc",
 	"js/app/myhome.js": "01606b",
 	"js/app/net.js": "8e537d",
-	"js/app/panel.js": "527e87",
+	"js/app/panel.js": "0987e3",
 	"js/app/people.js": "059572",
-	"js/app/pictures.js": "d68e6a",
-	"js/app/places.js": "b89d3d",
-	"js/app/plans.js": "cc94ae",
+	"js/app/pictures.js": "c40c8f",
+	"js/app/places.js": "939c9f",
+	"js/app/plans.js": "b34c11",
 	"js/app/prefs.js": "10c73e",
 	"js/app/presence.js": "cf6673",
-	"js/app/profile.js": "f813ea",
-	"js/app/quests.js": "d73c7e",
+	"js/app/profile.js": "30afd4",
+	"js/app/quests.js": "b5e430",
 	"js/app/records.js": "52abb3",
-	"js/app/reward.js": "afdbe6",
-	"js/app/road.js": "54738e",
-	"js/app/room-bloom.js": "659a0e",
+	"js/app/reward.js": "fe2ae9",
+	"js/app/road.js": "af8316",
+	"js/app/room-bloom.js": "779bdd",
 	"js/app/room-cafe.js": "9e87c9",
 	"js/app/room-class.js": "67831b",
-	"js/app/room-grand.js": "fa18c8",
+	"js/app/room-grand.js": "00ddc7",
 	"js/app/room-green.js": "45a002",
-	"js/app/room-light.js": "0c1217",
+	"js/app/room-light.js": "03258e",
 	"js/app/room-night.js": "61e5ad",
-	"js/app/room-obs.js": "1fc0aa",
+	"js/app/room-obs.js": "e61719",
 	"js/app/room-roof.js": "a0eb89",
-	"js/app/room-train.js": "502ded",
+	"js/app/room-train.js": "4434d1",
 	"js/app/room-wa.js": "7bc27d",
 	"js/app/room.js": "e5361f",
-	"js/app/roomkit.js": "15f440",
+	"js/app/roomkit.js": "2f38cc",
 	"js/app/safe.js": "34385a",
-	"js/app/scene3d.js": "6e060f",
+	"js/app/scene3d.js": "4b9d7a",
 	"js/app/seating.js": "d102e0",
 	"js/app/seats.js": "9cc39b",
-	"js/app/settings.js": "ddfc3f",
-	"js/app/shop.js": "57f027",
-	"js/app/speaker.js": "2b648a",
+	"js/app/settings.js": "0e3724",
+	"js/app/shop.js": "2759d1",
+	"js/app/speaker.js": "73f92e",
 	"js/app/store.js": "4bb599",
-	"js/app/timer.js": "7e50f8",
-	"js/app/timerview.js": "4eac19",
-	"js/app/toast.js": "2d1d95",
-	"js/app/today.js": "5432c4",
+	"js/app/timer.js": "0d2468",
+	"js/app/timerview.js": "8b3274",
+	"js/app/toast.js": "aa390d",
+	"js/app/today.js": "f83d31",
 	"js/app/todo.js": "3ba40e",
-	"js/app/together.js": "9ab548",
-	"js/app/town.js": "31c026",
+	"js/app/together.js": "784f37",
+	"js/app/town.js": "e9fd86",
 	"js/app/village.js": "e33395",
 	"js/app/visit.js": "f96be6",
-	"js/app/words.js": "5f0e4a",
-	"js/avatar.js": "c04cba",
+	"js/app/words.js": "2b10ac",
+	"js/avatar.js": "e11e8c",
 	"js/chairs.js": "73adf2",
-	"js/chibi.js": "f1a804",
+	"js/chibi.js": "331330",
 	"js/colours.js": "413dfb",
 	"js/day.js": "208db8",
-	"js/faces.js": "094950",
+	"js/faces.js": "c113ab",
+	"js/floor.js": "c755d0",
 	"js/folk.js": "ed9c3e",
 	"js/friends.js": "41007d",
 	"js/fx.js": "416501",
 	"js/ground.js": "38a6be",
-	"js/icons.js": "97681a",
-	"js/journey.js": "21c330",
-	"js/letters.js": "4a102c",
+	"js/icons.js": "12d281",
+	"js/journey.js": "c48dba",
+	"js/lens.js": "9df90b",
+	"js/letters.js": "053931",
 	"js/log.js": "fedf27",
+	"js/marks.js": "0e0f95",
 	"js/meadow.js": "119584",
 	"js/nature.js": "006311",
-	"js/paint.js": "cdaeb0",
-	"js/parts.js": "e56d65",
-	"js/people/bones.js": "0fb219",
+	"js/paint.js": "df2368",
+	"js/parts.js": "7bf056",
+	"js/people/bones.js": "b0974a",
 	"js/people/desk.js": "121913",
 	"js/people/face.js": "71680c",
 	"js/people/hands.js": "70e31c",
-	"js/people/look.js": "27e444",
+	"js/people/look.js": "535bad",
 	"js/people/plain.js": "00513d",
-	"js/people/poses.js": "1a71c4",
+	"js/people/poses.js": "4ed234",
 	"js/people/straps.js": "43f723",
-	"js/people/touch.js": "23a805",
+	"js/people/touch.js": "9118f9",
 	"js/plan.js": "86050b",
 	"js/qr.js": "699684",
 	"js/quests.js": "829e74",
-	"js/scene.js": "c08a00",
-	"js/share.js": "7fb29c",
+	"js/scene.js": "1c9215",
+	"js/share.js": "29e560",
+	"js/sight.js": "652ecb",
 	"js/sky.js": "905d79",
-	"js/stamps.js": "192be9",
+	"js/stamps.js": "07fcd7",
 	"js/story.js": "aa0315",
-	"js/tomoru.js": "357e96",
+	"js/tomoru.js": "4429d9",
 	"js/toon.js": "8d973f",
-	"js/week.js": "ad5e2b",
-	"js/world.js": "706fc2",
+	"js/week.js": "9032ed",
+	"js/windows.js": "4c1fea",
+	"js/world.js": "15ff9a",
 	"assets/bld/library.glb": "624070",
 	"assets/folk/back_bag.glb": "1f529d",
 	"assets/folk/back_cape.glb": "f46df5",
@@ -582,22 +599,22 @@ const FILES = {
 	"assets/folk/back_wings.glb": "697466",
 	"assets/folk/glasses_round.glb": "978db9",
 	"assets/folk/glasses_star.glb": "c056ab",
-	"assets/folk/hair0.glb": "0f6e7c",
-	"assets/folk/hair1.glb": "de82cb",
-	"assets/folk/hair10.glb": "8efd3b",
-	"assets/folk/hair11.glb": "a8b0da",
-	"assets/folk/hair12.glb": "aab6c0",
-	"assets/folk/hair13.glb": "c382e5",
-	"assets/folk/hair14.glb": "9301d8",
-	"assets/folk/hair15.glb": "5ecd7d",
-	"assets/folk/hair2.glb": "8f0954",
-	"assets/folk/hair3.glb": "24d7d5",
-	"assets/folk/hair4.glb": "3eace9",
-	"assets/folk/hair5.glb": "f84914",
-	"assets/folk/hair6.glb": "d07dbf",
-	"assets/folk/hair7.glb": "08c111",
-	"assets/folk/hair8.glb": "56edaf",
-	"assets/folk/hair9.glb": "9757a8",
+	"assets/folk/hair0.glb": "5f43c3",
+	"assets/folk/hair1.glb": "3f6594",
+	"assets/folk/hair10.glb": "5ed29a",
+	"assets/folk/hair11.glb": "1f34bc",
+	"assets/folk/hair12.glb": "08d3d6",
+	"assets/folk/hair13.glb": "466dd3",
+	"assets/folk/hair14.glb": "2582f9",
+	"assets/folk/hair15.glb": "679aec",
+	"assets/folk/hair2.glb": "975753",
+	"assets/folk/hair3.glb": "5264b1",
+	"assets/folk/hair4.glb": "a69f3d",
+	"assets/folk/hair5.glb": "c0564d",
+	"assets/folk/hair6.glb": "b5264e",
+	"assets/folk/hair7.glb": "937435",
+	"assets/folk/hair8.glb": "98afc4",
+	"assets/folk/hair9.glb": "7c2007",
 	"assets/folk/hat_beret.glb": "c82524",
 	"assets/folk/hat_bucket.glb": "2c60c8",
 	"assets/folk/hat_cap.glb": "4a88f7",
@@ -631,7 +648,7 @@ const FILES = {
 	"assets/folk/pants_space.glb": "bfa9af",
 	"assets/folk/pin_beads.glb": "4c7169",
 	"assets/folk/pin_bows.glb": "637795",
-	"assets/folk/pin_earrings.glb": "128a30",
+	"assets/folk/pin_earrings.glb": "c514e9",
 	"assets/folk/pin_halfbow.glb": "c14c90",
 	"assets/folk/pin_ribbon.glb": "c3bbe1",
 	"assets/folk/pin_scrunchie.glb": "34fd24",
@@ -664,7 +681,7 @@ const FILES = {
 	"assets/folk/top_track.glb": "df556d",
 	"assets/folk/top_varsity.glb": "6d02dc",
 	"assets/folk/top_vest.glb": "43479d",
-	"assets/folk.glb": "d76ecd",
+	"assets/folk.glb": "318521",
 	"assets/home.glb": "50216f",
 	"assets/houses.glb": "950de9",
 	"assets/items/armchair.png": "d0d1c8",
@@ -702,10 +719,10 @@ const FILES = {
 	"assets/items/watertower.png": "9a7ac0",
 	"assets/kaykit.glb": "6cb78c",
 	"assets/kit.glb": "4c832c",
-	"assets/pages/room.webp": "c2eeb1",
-	"assets/pages/town-night.webp": "f3c2a7",
-	"assets/pages/town.webp": "9d6106",
-	"assets/pages/week.webp": "d379d0",
+	"assets/pages/room.webp": "4b8328",
+	"assets/pages/town-night.webp": "a44a27",
+	"assets/pages/town.webp": "b48dc5",
+	"assets/pages/week.webp": "df140f",
 	"assets/plaza.glb": "d0dd6e",
 	"assets/plaza.json": "441e97",
 	"assets/props.glb": "760e4e",
@@ -713,6 +730,14 @@ const FILES = {
 	"assets/skins/campus.webp": "249e4d",
 	"assets/skins/forest.webp": "1e1905",
 	"assets/skins/kitty.webp": "350555",
+	"assets/skins/me_1.webp": "a3e8c8",
+	"assets/skins/me_2.webp": "0c60ab",
+	"assets/skins/me_3.webp": "7f82a6",
+	"assets/skins/me_4.webp": "ec96c2",
+	"assets/skins/me_5.webp": "9e2ee4",
+	"assets/skins/me_6.webp": "5beeaa",
+	"assets/skins/me_7.webp": "48e672",
+	"assets/skins/me_8.webp": "dddee1",
 	"assets/skins/moonlight.webp": "3d1e46",
 	"assets/skins/none.webp": "bff1b5",
 	"assets/skins/orbit.webp": "d9b59c",
@@ -735,13 +760,15 @@ const FILES = {
 	"assets/skins/uni_sailor.webp": "775ab4",
 	"assets/skins/uni_tie.webp": "04a2cf",
 	"assets/town.glb": "dc8f96",
+	"assets/ui/home-day.webp": "cddbfa",
+	"assets/ui/home-eve.webp": "6a3486",
 	"assets/ui/look-clear.webp": "e8d854",
 	"assets/ui/look-retro.webp": "dbfb61",
 	"assets/wear/back.webp": "34db90",
 	"assets/wear/bottom.webp": "3d6874",
 	"assets/wear/eyewear.webp": "89c9cc",
 	"assets/wear/face.webp": "23c6e3",
-	"assets/wear/faceAccessory.webp": "c2ffa0",
+	"assets/wear/faceAccessory.webp": "231ae1",
 	"assets/wear/fullBody.webp": "207ab5",
 	"assets/wear/hair.webp": "edb489",
 	"assets/wear/handheld.webp": "8e29ed",
@@ -752,20 +779,20 @@ const FILES = {
 	"places/bloom.webp": "ef4a51",
 	"places/cafe.webp": "c72e4f",
 	"places/class.webp": "2419a4",
-	"places/grand.webp": "be375e",
+	"places/grand.webp": "808c81",
 	"places/green.webp": "e95f72",
-	"places/light.webp": "066475",
+	"places/light.webp": "6f833d",
 	"places/night.webp": "0747ab",
-	"places/obs.webp": "1d6a2d",
+	"places/obs.webp": "d6e4d9",
 	"places/roof.webp": "8443f7",
 	"places/s/bloom.webp": "fc34f6",
 	"places/s/cafe.webp": "83a92d",
 	"places/s/class.webp": "c72bf0",
-	"places/s/grand.webp": "e3148f",
+	"places/s/grand.webp": "284881",
 	"places/s/green.webp": "b89e8c",
-	"places/s/light.webp": "881f87",
+	"places/s/light.webp": "e1ae13",
 	"places/s/night.webp": "cc4ac4",
-	"places/s/obs.webp": "a55162",
+	"places/s/obs.webp": "ffdf14",
 	"places/s/roof.webp": "4375ce",
 	"places/s/train.webp": "2b3135",
 	"places/s/wa.webp": "981fed",
@@ -804,115 +831,120 @@ try {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/app/backup.js": "./js/app/backup.js?v=19c4c3",
-		"./js/app/bar.js": "./js/app/bar.js?v=f97582",
-		"./js/app/base.js": "./js/app/base.js?v=ab5f8a",
-		"./js/app/boot.js": "./js/app/boot.js?v=b01f77",
+		"./js/app/bar.js": "./js/app/bar.js?v=3583f2",
+		"./js/app/base.js": "./js/app/base.js?v=a63791",
+		"./js/app/boot.js": "./js/app/boot.js?v=1f99d6",
 		"./js/app/buy.js": "./js/app/buy.js?v=79a73f",
-		"./js/app/calm.js": "./js/app/calm.js?v=c75673",
-		"./js/app/chat.js": "./js/app/chat.js?v=493c75",
-		"./js/app/circle.js": "./js/app/circle.js?v=a8ffab",
+		"./js/app/calm.js": "./js/app/calm.js?v=9da1c0",
+		"./js/app/chat.js": "./js/app/chat.js?v=0ab496",
+		"./js/app/circle.js": "./js/app/circle.js?v=aac80f",
 		"./js/app/clock.js": "./js/app/clock.js?v=ed4307",
-		"./js/app/closet.js": "./js/app/closet.js?v=888407",
-		"./js/app/coach.js": "./js/app/coach.js?v=0e6154",
-		"./js/app/creator.js": "./js/app/creator.js?v=f2652d",
-		"./js/app/exam.js": "./js/app/exam.js?v=ac8b4d",
+		"./js/app/closet.js": "./js/app/closet.js?v=aab8d8",
+		"./js/app/coach.js": "./js/app/coach.js?v=99e9e3",
+		"./js/app/creator.js": "./js/app/creator.js?v=64fa6b",
+		"./js/app/exam.js": "./js/app/exam.js?v=7a042a",
 		"./js/app/files3d.js": "./js/app/files3d.js?v=128e3b",
-		"./js/app/friends.js": "./js/app/friends.js?v=53035e",
+		"./js/app/friends.js": "./js/app/friends.js?v=628a75",
 		"./js/app/go.js": "./js/app/go.js?v=89bdb4",
-		"./js/app/groups.js": "./js/app/groups.js?v=4c58d3",
-		"./js/app/guests.js": "./js/app/guests.js?v=47731e",
-		"./js/app/hello.js": "./js/app/hello.js?v=00b41d",
+		"./js/app/groups.js": "./js/app/groups.js?v=ef552b",
+		"./js/app/guests.js": "./js/app/guests.js?v=81ea0f",
+		"./js/app/hello.js": "./js/app/hello.js?v=63bbae",
 		"./js/app/install.js": "./js/app/install.js?v=091598",
 		"./js/app/lock.js": "./js/app/lock.js?v=53b749",
-		"./js/app/log.js": "./js/app/log.js?v=0a6cc8",
-		"./js/app/look.js": "./js/app/look.js?v=482516",
-		"./js/app/map3d.js": "./js/app/map3d.js?v=26a2c7",
+		"./js/app/log.js": "./js/app/log.js?v=96f47b",
+		"./js/app/look.js": "./js/app/look.js?v=493441",
+		"./js/app/map3d.js": "./js/app/map3d.js?v=119d2e",
 		"./js/app/move.js": "./js/app/move.js?v=d5b80a",
 		"./js/app/music.js": "./js/app/music.js?v=e254fc",
 		"./js/app/myhome.js": "./js/app/myhome.js?v=01606b",
 		"./js/app/net.js": "./js/app/net.js?v=8e537d",
-		"./js/app/panel.js": "./js/app/panel.js?v=527e87",
+		"./js/app/panel.js": "./js/app/panel.js?v=0987e3",
 		"./js/app/people.js": "./js/app/people.js?v=059572",
-		"./js/app/pictures.js": "./js/app/pictures.js?v=d68e6a",
-		"./js/app/places.js": "./js/app/places.js?v=b89d3d",
-		"./js/app/plans.js": "./js/app/plans.js?v=cc94ae",
+		"./js/app/pictures.js": "./js/app/pictures.js?v=c40c8f",
+		"./js/app/places.js": "./js/app/places.js?v=939c9f",
+		"./js/app/plans.js": "./js/app/plans.js?v=b34c11",
 		"./js/app/prefs.js": "./js/app/prefs.js?v=10c73e",
 		"./js/app/presence.js": "./js/app/presence.js?v=cf6673",
-		"./js/app/profile.js": "./js/app/profile.js?v=f813ea",
-		"./js/app/quests.js": "./js/app/quests.js?v=d73c7e",
+		"./js/app/profile.js": "./js/app/profile.js?v=30afd4",
+		"./js/app/quests.js": "./js/app/quests.js?v=b5e430",
 		"./js/app/records.js": "./js/app/records.js?v=52abb3",
-		"./js/app/reward.js": "./js/app/reward.js?v=afdbe6",
-		"./js/app/road.js": "./js/app/road.js?v=54738e",
-		"./js/app/room-bloom.js": "./js/app/room-bloom.js?v=659a0e",
+		"./js/app/reward.js": "./js/app/reward.js?v=fe2ae9",
+		"./js/app/road.js": "./js/app/road.js?v=af8316",
+		"./js/app/room-bloom.js": "./js/app/room-bloom.js?v=779bdd",
 		"./js/app/room-cafe.js": "./js/app/room-cafe.js?v=9e87c9",
 		"./js/app/room-class.js": "./js/app/room-class.js?v=67831b",
-		"./js/app/room-grand.js": "./js/app/room-grand.js?v=fa18c8",
+		"./js/app/room-grand.js": "./js/app/room-grand.js?v=00ddc7",
 		"./js/app/room-green.js": "./js/app/room-green.js?v=45a002",
-		"./js/app/room-light.js": "./js/app/room-light.js?v=0c1217",
+		"./js/app/room-light.js": "./js/app/room-light.js?v=03258e",
 		"./js/app/room-night.js": "./js/app/room-night.js?v=61e5ad",
-		"./js/app/room-obs.js": "./js/app/room-obs.js?v=1fc0aa",
+		"./js/app/room-obs.js": "./js/app/room-obs.js?v=e61719",
 		"./js/app/room-roof.js": "./js/app/room-roof.js?v=a0eb89",
-		"./js/app/room-train.js": "./js/app/room-train.js?v=502ded",
+		"./js/app/room-train.js": "./js/app/room-train.js?v=4434d1",
 		"./js/app/room-wa.js": "./js/app/room-wa.js?v=7bc27d",
 		"./js/app/room.js": "./js/app/room.js?v=e5361f",
-		"./js/app/roomkit.js": "./js/app/roomkit.js?v=15f440",
+		"./js/app/roomkit.js": "./js/app/roomkit.js?v=2f38cc",
 		"./js/app/safe.js": "./js/app/safe.js?v=34385a",
-		"./js/app/scene3d.js": "./js/app/scene3d.js?v=6e060f",
+		"./js/app/scene3d.js": "./js/app/scene3d.js?v=4b9d7a",
 		"./js/app/seating.js": "./js/app/seating.js?v=d102e0",
 		"./js/app/seats.js": "./js/app/seats.js?v=9cc39b",
-		"./js/app/settings.js": "./js/app/settings.js?v=ddfc3f",
-		"./js/app/shop.js": "./js/app/shop.js?v=57f027",
-		"./js/app/speaker.js": "./js/app/speaker.js?v=2b648a",
+		"./js/app/settings.js": "./js/app/settings.js?v=0e3724",
+		"./js/app/shop.js": "./js/app/shop.js?v=2759d1",
+		"./js/app/speaker.js": "./js/app/speaker.js?v=73f92e",
 		"./js/app/store.js": "./js/app/store.js?v=4bb599",
-		"./js/app/timer.js": "./js/app/timer.js?v=7e50f8",
-		"./js/app/timerview.js": "./js/app/timerview.js?v=4eac19",
-		"./js/app/toast.js": "./js/app/toast.js?v=2d1d95",
-		"./js/app/today.js": "./js/app/today.js?v=5432c4",
+		"./js/app/timer.js": "./js/app/timer.js?v=0d2468",
+		"./js/app/timerview.js": "./js/app/timerview.js?v=8b3274",
+		"./js/app/toast.js": "./js/app/toast.js?v=aa390d",
+		"./js/app/today.js": "./js/app/today.js?v=f83d31",
 		"./js/app/todo.js": "./js/app/todo.js?v=3ba40e",
-		"./js/app/together.js": "./js/app/together.js?v=9ab548",
-		"./js/app/town.js": "./js/app/town.js?v=31c026",
+		"./js/app/together.js": "./js/app/together.js?v=784f37",
+		"./js/app/town.js": "./js/app/town.js?v=e9fd86",
 		"./js/app/village.js": "./js/app/village.js?v=e33395",
 		"./js/app/visit.js": "./js/app/visit.js?v=f96be6",
-		"./js/app/words.js": "./js/app/words.js?v=5f0e4a",
-		"./js/avatar.js": "./js/avatar.js?v=c04cba",
+		"./js/app/words.js": "./js/app/words.js?v=2b10ac",
+		"./js/avatar.js": "./js/avatar.js?v=e11e8c",
 		"./js/chairs.js": "./js/chairs.js?v=73adf2",
-		"./js/chibi.js": "./js/chibi.js?v=f1a804",
+		"./js/chibi.js": "./js/chibi.js?v=331330",
 		"./js/colours.js": "./js/colours.js?v=413dfb",
 		"./js/day.js": "./js/day.js?v=208db8",
-		"./js/faces.js": "./js/faces.js?v=094950",
+		"./js/faces.js": "./js/faces.js?v=c113ab",
+		"./js/floor.js": "./js/floor.js?v=c755d0",
 		"./js/folk.js": "./js/folk.js?v=ed9c3e",
 		"./js/friends.js": "./js/friends.js?v=41007d",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=38a6be",
-		"./js/icons.js": "./js/icons.js?v=97681a",
-		"./js/journey.js": "./js/journey.js?v=21c330",
-		"./js/letters.js": "./js/letters.js?v=4a102c",
+		"./js/icons.js": "./js/icons.js?v=12d281",
+		"./js/journey.js": "./js/journey.js?v=c48dba",
+		"./js/lens.js": "./js/lens.js?v=9df90b",
+		"./js/letters.js": "./js/letters.js?v=053931",
 		"./js/log.js": "./js/log.js?v=fedf27",
+		"./js/marks.js": "./js/marks.js?v=0e0f95",
 		"./js/meadow.js": "./js/meadow.js?v=119584",
 		"./js/nature.js": "./js/nature.js?v=006311",
-		"./js/paint.js": "./js/paint.js?v=cdaeb0",
-		"./js/parts.js": "./js/parts.js?v=e56d65",
-		"./js/people/bones.js": "./js/people/bones.js?v=0fb219",
+		"./js/paint.js": "./js/paint.js?v=df2368",
+		"./js/parts.js": "./js/parts.js?v=7bf056",
+		"./js/people/bones.js": "./js/people/bones.js?v=b0974a",
 		"./js/people/desk.js": "./js/people/desk.js?v=121913",
 		"./js/people/face.js": "./js/people/face.js?v=71680c",
 		"./js/people/hands.js": "./js/people/hands.js?v=70e31c",
-		"./js/people/look.js": "./js/people/look.js?v=27e444",
+		"./js/people/look.js": "./js/people/look.js?v=535bad",
 		"./js/people/plain.js": "./js/people/plain.js?v=00513d",
-		"./js/people/poses.js": "./js/people/poses.js?v=1a71c4",
+		"./js/people/poses.js": "./js/people/poses.js?v=4ed234",
 		"./js/people/straps.js": "./js/people/straps.js?v=43f723",
-		"./js/people/touch.js": "./js/people/touch.js?v=23a805",
+		"./js/people/touch.js": "./js/people/touch.js?v=9118f9",
 		"./js/plan.js": "./js/plan.js?v=86050b",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=829e74",
-		"./js/scene.js": "./js/scene.js?v=c08a00",
-		"./js/share.js": "./js/share.js?v=7fb29c",
+		"./js/scene.js": "./js/scene.js?v=1c9215",
+		"./js/share.js": "./js/share.js?v=29e560",
+		"./js/sight.js": "./js/sight.js?v=652ecb",
 		"./js/sky.js": "./js/sky.js?v=905d79",
-		"./js/stamps.js": "./js/stamps.js?v=192be9",
+		"./js/stamps.js": "./js/stamps.js?v=07fcd7",
 		"./js/story.js": "./js/story.js?v=aa0315",
-		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
+		"./js/tomoru.js": "./js/tomoru.js?v=4429d9",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
-		"./js/week.js": "./js/week.js?v=ad5e2b",
-		"./js/world.js": "./js/world.js?v=706fc2"
+		"./js/week.js": "./js/week.js?v=9032ed",
+		"./js/windows.js": "./js/windows.js?v=4c1fea",
+		"./js/world.js": "./js/world.js?v=15ff9a"
 	}
 }
 </script>
@@ -974,43 +1006,43 @@ import "./js/app/coach.js";
 import "./js/app/creator.js";
 import "./js/app/hello.js";
 </script>
-<link rel="preload" as="style" href="./js/app/app.css?v=f33cb1">
-<link rel="modulepreload" href="js/app/scene3d.js?v=6e060f" fetchpriority="low">
-<link rel="modulepreload" href="js/app/town.js?v=31c026" fetchpriority="low">
+<link rel="preload" as="style" href="./js/app/app.css?v=59ad80">
+<link rel="modulepreload" href="js/app/scene3d.js?v=4b9d7a" fetchpriority="low">
+<link rel="modulepreload" href="js/app/town.js?v=e9fd86" fetchpriority="low">
 <link rel="modulepreload" href="js/app/village.js?v=e33395" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js" fetchpriority="low">
-<link rel="modulepreload" href="js/chibi.js?v=f1a804" fetchpriority="low">
+<link rel="modulepreload" href="js/chibi.js?v=331330" fetchpriority="low">
 <!-- (width>0px) is only understood by browsers that can also draw the 3D picture (Safari 16.4): an older one does not load the people for nothing -->
-<link rel="preload" as="fetch" crossorigin media="(width>0px)" href="assets/folk.glb?v=d76ecd" fetchpriority="low">
+<link rel="preload" as="fetch" crossorigin media="(width>0px)" href="assets/folk.glb?v=318521" fetchpriority="low">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 </head>
 <body>
 <div id="first"><p>町を準備しています…</p></div>
-<link rel="stylesheet" href="./js/app/app.css?v=f33cb1" id="css">
+<link rel="stylesheet" href="./js/app/app.css?v=59ad80" id="css">
 <noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度開いてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
-<div class="scene" id="hdScene" data-scene="record"></div>
+<div class="scene" id="hdScene"></div>
 <header id="hd">
  <button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span data-ic="back"></span></button>
  <h1 id="hdT" tabindex="-1"></h1>
 </header>
 <main>
-<dialog class="sheet shopd" id="shop"><div class="scene" data-scene="store"></div><div class="sh"><span class="sh-ic" data-ic="store"></span><h2 data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet shopd" id="shop"><div class="sh"><span class="sh-ic" data-ic="store"></span><h2 data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
 <div class="u-tabs" id="storeTabs" role="tablist" aria-label="ストア"></div>
-<div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="u-chips shop-cats" id="shopCats" role="group" aria-label="家具の種類"></div><div class="wd-grid" id="shopGrid"></div></div>
+<div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="u-chips shop-cats" id="shopCats" role="group" aria-label="家具の種類"></div><div id="shopGrid"></div></div>
 <div id="tabOther" hidden></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
-<dialog class="sheet" id="planD" aria-labelledby="plT"><div class="scene" data-scene="plan"></div><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="planD" aria-labelledby="plT"><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="planF" novalidate>
   <p class="f" id="plKindL" data-i="wpKind">なにのための勉強ですか？</p><div class="chips" id="plKinds" role="group" aria-labelledby="plKindL"></div><p class="note" data-i="wpKindN">選ぶと、科目と時間のめやすが入ります。あとから直せます。</p>
   <label class="f" for="plName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="plName" maxlength="24" autocomplete="off">
   <div class="pair"><div><label class="f" for="plDate" data-i="edDate">試験日（1日目）</label><input type="date" id="plDate"></div><div><label class="f" for="plDays" data-i="exDays">試験の日数</label><select id="plDays"></select></div></div>
   <h3 id="plHoursL" data-i="wpHours">1週間に勉強する時間</h3><ul class="plrows" id="plRows" aria-labelledby="plHoursL"></ul>
   <div class="plnew"><input type="text" id="plSj" maxlength="16" autocomplete="off" placeholder="科目の名前" aria-label="足す科目の名前"><button type="button" class="btn" id="plAdd" data-i="ownAdd">科目を足す</button></div>
-  <div class="row"><label for="plGoal" data-i="wpGoal">1日ぶんを「今日の目標」にする</label><input type="checkbox" class="sw" id="plGoal"></div>
-  <button type="button" class="btn" id="plOff" data-i="wpOff">計画を出さない</button>
+  <div class="row"><label for="plGoal" data-i="wpGoal">1日ぶんを「今日の目標」にする</label><input type="checkbox" role="switch" class="u-sw" id="plGoal"></div>
+  <button type="button" class="btn quiet" id="plOff" data-i="wpOff">計画を出さない</button>
   <div class="plfoot"><p class="plsum" id="plSum" role="status"></p><p class="msg err" id="plMsg" role="alert"></p>
    <div class="acts"><button type="submit" class="btn main" id="plOk" data-i="wpOk">この計画にする</button></div></div>
  </form></dialog>
@@ -1021,7 +1053,7 @@ import "./js/app/hello.js";
   <p class="note" data-i="scFill">書きたい科目だけで大丈夫です。</p><ul class="scrows" id="scRows"></ul>
   <div class="plnew"><select id="scMore" aria-label="足す科目"></select><button type="button" class="btn" id="scAdd" data-i="ownAdd">科目を足す</button></div>
   <p class="msg err" id="scErr" role="alert"></p>
-  <div class="acts"><button type="submit" class="btn main" id="scOk" data-i="scOk">点数を残す</button><button type="button" class="btn" id="scDel" data-i="scDel">この点数を消す</button></div>
+  <div class="acts"><button type="submit" class="btn main" id="scOk" data-i="scOk">点数を残す</button><button type="button" class="btn quiet" id="scDel" data-i="scDel">この点数を消す</button></div>
  </form>
  <p class="note" data-i="scOnly">点数は、この端末の中だけに残ります。ほかの人には見えません。</p></dialog>
 <dialog class="sheet" id="examD" aria-labelledby="examT"><div class="sh"><span class="sh-ic" data-ic="exam"></span><h2 id="examT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -1071,7 +1103,7 @@ import "./js/app/hello.js";
  </div></div>
  <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子ではじめる</button><button type="button" class="btn quiet" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
  <details class="ccdata" id="ccData" hidden><summary><span><span id="ccDataT"></span> <u data-i="ccMore">詳しく</u></span></summary>
-  <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana1"></div>
+  <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="u-sw" id="ana1"></div>
   <p class="note" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
   <p class="pagelinks"></p></details></dialog>
 <section class="view" id="v-room">
@@ -1079,8 +1111,8 @@ import "./js/app/hello.js";
  <div class="room">
   <div>
    <div class="stage" id="stage">
-    <div class="loading" id="loading"><div class="scene"></div><div class="ld-t"><span class="ld-tm"></span><p id="loadT" data-i="loading">町を準備しています…</p></div></div>
-    <div class="loading travel" id="travel" hidden><div class="scene"></div><div class="ld-t"><span class="ld-tm"></span><p id="travelT"></p><p id="travelN"></p></div></div>
+    <div class="loading" id="loading"><div class="scene"></div><div class="ld-t"><p id="loadT" data-i="loading">町を準備しています…</p></div></div>
+    <div class="loading travel" id="travel" hidden><div class="scene"></div><div class="ld-t"><p id="travelT"></p><p id="travelN"></p></div></div>
     <div class="coach" id="coach" role="status" hidden></div>
     <div class="tags" id="tags" aria-hidden="false"></div>
     <div class="prof" id="prof" hidden></div>
@@ -1094,11 +1126,11 @@ import "./js/app/hello.js";
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
-    <div class="fview" id="fview" hidden><div class="fv-plate"><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p><span class="fv-pic" id="fvPic" aria-hidden="true"></span></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
+    <div class="fview" id="fview" hidden><div class="fv-plate"><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><div class="fv-say"><span class="fv-pic" id="fvPic" aria-hidden="true"></span><p class="fv-sub" id="fvSub"></p></div></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" role="region" aria-labelledby="bcT" hidden></div>
     <div class="places" id="places" hidden>
-     <div class="sh"><span class="sh-ic" data-ic="places"></span><h3 id="occTitle"></h3><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
+     <div class="sh"><h3 id="occTitle"></h3><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
      <div id="plHere"><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
       <div class="acts" id="plActs"><button type="button" class="btn" id="b-town"><span data-ic="places"></span><span data-i="nvOut">町へ出る</span></button></div>
       <div class="zones" id="zones"></div>
@@ -1131,13 +1163,15 @@ import "./js/app/hello.js";
     <p class="sub" id="sub"></p>
     <div id="setup">
      <div class="tmin"><button type="button" class="u-round" data-dur="-5" aria-label="5分短くする">−</button><b id="durV"></b><button type="button" class="u-round" data-dur="5" aria-label="5分長くする">＋</button><input type="range" class="vh" id="dur" min="5" max="180" step="5" aria-label="集中する時間" aria-describedby="durV"></div>
-     <p class="gainpv" id="gainPv"></p>
-     <div class="tlen" id="modes" role="group" aria-label="集中する時間"><button type="button" class="u-chip" data-len="15" aria-pressed="false">15分</button><button type="button" class="u-chip" data-len="25" aria-pressed="false">25分</button><button type="button" class="u-chip" data-len="45" aria-pressed="false">45分</button><button type="button" class="u-chip" data-len="60" aria-pressed="false">60分</button><button type="button" class="u-chip" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button><button type="button" class="u-chip" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button></div>
+     <div class="tgain"><p class="gainpv" id="gainPv"></p><button type="button" class="u-chip" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button><button type="button" class="u-chip" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button></div>
+     <div class="wall" id="durW" aria-hidden="true"></div>
+     <div class="u-seg tlen" id="modes" role="group" aria-label="集中する時間"><button type="button" data-len="15" aria-pressed="false">15分</button><button type="button" data-len="25" aria-pressed="false">25分</button><button type="button" data-len="45" aria-pressed="false">45分</button><button type="button" data-len="60" aria-pressed="false">60分</button></div>
      <div class="tsub"><h4 id="subjL" data-i="subjLabel">科目</h4><div class="tsubj" id="subjC" role="group" aria-labelledby="subjL"></div><select class="vh" id="subj" tabindex="-1" aria-hidden="true"></select></div>
      <button type="button" class="plwk" id="plWk" data-plan hidden></button>
-     <label class="tmemo" for="memo"><span data-ic="pencil"></span><input type="text" id="memo" maxlength="40" autocomplete="off" aria-label="内容（任意）"></label>
+     <label class="tmemo" for="memo"><input type="text" id="memo" maxlength="40" autocomplete="off" aria-label="内容（任意）"></label>
     </div>
     <div class="acts">
+     <button type="button" class="btn" id="b-down" aria-label="席・音楽・やることを見る"><span>席・音楽</span><i class="u-go" aria-hidden="true"></i></button>
      <button class="btn main" id="b-start" data-i="start">はじめる</button>
      <button class="btn" id="b-pause" hidden></button>
      <button class="btn main" id="b-resume" data-i="resume" hidden>再開する</button>
@@ -1153,12 +1187,12 @@ import "./js/app/hello.js";
 </section>
 
 <section class="view" id="v-log" hidden>
- <div class="u-hero lghero stats">
-  <div class="u-txt"><small data-i="today">今日</small><p class="u-big" id="s-today"></p><p id="lgLeft"></p></div>
-  <button type="button" class="lgring" id="lgRing" data-day></button>
-  <div class="lgweek"><p><b data-i="dyWeek">今週</b><span id="s-week"></span><small id="s-best"></small></p><div id="lgStamps"></div></div>
-  <div id="lgSay"></div>
-  <div class="lgacts"><button type="button" class="btn" data-day data-i="lgGoal">目標を変える</button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div>
+ <div class="lghero stats">
+  <div class="lgsky"><div><small data-i="today">今日</small><p class="u-big" id="s-today"></p><p id="lgLeft"></p></div><span id="lgHana"></span></div>
+  <div id="lgStamps"></div>
+  <div class="lgmore"><div class="lgweek"><p><b data-i="dyWeek">今週</b><span id="s-week"></span><small id="s-best"></small></p></div>
+<div id="lgSay"></div>
+  <div class="lgacts"><button type="button" class="btn quiet" data-day data-i="lgGoal">目標を変える</button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div></div>
  </div>
  <div id="lgTabs"></div>
  <div id="lgWeekP" role="tabpanel" aria-labelledby="lgTabs">
@@ -1221,7 +1255,7 @@ import "./js/app/hello.js";
    <div class="card">
     <h2 data-i="scH">テストの点数</h2>
     <div id="exScore"></div>
-    <div class="acts"><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button><button type="button" class="btn" id="exScGo" data-i="scGo">点数の移りかわり</button></div>
+    <div class="acts"><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button><button type="button" class="btn quiet" id="exScGo" data-i="scGo">点数の移りかわり</button></div>
    </div>
    <section class="u-group" id="exPast" hidden><h3 data-i="exPast">終わった試験</h3><div class="u-rows" id="examsOver"></div></section>
   </div>
@@ -1231,7 +1265,7 @@ import "./js/app/hello.js";
 <section class="view" id="v-story" hidden>
  <div class="story">
   <div class="u-hero spcard"><button type="button" class="sphero" id="sprite" aria-label="灯り精をなでる"></button>
-   <div class="sptx"><h2 class="sn" id="spriteName"></h2><p class="ss" id="spriteSub"></p><p class="ss" id="spriteDay"></p>
+   <div class="sptx"><h2 class="sn" id="spriteName"></h2><p class="ss" id="spriteSub"></p><span class="u-bar" id="spriteBar" aria-hidden="true" hidden></span><p class="ss" id="spriteDay"></p>
     <details class="spedit" id="spriteEdit" hidden><summary><span data-ic="pencil"></span><span data-i="spEdit">名前を変える</span></summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div></div>
   <div class="waycard"><h2 data-i="wyT">道のり</h2><ol class="way" id="road"></ol><button type="button" class="btn" id="roadMore" hidden></button><p class="note" data-i="wyHelp">道は、勉強した時間だけ進みます。お金では進みません。</p></div>
  </div>
@@ -1242,21 +1276,21 @@ import "./js/app/hello.js";
   <div class="setm" id="setM">
    <a class="u-row setme" id="setMe" href="#prefs/me"></a>
    <nav class="u-rows" id="setNav" aria-label="設定の項目">
-    <a class="u-row" href="#prefs/study" data-p="study"><span class="u-tile" data-tone="sun"><span data-ic="book"></span></span><span class="u-txt"><b>勉強</b><small>科目・計画・集中のきまり</small></span><i class="u-go"></i></a>
-    <a class="u-row" href="#prefs/sound" data-p="sound"><span class="u-tile" data-tone="mint"><span data-ic="music"></span></span><span class="u-txt"><b>音とお知らせ</b><small>環境音・終わりの音・通知</small></span><i class="u-go"></i></a>
-    <a class="u-row" href="#prefs/screen" data-p="screen"><span class="u-tile" data-tone="lilac"><span data-ic="day"></span></span><span class="u-txt"><b>画面と電池</b><small>色・夜の画面・画質・暗くする</small></span><i class="u-go"></i></a>
-    <a class="u-row" href="#prefs/data" data-p="data"><span class="u-tile" data-tone="coral"><span data-ic="shield"></span></span><span class="u-txt"><b>データとプライバシー</b><small>チャット・ロック・バックアップ・引っこし</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/study" data-p="study"><span class="u-tile"><span data-ic="book"></span></span><span class="u-txt"><b>勉強</b><small>科目・計画・集中のきまり</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/sound" data-p="sound"><span class="u-tile"><span data-ic="music"></span></span><span class="u-txt"><b>音とお知らせ</b><small>環境音・終わりの音・通知</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/screen" data-p="screen"><span class="u-tile"><span data-ic="day"></span></span><span class="u-txt"><b>画面と電池</b><small>色・夜の画面・画質・暗くする</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/data" data-p="data"><span class="u-tile"><span data-ic="shield"></span></span><span class="u-txt"><b>データとプライバシー</b><small>チャット・ロック・バックアップ・引っこし</small></span><i class="u-go"></i></a>
    </nav>
    <p class="note verline" id="ver"></p>
   </div>
   <div class="setp" id="setP">
    <section id="set-me" aria-label="プロフィール" hidden>
+    <div class="meset"><span class="u-face" id="meFace"></span><div><p class="f" data-i="color">服の色</p><div class="colors" id="colors" role="group" aria-label="服の色"></div></div></div>
+    <div class="u-rows"><button type="button" class="u-row" id="b-cc"><span class="u-tile" data-tone="sky"><span data-ic="person"></span></span><span class="u-txt"><b data-i="ccOpen">顔や髪型を変える</b></span><i class="u-go"></i></button></div>
     <div class="card">
      <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
      <label class="f" for="dream">あなたの夢</label><input type="text" id="dream" maxlength="30" autocomplete="off" aria-describedby="dreamN"><p class="note" id="dreamN">友だちと、招待コードで入ったグループの人に見えます。</p>
-     <p class="f" data-i="color">服の色</p><div class="colors" id="colors" role="group" aria-label="服の色"></div>
     </div>
-    <div class="u-rows"><button type="button" class="u-row" id="b-cc"><span class="u-tile" data-tone="sky"><span data-ic="person"></span></span><span class="u-txt"><b data-i="ccOpen">顔や髪型を変える</b></span><i class="u-go"></i></button></div>
     <div class="card" hidden><label class="f" for="lang" data-i="lang">言語</label><select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></div>
    </section>
    <section id="set-study" aria-label="勉強" hidden>
@@ -1278,7 +1312,7 @@ import "./js/app/hello.js";
    </section>
    <section id="set-screen" aria-label="画面と電池" hidden>
     <section class="u-group"><h3 data-i="themeLabel">画面の色</h3><div class="theme-pick" id="themePick" role="group" aria-label="画面の色"></div></section>
-    <section class="u-group"><h3 data-i="toneL">夜の画面</h3><div class="u-tabs" role="group" aria-label="夜の画面" aria-describedby="toneNote" id="tone"><button type="button" data-tone="auto" data-i="toneA">自動</button><button type="button" data-tone="day" data-i="toneD">明るい</button><button type="button" data-tone="night" data-i="toneN">暗い</button></div><p class="note" id="toneNote">「自動」は、夜になると暗くなります。</p></section>
+    <section class="u-group"><h3 data-i="toneL">夜の画面</h3><div class="u-seg" role="group" aria-label="夜の画面" aria-describedby="toneNote" id="tone"><button type="button" data-tone="auto" data-i="toneA">自動</button><button type="button" data-tone="day" data-i="toneD">明るい</button><button type="button" data-tone="night" data-i="toneN">暗い</button></div><p class="note" id="toneNote">「自動」は、夜になると暗くなります。</p></section>
     <div class="u-rows" id="letBox" hidden><button type="button" class="u-row" id="letRow"><span class="u-tile" data-tone="rose"><span data-ic="pencil"></span></span><span class="u-txt"><b>文字のかたち</b></span><span class="u-val" id="letVal">まるもじ</span><i class="u-go"></i></button></div>
    <fieldset class="look-pick" id="look" aria-describedby="lookN"><legend class="f" data-i="lookLabel">画面の雰囲気</legend>
     <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp?v=e8d854" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
@@ -1332,29 +1366,29 @@ import "./js/app/hello.js";
  </div>
 </section>
 </main>
-<dialog class="sheet startd" id="startD" closedby="none" aria-labelledby="stT"><h2 id="stT" data-i="stT" tabindex="-1" autofocus></h2><p data-i="stP"></p><p class="live" id="stWho" hidden></p>
+<dialog class="sheet startd" id="startD" closedby="none" aria-labelledby="stT"><h2 id="stT" data-i="stT" tabindex="-1" autofocus></h2><p data-i="stP"></p><div class="st-win" id="stWin" aria-hidden="true"></div><p class="live" id="stWho" hidden></p>
  <button type="button" class="btn main" id="stGo" data-i="stGo"></button><button type="button" class="link" id="stWalk" data-i="stWalk"></button></dialog>
 <dialog id="book" aria-labelledby="bookNo"><div class="bkin"><div class="bktop"><p id="bookNo" tabindex="-1" autofocus></p><button type="button" class="close" id="bookX" aria-label="閉じる">✕</button></div>
  <div id="bookArt"></div>
  <div class="bktext"><p id="bookTxt" data-voice="story" aria-live="polite"></p>
   <div class="bkfoot"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">戻る</button><p class="bkdots" id="bookDots" aria-hidden="true"></p><button type="button" class="btn main" id="bookNext"></button></div></div></div></dialog>
-<dialog class="sheet" id="quests"><div class="scene" data-scene="quest"></div><div class="sh"><span class="sh-ic" data-ic="quest"></span><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
-<dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="overview"></span><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
-<dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><span class="sh-ic" data-ic="day"></span><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
- <div class="daytop"><span id="dayRing"></span><div><p class="big" id="dayBig"></p><p class="note" id="daySay"></p></div></div>
- <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分減らす">−</button><input type="range" id="dayMin" class="u-range" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分増やす">＋</button></div>
+<dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
+<dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="sh"><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
+<dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <div class="daytop"><span id="dayRing"></span><div><p class="u-big" id="dayNum"></p><p class="big" id="dayBig"></p><p class="note" id="daySay"></p></div></div>
+ <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="u-round" id="dayLess" aria-label="5分減らす">−</button><input type="range" id="dayMin" class="u-range" min="15" max="480" step="5"><button type="button" class="u-round" id="dayMore" aria-label="5分増やす">＋</button></div>
  <h3 data-i="dyTasks"></h3><ul class="daytasks" id="dayTasks"></ul>
  <h3 data-i="dyWeek"></h3><div class="dayweek" id="dayWeek" role="img"></div><p class="note" id="dayRest"></p><p class="note" id="dayBest"></p></dialog>
-<dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><span class="sh-ic" data-ic="pencil"></span><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <p class="note" id="recWhen" hidden></p>
  <form id="recF" novalidate>
   <div class="pair"><div><label class="f" for="recSj" data-i="subjLabel">科目</label><select id="recSj"></select></div><div id="recDayB"><label class="f" for="recDay" data-i="recDay">勉強した日</label><input type="date" id="recDay"></div></div>
-  <label class="f" for="recMin" data-i="recMin">時間（分）</label><div class="recmin"><button type="button" class="btn" id="recLess" aria-label="5分減らす">−</button><input type="number" id="recMin" inputmode="numeric" min="1" max="600" step="1" aria-describedby="recCap"><button type="button" class="btn" id="recMore" aria-label="5分増やす">＋</button></div>
+  <label class="f" for="recMin" data-i="recMin">時間（分）</label><div class="recmin"><button type="button" class="u-round" id="recLess" aria-label="5分減らす">−</button><input type="number" id="recMin" inputmode="numeric" min="1" max="600" step="1" aria-describedby="recCap"><button type="button" class="u-round" id="recMore" aria-label="5分増やす">＋</button></div>
   <p class="note" id="recCap"></p><div class="chips" id="recQ" role="group" aria-label="よくある時間"></div>
   <label class="f" for="recMemo" data-i="memoLabel">内容（任意）</label><input type="text" id="recMemo" maxlength="40" autocomplete="off">
   <p class="f" id="recFeelL" data-i="recFeel">どうでしたか？（任意）</p><div id="recFeel"></div>
   <p class="msg err" id="recErr" role="alert"></p>
-  <div class="acts"><button type="submit" class="btn main" id="recOk"></button><button type="button" class="btn" id="recDel" data-i="recDel">この記録を消す</button></div>
+  <div class="acts"><button type="submit" class="btn main" id="recOk"></button><button type="button" class="btn quiet" id="recDel" data-i="recDel">この記録を消す</button></div>
  </form>
  <p class="note" id="recNote"></p></dialog>
 <dialog class="sheet away" id="twin" closedby="none" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
@@ -1383,8 +1417,8 @@ import "./js/app/hello.js";
   <p class="f" id="fbQ1" data-i="fbQ1">使ってみて、どうでしたか？</p>
   <div class="stars" id="fbStars" role="group" aria-labelledby="fbQ1"></div>
   <label class="f" for="fbBody" data-i="fbQ3">よかったこと・困ったこと・ほしいもの</label>
-  <textarea id="fbBody" maxlength="1000"></textarea>
   <p class="note" data-i="fbNoName">名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。</p>
+  <textarea id="fbBody" maxlength="1000"></textarea>
   <p class="f" id="fbQ2" data-i="fbQ2">友だちにすすめたいですか？</p>
   <div class="nps" id="fbNps" role="group" aria-labelledby="fbQ2"></div>
   <div class="npsl"><span data-i="fbN0">0 すすめない</span><span data-i="fbN10">とてもすすめたい 10</span></div>
@@ -1395,16 +1429,16 @@ import "./js/app/hello.js";
  <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">記録</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
-  <div class="scene" data-scene="home"></div>
-  <div class="sh"><span class="sh-ic" data-ic="more"></span><strong data-i="mnMore">その他</strong><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
+  <div class="sh"><strong data-i="mnMore">その他</strong><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
   <button type="button" class="newsc" id="newsC" hidden><span class="u-tile" data-tone="sun" data-ic="bell"></span><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
-  <div class="mgrid">
-  <h2 data-i="nvYours">あなたの町</h2>
-  <div class="more"><button type="button" data-go="home"><span class="u-tile" data-tone="coral" data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span class="u-tile" data-tone="sky" data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span class="u-tile" data-tone="rose" data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span class="u-tile" data-tone="sun" data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button></div>
-  <h2 data-i="nvStudy">勉強</h2>
-  <div class="more"><button type="button" data-go="#exam"><span class="u-tile" data-tone="lilac" data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span class="u-tile" data-tone="coral" data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-plan><span class="u-tile" data-tone="mint" data-ic="flag"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="#story"><span class="u-tile" data-tone="sky" data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
-  <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="film" id="filmB" hidden><span class="u-tile" data-tone="sun" data-ic="camera"></span><b data-i="fmTile">さつえい</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="mg">
+  <h2 class="vh" data-i="nvYours">あなたの町</h2>
+  <div class="mg-top"><button type="button" class="mg-home" data-go="home"><img class="hm-day" src="assets/ui/home-day.webp?v=cddbfa" width="480" height="380" alt="" decoding="async"><img class="hm-eve" src="assets/ui/home-eve.webp?v=6a3486" width="480" height="380" alt="" decoding="async"><b data-i="mapMy">マイホーム</b></button><button type="button" class="mg-me" data-go="closet"><span class="u-face" id="mgFace"></span><b data-i="nvCloset">クローゼット</b></button></div>
+  <div class="mg-two"><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button></div>
+  <div class="mg-cols">
+  <div><h2 data-i="nvStudy">勉強</h2><div class="mg-l"><button type="button" data-go="#exam"><span data-ic="exam"></span><b data-i="navExam">受験・テスト</b><small id="mgExam"></small></button><button type="button" data-plan><span data-ic="book"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="cal"><span data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-go="#story"><span data-ic="tale"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div></div>
+  <div><h2 data-i="nvApp">アプリ</h2><div class="mg-l"><button type="button" data-go="#prefs"><span data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-go="music"><span data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-letters="let"><span data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="help"><span data-ic="help"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="film" id="filmB" hidden><span data-ic="camera"></span><b data-i="fmTile">さつえい</b></button><button type="button" data-go="fb"><span data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div></div>
+  </div>
   </div>
   <p class="pagelinks"></p>
  </section>

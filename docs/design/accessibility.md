@@ -7,7 +7,7 @@
 | Targets | 44×44 on touch, ≥ 24×24 everywhere (2.5.8), 8px gap | audit targets |
 | Names | every control has a Japanese accessible name | check.mjs, audit unnamed/unlabeled |
 | Keyboard | everything reachable with Tab; Enter/Space activate; Esc closes; arrow keys move in segmented controls | manual |
-| Focus | `:focus-visible` 3px `--accent2` outline (dark blue by day, light blue in the evening), offset 2px; never removed | manual + screenshot |
+| Focus | `:focus-visible` 3px `--accent2` outline (ink blue by day, light blue in the evening), offset 2px; never removed | manual + screenshot |
 | Lists that are drawn anew | whoever is on a button with the keyboard stays there: `keepFocus(box, draw)` in `js/app/base.js` | `tools/edgetest.mjs p` |
 | Space bar | starts and pauses the timer; a button that the keyboard has gone to keeps it, one that was only clicked with the mouse does not (`keyOn` in `js/app/base.js`) | `tools/edgetest.mjs q` |
 | Held key | is one press, never the second one of a button that asks twice (`.armed`) | `tools/wipetest.mjs hold` |
@@ -15,6 +15,7 @@
 | Dialogs | native `<dialog>`; focus moves in and returns; title via `aria-labelledby` | manual |
 | Live | messages are read once from `#live` (`role=status`; the bubble itself is `aria-hidden`); timer phase changes announced once | manual |
 | Colour | states also have text/icon (1.4.1) | review |
+| Windows | a row of lit windows, a house, the street always has its minutes as text for a screen reader | review |
 | Motion | `prefers-reduced-motion` turns off camera glides, number rolls, character life, pops | REDUCED flags |
 | Reflow | no horizontal scroll at 320 CSS px (1.4.10) | audit overflow |
 | Zoom | pinch zoom allowed; 200% zoom usable | manual |

@@ -3,6 +3,7 @@
 import "./words.js";
 import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
+import {Snug} from "./timerview.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
 export {$, oneMain, keepFocus, keyOn, pressTime, samePress, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float,
@@ -124,9 +125,11 @@ const Float = (() => {
 			.map($)
 			.filter(e => shown(e) && e.scrollTop)
 			.map(e => [e, e.scrollTop]);
+		$("hudL").style.removeProperty("height");
 		panels();
 		if (open("reward")) fitReward();
 		Coach.place();
+		Snug.fit();
 		for (const [e, y] of at) if (e.scrollTop !== y) e.scrollTop = y;
 		Toast.place();
 		Bar.quiet();
@@ -137,6 +140,8 @@ const Float = (() => {
 		const el = $("reward"),
 			b = el.querySelector(".rbody"),
 			over = () => b && b.scrollHeight > b.clientHeight + 1;
+		/* somebody opened the list: it is read by scrolling, and nothing steps back any more */
+		if (b?.querySelector("details[open]")) return panels();
 		for (let n = 1; n < 6; n++) el.classList.remove("f" + n);
 		if (!b) return;
 		panels();
@@ -179,11 +184,17 @@ const Float = (() => {
 			below = ["menu", "sessBar", "myBar"]
 				.map($)
 				.filter(e => shown(e) && e.offsetParent)
-				.map(box),
+				/* the bar at the edge carries the sheets: they stand on it without a gap */
+				.map(e => {
+					const b = box(e);
+					return e.id === "menu" ? {left: b.left, right: b.right, top: b.top + 8, bottom: b.bottom} : b;
+				}),
 			/* the message that a long list makes room for (Slot): the lists only, a card keeps its height */
 			low = $("toast").dataset.low && shown($("toast")) ? [box($("toast"))] : [],
 			LISTS = ["drawer", "places", "friends"],
 			placed = [];
+		/* a window that is almost closed: a sheet lies over the buttons above it, or nothing of it could be read */
+		if (S.height < 340 && (sheet || open("hudL"))) above.length = 0;
 		/* on a phone the coach card needs its line above the sheet */
 		if (Coach.k && PHONE.matches) {
 			const c = box($("coach")),
@@ -277,6 +288,12 @@ const Float = (() => {
 		mo.observe($("bcard"), {childList: true, subtree: true});
 		/* the reward card grows while it opens: measured again when it stands */
 		$("reward").addEventListener("animationend", later);
+		/* an opened list comes to the top of what is scrolled there */
+		$("reward").addEventListener(
+			"toggle",
+			e => e.target.open && setTimeout(() => e.target.scrollIntoView({block: "start"}), 60),
+			true
+		);
 		for (const id of PANELS) $(id) && mo.observe($(id), {childList: true});
 		addEventListener("resize", later);
 	}

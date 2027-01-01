@@ -12,7 +12,7 @@ canvas { display: block }
 <script type="module">
 /* The people of the app without the app. charlab.html?view=…&light=day|evening|night
      looks[&plain=1]   the looks of js/avatar.js and the ones of other people, standing     desk   four at a table, each near and far     far   the same people with all details and as the simple shape
-     one&look=…        one person for a picture (skinshots.mjs)
+     one&look=…        one person for a picture (skinshots.mjs); me=1: head and shoulders, as in the arched window
      grid              one person in each cell: who=start,crowd,sets,hats,hair,wear:top_blazer.5b4a45-bottom_skirt.8a97bd-hair_bob.3, eyes:campus = this set with every shape of the eyes (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|rest (as they really stand)|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
                        |portrait|half (the head, close)|45|side|back45|back|head|hback|face|small|bust (the small picture of a friend)|hands|r0.3_0.5_2.2_0.2 (any place: turned round so far, aim at this height, so far away, camera so high), cols, mood, skin, hc (number of a colour), do=<ms> what they do at the desk at this moment, chair=grand|class|cafe|wa|… (a real chair of that room below everybody who sits), things=1 with notebook and cup (pose=book: with the book of the creator); several pose and cam with a comma: every person with each of them
      hair, eyes        every hair, every eye shape with every mood                          many&n=100   a crowd at desks; window.result: draw calls and triangles, with and without the simple shapes */
@@ -53,7 +53,7 @@ if (view === "one") {
 	const k = Q.get("look") || "none", a = /^start_/.test(k) ? AVM.STARTS[k.slice(6) - 1] : k === "none" ? {} : AVM.applyPreset({}, k);
 	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false;
 	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
-	const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, a), tall: 1}, px: 512}); p.pose(p.look.extras.some(e => e.hand) ? "hold" : "easy"); put(p.root, 0, 0, 0.32); look(0.8, 1.35, 1.7);
+	const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, a), tall: 1}, px: 512}); p.pose(p.look.extras.some(e => e.hand) ? "hold" : "easy"); put(p.root, 0, 0, Q.get("me") ? 0.24 : 0.32); if (Q.get("me")) look(1.26, 0.683, 0.82); else look(0.8, 1.35, 1.7);
 }
 /* everything that can be worn in one slot, side by side in the order of the catalogue: window.strip, cells of 224 x 288 (skinshots.mjs -> assets/wear/<slot>.webp).
    FRAME: middle of the picture, its height, turn of the person */

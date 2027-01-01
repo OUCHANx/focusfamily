@@ -23,8 +23,7 @@ import {renderProf} from "./profile.js";
 import {goPlace, switchMap} from "./go.js";
 import {Map3D} from "./map3d.js";
 import {icon as ic} from "../icons.js";
-import * as UI from "../parts.js";
-import {sceneSVG} from "../scene.js";
+import {WIN} from "../windows.js";
 export {UNLOCK, doneMin, INVITE_OPEN, invitedN, isOpen, keepOpen, hmFmt, leftFor, nextUnlock, photo, quickAfter,
 	setQuickAfter, who, whoTown, phrases, smpMark, whoDay, whoShort, openCard, placeCards, openPlaces, sheetSolo,
 	sheetYield};
@@ -74,14 +73,26 @@ function nextUnlock(tot = doneMin()) {
 	return {
 		id,
 		left: UNLOCK[id] - tot,
-		pct: Math.max(0, Math.min(100, ((tot - prev) / (UNLOCK[id] - prev)) * 100))
+		pct: Math.max(0, Math.min(100, ((tot - prev) / (UNLOCK[id] - prev)) * 100)),
+		/* the way from the place before it as windows of five minutes: how many, and how many are lit */
+		all: Math.round((UNLOCK[id] - prev) / WIN),
+		lit: Math.floor(Math.max(0, tot - prev) / WIN)
 	};
 }
+/* the wall of the next house: its windows light up with every five minutes of study; the last one opens the door */
+const nextWall = nu =>
+	`<span class="nx-w" aria-hidden="true">${Array.from({length: nu.all}, (_, i) => `<i${i < nu.lit ? ' class="on"' : ""}></i>`).join("")}</span>`;
 /* room card picture: lists and tags take the small one (places/s, about 14 kB); the big card lets the browser choose */
-/* the house of the drawn world, cut out: My Home has no photograph */
-const HOME_PIC = sceneSVG("home").replace("0 0 1440 132", "767 14 210 118");
+/* the student's own house, by day and in the evening: the same photographs as in その他 */
+const homePic = () =>
+	["day", "eve"]
+		.map(
+			x =>
+				`<img class="hm-${x}" src="${esc(asset(`assets/ui/home-${x}.webp`))}" width="480" height="380" alt="" loading="lazy" decoding="async">`
+		)
+		.join("");
 const photo = (id, big = false) =>
-	`<span class="ph"${id === "my" ? " data-my" : ""}>${id === "my" ? HOME_PIC : `<img src="${esc(asset(`places/s/${id}.webp`))}"${big ? ` srcset="${esc(asset(`places/s/${id}.webp`))} 480w, ${esc(asset(`places/${id}.webp`))} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}${id === "my" ? "" : `<span class="em">${ic("places")}</span>`}${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph"${id === "my" ? " data-my" : ""}>${id === "my" ? homePic() : `<img src="${esc(asset(`places/s/${id}.webp`))}"${big ? ` srcset="${esc(asset(`places/s/${id}.webp`))} 480w, ${esc(asset(`places/${id}.webp`))} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}${id === "my" ? "" : `<span class="em">${ic("places")}</span>`}${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 const setQuickAfter = v => (quickAfter = v);
 /* the real people in a place: r now, d today (for five minutes or more, since four in the morning), me: I am the only one here. Sample people are in no number.
@@ -130,6 +141,12 @@ const whoText = x =>
 	x.r && !x.me ? t("whoReal", x) : x.off ? t("whoOff") : whoDay(x) || t(x.r ? "whoReal" : "whoNone", x);
 /* the same for the name of a building: nothing where there is nothing to tell */
 const whoShort = x => (x.r || whoDay(x) ? whoText(x) : "");
+/* あと1時間10分 / 集中すると開きます: a line breaks only between the two */
+const left = id =>
+	t("unlockLeft", {left: leftFor(id) + "\n"})
+		.split("\n")
+		.map(x => `<span class="nb">${esc(x)}</span>`)
+		.join("");
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
 	if (!k) return;
@@ -148,12 +165,11 @@ function openCard(k) {
 	const name = t(id === "my" ? "mapMy" : MAPS[id].name),
 		x = id === "my" ? null : who(id),
 		/* picture with the people on it, name, one line of why */
-		top = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="bcp">${photo(id, true)}${x ? whoPill(x) : ""}</div><div class="bcb"><h3 id="bcT" data-place="${esc(id)}">${esc(name)}</h3><p>${esc(why(id))}</p>`;
+		top = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="bcp">${photo(id, true)}${x ? whoPill(x) : ""}</div><div class="bcb"><h3 id="bcT">${esc(name)}</h3><p>${esc(why(id))}</p>`;
 	if (!isOpen(id)) {
-		const nu = nextUnlock(),
-			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
+		const nu = nextUnlock();
 		c.classList.add("shut");
-		c.innerHTML = `${top}<div class="bcl"><b>${ic("lock")}${esc(t("unlockLeft", {left: leftFor(id)}))}</b>${UI.bar(pct / 100, t("unlockLeft", {left: leftFor(id)}), {tone: "sun"})}<small>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</small></div><button type="button" class="btn" data-inv>${ic("friends")}${esc(t("frCopy"))}</button></div>`;
+		c.innerHTML = `${top}<div class="bcl"><b>${ic("lock")}<span>${left(id)}</span></b>${nu?.id === id ? nextWall(nu) : ""}<small>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</small></div><button type="button" class="btn" data-inv>${ic("friends")}${esc(t("frCopy"))}</button></div>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector("[data-inv]").onclick = () => {
 			closeCard();
@@ -236,14 +252,14 @@ const placeCards = () => {
 		head = (x, n) => `<h3>${esc(t(x))}${n ? `<small>${n}</small>` : ""}</h3>`;
 	return (
 		head("plOpen", "") +
-		`<div class="pg">${open.map(id => `<button type="button" data-k="${k(id)}"><span class="pp">${photo(id)}${id === "my" ? "" : whoPill(who(id))}</span><b data-place="${id}">${name(id)}</b><small>${esc(why(id))}</small></button>`).join("")}</div>` +
+		`<div class="pg">${open.map(id => `<button type="button" data-k="${k(id)}"><span class="pp">${photo(id)}${id === "my" ? "" : whoPill(who(id))}</span><b>${name(id)}</b><small>${esc(why(id))}</small></button>`).join("")}</div>` +
 		(nu
 			? head("plNext", "") +
-				`<div class="pg next"><button type="button" class="lock" data-k="${k(nu.id)}"><span class="pp">${photo(nu.id)}</span><span class="pt"><b data-place="${nu.id}">${name(nu.id)}</b><small>${esc(t("unlockLeft", {left: leftFor(nu.id)}))}</small>${UI.bar(nu.pct / 100, t("unlockLeft", {left: leftFor(nu.id)}), {tone: "sun"})}</span></button></div>`
+				`<div class="pg next"><button type="button" class="lock" data-k="${k(nu.id)}"><span class="pp">${photo(nu.id)}</span><span class="pt"><b>${name(nu.id)}</b><small>${left(nu.id)}</small></span>${nextWall(nu)}</button></div>`
 			: "") +
 		(rest.length
 			? head("plLater", "") +
-				`<div class="pg small">${rest.map(id => `<button type="button" class="lock" data-k="${k(id)}"><span class="pp">${photo(id)}</span><b data-place="${id}">${name(id)}</b><small>${esc(t("leftShort", {left: leftFor(id)}))}</small></button>`).join("")}</div>`
+				`<div class="pg small">${rest.map(id => `<button type="button" class="lock" data-k="${k(id)}"><span class="pp">${photo(id)}</span><b>${name(id)}</b><small>${esc(t("leftShort", {left: leftFor(id)}))}</small></button>`).join("")}</div>`
 			: "")
 	);
 };
@@ -277,7 +293,7 @@ $("b-town").onclick = () => {
 	/* the head of the sheet: before a session 「集中する」, while one runs what is going on; the same ✕ closes both */
 	const top = document.createElement("div");
 	top.className = "sh";
-	top.innerHTML = `<span class="sh-ic">${ic("timer")}</span><h3 id="hudT">${esc(t("hudT"))}</h3><p class="phase" id="phase"></p><button type="button" class="close" id="b-setBack" aria-label="閉じる">✕</button><button type="button" class="close" id="b-fold">✕</button>`;
+	top.innerHTML = `<h3 id="hudT">${esc(t("hudT"))}</h3><p class="phase" id="phase"></p><button type="button" class="close" id="b-setBack" aria-label="閉じる">✕</button><button type="button" class="close" id="b-fold">✕</button>`;
 	hl.prepend(top);
 	$("b-setBack").onclick = () => {
 		setSetupOpen(false);
